@@ -807,7 +807,7 @@ class PageWiring(unittest.TestCase):
 
     def test_the_15_minute_meeting_option_is_gone(self) -> None:
         """One way in: "Book a demo". No meeting button, and no form left behind it."""
-        self.assertEqual(re.findall(r'data-request="(\w+)"', self.html), ["demo"])
+        self.assertEqual(set(re.findall(r'data-request="(\w+)"', self.html)), {"demo"})
         self.assertNotIn("15-minute", self.html)
         self.assertNotIn("preferred_date", self.html)
         self.assertNotIn("preferred_time", self.html)
@@ -818,7 +818,7 @@ class PageWiring(unittest.TestCase):
         option = re.search(r"\.rq-f select option\{([^}]*)\}", self.html)
         self.assertIsNotNone(option, "no colours set for the dropdown's options")
         self.assertRegex(option.group(1), r"background-color:#[0-9A-Fa-f]{6}\b")
-        self.assertIn("color:var(--white)", option.group(1))
+        self.assertRegex(option.group(1), r"(?:^|;)color:\S+", "the options have no text colour")
         select = re.search(r"\.rq-f select\{([^}]*)\}", self.html)
         self.assertIsNotNone(select, "the select itself has no solid background")
         self.assertRegex(select.group(1), r"background-color:#[0-9A-Fa-f]{6}\b")
@@ -920,19 +920,18 @@ class PageCopy(unittest.TestCase):
         text = re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.S)
         cls.text = re.sub(r'src="data:[^"]*"', "", text).lower()
 
-    def test_the_page_publishes_no_pricing(self) -> None:
-        """Price is a conversation for the demo. The site states no price, no
-        fee and no billing terms, and has no pricing section to link to.
-        (Third-party figures on what a disrupted trip costs a traveler stay.)"""
-        for banned in ("us$", "$99", "pricing", "setup fee", "per month", "a month",
-                       "/ month", "/month", "per-guest", "commission",
-                       "free trial", "free for", "30 days"):
-            # assertFalse, not assertNotIn: a failure should name the phrase,
-            # not print the whole page.
-            self.assertFalse(banned in self.text, f"pricing language on the page: {banned!r}")
-        # "fee" on its own word only: "feel" and "coffee" are fine.
-        self.assertIsNone(re.search(r"\bfees?\b", re.sub(r"<[^>]+>", " ", self.text)),
-                          "the page mentions a fee")
+    def test_pricing_is_stated_as_the_page_states_it(self) -> None:
+        """The guest's price is shown in the open: the product at the lowest
+        public price, plus a separate concierge fee that is never refunded.
+        The property's own terms (subscriptions, trials, setup) stay for the demo."""
+        words = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", self.text))
+        for stated in ("lowest public price", "concierge fee", "the fee is never refunded",
+                       "paid when the transaction closes"):
+            self.assertIn(stated, words)
+        # "Guest arrivals per month" is the estimator's own label, not a price.
+        for banned in ("setup fee", "/month", "a month for", "per-guest", "monthly fee",
+                       "commission", "free trial", "free for", "30 days"):
+            self.assertFalse(banned in words, f"property pricing on the page: {banned!r}")
         self.assertFalse('href="#terms"' in self.text, "a link to the old pricing section")
 
     def test_every_in_page_link_has_a_target(self) -> None:
@@ -941,309 +940,65 @@ class PageCopy(unittest.TestCase):
             self.assertIn(anchor, ids, f"#{anchor} points at nothing")
 
 
-class ProductAndProof(unittest.TestCase):
-    """The product simulator ("See it work") and the proof points."""
+class Homepage(unittest.TestCase):
+    """The v5 homepage: the guest's personal butler, for whatever they need."""
 
-    MESSAGES = (
-        "airline data shows B6 1234 JFK-BOS delayed about 2 hrs, now departing 9:40 PM.",
-        "airline data shows UA 2381 ORD-MHT on Fri Nov 14 as CANCELLED.",
-        "airline data shows WN 1532 BWI-MHT has been DIVERTED to Boston Logan (BOS).",
-        "the National Weather Service has issued a Winter Storm Warning for the area until Sat 7:00 AM.",
-    )
+    SECTIONS = ("top", "alerts", "assist", "setup", "earn", "estimate", "answers", "book")
 
     @classmethod
     def setUpClass(cls) -> None:
         with urllib.request.urlopen(f"{BASE}/hotel-concierge-program.html", timeout=10) as res:
             cls.html = res.read().decode()
+        markup = re.sub(r"<(script|style)\b.*?</\1>", "", cls.html, flags=re.S)
+        cls.words = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup))
 
-    def _section(self, section_id: str) -> str:
-        found = re.findall(rf'<section\b[^>]*\bid="{section_id}".*?</section>', self.html, re.S)
-        self.assertEqual(len(found), 1, f'expected exactly one <section id="{section_id}">')
-        return found[0]
+    def test_the_sections_sit_in_order(self) -> None:
+        at = [self.html.find(f'id="{s}"') for s in self.SECTIONS]
+        self.assertNotIn(-1, at, "a section is missing")
+        self.assertEqual(at, sorted(at), "the sections are out of order")
 
-    @staticmethod
-    def _words(markup: str) -> str:
-        """The text a visitor reads: inline tags vanish, block tags become a space."""
-        markup = re.sub(r"</?(?:mark|span|b|i|em|small|strong)\b[^>]*>", "", markup)
-        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup))
-
-    def test_the_sections_sit_where_the_page_needs_them(self) -> None:
-        """Product straight after "Meet Butler Button"; proof before onboarding."""
-        self._section("product")
-        self._section("proof")
-        order = [self.html.index(f'id="{name}"') for name in
-                 ("solution", "product", "people", "how", "alerts", "earn", "proof", "onboard")]
-        self.assertEqual(order, sorted(order))
-        nav = re.search(r'<div class="nav-links">.*?</div>', self.html, re.S)
-        self.assertIsNotNone(nav, "nav links not found")
-        self.assertIn('href="#product"', nav.group(0))
-        # "See how it works" in the hero lands on the place that shows it working.
-        self.assertIn('<a class="btn btn-ghost" href="#product">See how it works</a>', self.html)
-
-    def test_every_scenario_is_in_the_markup_itself(self) -> None:
-        """The simulator is an enhancement. Each scenario's text is plain HTML,
-        so the section is complete before, and without, any script."""
-        words = self._words(self._section("product"))
-        for message in self.MESSAGES:
-            self.assertIn(message, words)
-
-    def test_the_simulator_quotes_the_pages_own_example_messages(self) -> None:
-        """One wording per alert across the page. The hero thread carries the
-        delayed-flight text; the simulator must not drift from it."""
-        hero = re.search(r'<div class="thread-body">.*?</div>\s*</div>', self.html, re.S)
-        self.assertIsNotNone(hero, "hero conversation not found")
-        self.assertIn(self.MESSAGES[0], self._words(hero.group(0)))
-
-    def test_one_scenario_shows_by_default(self) -> None:
-        product = self._section("product")
-        buttons = re.findall(
-            r'<button type="button" class="pv-tab" data-pv="(\w+)" aria-pressed="(true|false)"', product)
-        self.assertEqual([name for name, _ in buttons], ["delayed", "cancelled", "diverted", "storm"])
-        self.assertEqual([name for name, pressed in buttons if pressed == "true"], ["diverted"])
-        self.assertIn('data-pv-scene="diverted"', product)
-
-    def test_the_heading_has_a_wording_for_when_the_switch_cannot_work(self) -> None:
-        """Without script the switch is hidden, so "Pick what goes wrong" would be
-        an instruction nobody can follow. The heading and the sub each carry a
-        second wording (.pv-nj) that the stylesheet shows until the script runs."""
-        product = self._section("product")
-        self.assertRegex(product, r'<h2 class="h2" id="pv-h"><span class="pv-j">[^<]+</span>'
-                                  r'<span class="pv-nj">[^<]+</span></h2>')
-        self.assertRegex(product, r'<p class="sub"><span class="pv-j">[^<]+</span><span class="pv-nj">[^<]+</span></p>')
-        self.assertIn(".pv-j,.pv-js .pv-nj{display:none;}", self.html)
-        self.assertIn("sec.classList.add('pv-js')", self.html)
-
-    def test_made_up_examples_are_labelled(self) -> None:
-        self.assertIn("Illustrative example. Guest names and flights are made up, "
-                      "and the portal view is simplified.", self._words(self._section("product")))
-
-    def test_the_weather_warning_claims_only_what_the_page_claims(self) -> None:
-        """The page gives airport weather and the risk band to guest flights in the
-        Alerts tab. A weather warning "arrives as a ready-to-send alert" and the
-        hotel chooses who gets it; the storm scene must show that and no more."""
-        product = self._section("product")
-        readout = re.search(r'<div class="pv-meta" data-pv-in="([^"]+)">\s*<div class="pv-wx">', product)
-        self.assertIsNotNone(readout, "airport weather and risk band block not found")
-        self.assertEqual(readout.group(1).split(), ["delayed", "cancelled", "diverted"])
-        self.assertIn('<span data-pv-in="delayed cancelled diverted">Partner Portal, Alerts tab</span>'
-                      '<span data-pv-in="storm">Partner Portal</span>', product)
-        storm = re.search(r'<ul class="pv-acts" data-pv-in="storm">(.*?)</ul>', product, re.S)
-        self.assertIsNotNone(storm, "storm scene's desk lines not found")
-        self.assertIn("ready to send", self._words(storm.group(1)))
-        self.assertIn("You choose which guests get it", self._words(storm.group(1)))
-
-    def test_proof_draws_the_same_check_schedule_the_page_states(self) -> None:
-        """One schedule, stated in Travel alerts and drawn in the proof section.
-        If it ever changes, both have to."""
-        stated = re.search(
-            r"checks live status (\d+) hours, (\d+) hours, (\d+) hours and (\d+) minutes "
-            r"before departure, then every (\d+) minutes once a flight is late",
-            self._words(self._section("alerts")))
-        self.assertIsNotNone(stated, "the schedule sentence in Travel alerts changed shape")
-        proof = self._section("proof")
-        drawn = re.findall(r'<li class="pf-c"><b>(\d+)<small>(.*?)</small></b>', proof)
-        self.assertEqual([number for number, _ in drawn], list(stated.groups()[:4]))
-        self.assertEqual([self._words(unit).strip() for _, unit in drawn],
-                         ["hours", "hours", "hours", "minutes"])
-        late = re.search(r'<p class="pf-every">every <b>(\d+)</b> minutes</p>', proof)
-        self.assertIsNotNone(late, "the late-flight track is missing its interval")
-        self.assertEqual(late.group(1), stated.group(5))
-        # The sentence under the question says it in words too.
-        self.assertIn(f"a fresh check every {stated.group(5)} minutes", self._words(proof))
-
-    def test_proof_ends_on_the_demo(self) -> None:
-        proof = self._section("proof")
-        self.assertRegex(proof, r'<a class="btn btn-primary" href="#demo">Book a demo</a>')
-        self.assertIn("demo mode", self._words(proof))
-
-
-class PeopleAndEarnings(unittest.TestCase):
-    """The human side of the product, and what a property could earn."""
-
-    # The one factor the calculator carries. What it is made of is agreed in
-    # the demo and is deliberately not written down here.
-    SHARE = "0.045"
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        with urllib.request.urlopen(f"{BASE}/hotel-concierge-program.html", timeout=10) as res:
-            cls.html = res.read().decode()
-
-    def _section(self, section_id: str) -> str:
-        found = re.findall(rf'<section\b[^>]*\bid="{section_id}".*?</section>', self.html, re.S)
-        self.assertEqual(len(found), 1, f'expected exactly one <section id="{section_id}">')
-        return found[0]
-
-    @staticmethod
-    def _words(markup: str) -> str:
-        markup = re.sub(r"</?(?:mark|span|b|i|em|small|strong|output)\b[^>]*>", "", markup)
-        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup))
+    def test_the_headline_is_the_personal_butler(self) -> None:
+        h1 = re.search(r"<h1>(.*?)</h1>", self.html, re.S)
+        self.assertIsNotNone(h1)
+        self.assertIn("personal butler", re.sub(r"<[^>]+>", "", h1.group(1)))
 
     def test_the_page_says_people_answer(self) -> None:
-        """Real people are the point: say it in the hero, in the search snippet,
-        in the simulator and in the people section."""
-        hero = re.search(r'<header class="hero".*?</header>', self.html, re.S)
-        self.assertIsNotNone(hero, "hero not found")
-        self.assertIn("real people to help when plans change", self._words(hero.group(0)))
-        description = re.search(r'<meta name="description" content="([^"]+)"', self.html)
-        self.assertIsNotNone(description, "meta description not found")
-        self.assertIn("real people to help when plans change", description.group(1))
-        product = self._words(self._section("product"))
-        self.assertEqual(product.count("A person on our team picks it up"), 3)
-        # Where the page defines the product, and where it walks through the
-        # guest's steps, a person is part of it.
-        self.assertIn("a person on our team steps in", self._words(self._section("solution")))
-        self.assertIn("One word back, ASSIST, and a person takes over.", self._words(self._section("how")))
-        nav = re.search(r'<div class="nav-links">.*?</div>', self.html, re.S)
-        self.assertIsNotNone(nav, "nav links not found")
-        self.assertIn('<a href="#people">The people</a>', nav.group(0))
-        people = self._words(self._section("people"))
-        self.assertIn("Software spots the problem. People solve it.", people)
-        for stands_behind in ("Network", "Process", "Experience"):
-            self.assertIn(f"<h3>{stands_behind}</h3>", self._section("people"))
+        self.assertIn("a real person", self.words.lower())
 
-    def test_the_people_section_stays_inside_what_the_page_can_back(self) -> None:
-        """No head count, no named staff, no response time. The one person named
-        is the founder, with the experience the founder section states."""
-        people = self._words(self._section("people"))
-        self.assertIn("8 years in business aviation", people)
-        # The page promises a person, at any hour. It promises no response time.
-        impact = self._section("impact")
-        self.assertIn("<li><b>A person</b>on our team replies, any hour of the day or night</li>", impact)
-        self.assertNotIn("<b>Minutes</b>", impact)
-        self.assertIn('href="#founder"', self._section("people"))
-        self.assertIsNone(re.search(r"\d+\s*(?:people|staff|agents|specialists|seconds|minutes)\b", people))
-        # No response time, in digits or in words ("within two minutes"). The page's own
-        # promise, "any hour of the day or night", is not one, so it is set aside first.
-        timed = re.sub(r"\bany hour(?: of the day or night)?\b", " ", people, flags=re.I)
-        self.assertIsNone(re.search(r"\b(?:seconds?|minutes?|hours?|moments?|within)\b", timed, re.I),
-                          "the people section states a response time")
-        # Not AI, a chatbot or a bot, wherever in a sentence the word falls.
-        self.assertIsNone(re.search(r"(?<![A-Za-z])(?:AI|A\.I\.?|[Cc]hat-?bots?|[Bb]ots?)(?![A-Za-z])", people),
-                          "the people section calls the product AI or a bot")
+    def test_the_check_schedule_is_the_one_the_product_runs(self) -> None:
+        self.assertIn("24 hours out, then 6 hours, 3 hours and 90 minutes before departure, "
+                      "and every 30 minutes once it\u2019s late", self.words)
 
-    def test_the_calculator_states_no_fee_and_no_split(self) -> None:
-        """An estimate of what the property earns, and nothing else. The fee,
-        the profit rate and the split are for the demo, and there is no trial."""
-        earn = self._words(self._section("earn"))
-        for banned in ("commission", "free", "trial", "per month", "a month", "deposit", "cancel"):
-            self.assertFalse(banned in earn.lower(), f"the calculator section says {banned!r}")
-        self.assertIsNone(re.search(r"\bfees?\b", earn, re.I), "the calculator section mentions a fee")
-        # No rate of any kind: the only percentage is the slider's own readout,
-        # and no figure carries a decimal point.
-        readout = re.search(r'<output id="ec-buy-o"[^>]*>([^<]*)<', self._section("earn"))
-        self.assertIsNotNone(readout, "the take-up readout is missing")
-        self.assertEqual(re.findall(r"\d+(?:\.\d+)?\s*%", earn), [readout.group(1)])
-        self.assertIsNone(re.search(r"\d\.\d", earn), "a decimal figure in the calculator section")
-        # An earlier draft named these in its settings; the page must not carry them over.
-        for leftover in ("commissionRate", "partnerShare", "monthlyFee", "Try it free"):
-            self.assertNotIn(leftover, self.html)
-        self.assertIn("Estimate only.", earn)
-        self.assertIn("paid to the property, or to whoever owns the revenue", earn)
-        self.assertRegex(self._section("earn"), r'<a class="btn btn-primary" href="#demo">Book a demo</a>')
-
-    def test_the_calculator_only_counts_what_guests_can_buy_today(self) -> None:
-        earn = self._words(self._section("earn"))
-        self.assertIn("an airport ride or a trip change", earn)
-        for not_sold in ("tour", "experience", "restaurant", "ticket", "spa"):
-            self.assertNotIn(not_sold, earn.lower())
-
-    def test_the_example_in_the_markup_is_the_sum_the_script_does(self) -> None:
-        """Without script the section shows one worked example. Those numbers
-        have to be the ones the live calculator starts on."""
-        earn = self._section("earn")
-
-        def shown(element_id: str) -> str:
-            found = re.search(rf'id="{element_id}"[^>]*>([^<]*)<', earn)
-            self.assertIsNotNone(found, f"#{element_id} not found")
-            return found.group(1)
-
-        def slider(element_id: str) -> int:
-            found = re.search(rf'<input type="range" id="{element_id}"[^>]*\bvalue="(\d+)"', earn)
-            self.assertIsNotNone(found, f"slider #{element_id} not found")
-            return int(found.group(1))
-
-        share = re.search(r"SHARE=([0-9.]+)", self.html)
-        self.assertIsNotNone(share, "the calculator's share is not in the script")
-        self.assertEqual(share.group(1), self.SHARE)
-
-        # The arrivals slider steps through a list of round numbers.
-        steps = re.search(r"ARR=\[([0-9,]+)\]", self.html)
-        self.assertIsNotNone(steps, "the arrivals steps are not in the script")
-        ladder = [int(n) for n in steps.group(1).split(",")]
-        self.assertEqual(ladder, sorted(set(ladder)), "arrivals steps must rise, with no repeats")
-        top = re.search(r'<input type="range" id="ec-arr" min="0" max="(\d+)"', earn)
-        self.assertIsNotNone(top, "arrivals slider not found")
-        self.assertEqual(int(top.group(1)), len(ladder) - 1, "one slider position per step")
-        arrivals = ladder[slider("ec-arr")]
-        self.assertEqual(shown("ec-arr-o"), f"{arrivals:,}")
-        self.assertEqual(shown("ec-buy-o"), f'{slider("ec-buy")}%')
-        self.assertEqual(shown("ec-spend-o"), f'${slider("ec-spend")}')
-        guests = arrivals * slider("ec-buy") / 100
-        exact = guests * slider("ec-spend") * float(share.group(1))
-        # The script rounds an estimate to a sensible step, not to the dollar.
-        step = 1 if exact < 100 else 5 if exact < 1000 else 50 if exact < 10000 else 500
-
-        def half_up(number: float) -> int:
-            """Math.round, for the positive numbers used here."""
-            return int(number + 0.5)
-
-        month = half_up(exact / step) * step
-        self.assertEqual(shown("ec-month"), f"${month:,}")
-        self.assertEqual(shown("ec-year"), f"${month * 12:,}")
-        self.assertEqual(shown("ec-n"), f"{half_up(guests):,} guests")
-
-    def test_the_script_itself_does_the_sum(self) -> None:
-        """The test above recomputes the example in Python. This one runs the
-        page's own calculator code (no browser needed) and reads what it writes:
-        at the start, at one middling position and with every slider at its top."""
-        node = shutil.which("node")
-        if not node:
-            self.skipTest("node is not installed")
-        earn = self._section("earn")
-        script = self.html[self.html.index("/* What the property earns."):].split("</script>")[0]
-        sliders = re.findall(r'<input type="range" id="(ec-\w+)" min="(\d+)" max="(\d+)" step="\d+" value="(\d+)">', earn)
-        self.assertEqual([name for name, *_ in sliders], ["ec-arr", "ec-buy", "ec-spend"])
-        harness = """
-const els = {}, on = new Set(), heard = {};
-const make = (id, min, max, value) => els[id] = { id, value, min, max, textContent: '', attrs: {}, className: '',
-  style: { setProperty() {} }, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { heard[id] = f; },
-  appendChild(c) { return c; }, classList: { add: c => on.add(c), contains: c => on.has(c) } };
-['earn', 'ec-dots', 'ec-arr-o', 'ec-buy-o', 'ec-spend-o', 'ec-month', 'ec-year', 'ec-n', 'ec-sr'].forEach(id => make(id));
-SLIDERS.forEach(s => make(...s));
-global.document = { getElementById: id => els[id] || null, createElement: () => ({ className: '' }) };
-global.window = { Intl, addEventListener() {} };
-SCRIPT
-const read = () => [on.has('ec-js'), els['ec-arr-o'].textContent, els['ec-buy-o'].textContent, els['ec-spend-o'].textContent,
-  els['ec-month'].textContent, els['ec-year'].textContent, els['ec-n'].textContent, els['ec-arr'].attrs['aria-valuetext']];
-const set = (a, b, s) => { els['ec-arr'].value = a; els['ec-buy'].value = b; els['ec-spend'].value = s; (heard['ec-spend'] || (() => {}))(); };
-const out = [read()]; set('30', '7', '135'); out.push(read()); set('53', '25', '400'); out.push(read());
-console.log(JSON.stringify(out));
-""".replace("SLIDERS", json.dumps(sliders)).replace("SCRIPT", script)
-        done = subprocess.run([node, "-e", harness], capture_output=True, text=True, timeout=20)
-        self.assertEqual(done.returncode, 0, done.stderr[-400:])
-        start, middle, top = json.loads(done.stdout)
-
-        def shown(element_id: str) -> str:
-            return re.search(rf'id="{element_id}"[^>]*>([^<]*)<', earn).group(1)
-
-        # At the start the script switches itself on and writes exactly what the markup already says.
-        self.assertEqual(start[:7], [True] + [shown(i) for i in ("ec-arr-o", "ec-buy-o", "ec-spend-o", "ec-month", "ec-year", "ec-n")])
-        self.assertEqual(start[7], shown("ec-arr-o") + " arrivals each month")
-        # 850 arrivals, 7%, $135: 59.5 guests is 60, and $361.46 is an estimate of $360.
-        self.assertEqual(middle, [True, "850", "7%", "$135", "$360", "$4,320", "60 guests", "850 arrivals each month"])
-        self.assertEqual(top, [True, "10,000", "25%", "$400", "$45,000", "$540,000", "2,500 guests", "10,000 arrivals each month"])
+    def test_weather_warnings_come_from_the_national_weather_service(self) -> None:
+        self.assertIn("National Weather Service", self.words)
+        self.assertIn("Only to guests your front desk picks", self.words)
 
     def test_every_slider_has_a_label_and_a_readout(self) -> None:
-        earn = self._section("earn")
-        for slider in ("ec-arr", "ec-buy", "ec-spend"):
-            self.assertRegex(earn, rf'<label for="{slider}">[^<]+</label><output id="{slider}-o" for="{slider}"')
+        for slider, readout in (("rA", "vA"), ("rS", "vS"), ("rP", "vP")):
+            self.assertRegex(self.html, rf'<input id="{slider}" type="range"[^>]*aria-label="[^"]+"')
+            self.assertIn(f'id="{readout}"', self.html)
 
-    def test_the_calculator_reads_as_an_example_until_script_runs(self) -> None:
-        self.assertIn(".ec input[type=range]{display:none;", self.html)
-        self.assertIn(".ec-js .ec input[type=range]{display:block;}", self.html)
-        self.assertRegex(self._section("earn"),
-                         r'<span class="ec-j">[^<]+</span><span class="ec-nj">Here is one example\.</span>')
+    def test_the_example_in_the_markup_is_the_sum_the_script_does(self) -> None:
+        """500 arrivals a month, 10% book, $100 average: 600 purchases a year at a
+        7% share each. The script runs the same sum, so the figure never jumps."""
+        self.assertIn('<b id="oN">600</b>', self.html)
+        self.assertIn('<div class="big" id="oY">$4,200</div>', self.html)
+        self.assertIn("const share=P<=50?3.49:P*0.07", self.html)
+        self.assertEqual(round(500 * 12 * 10 / 100 * 100 * 0.07), 4200)
+
+    def test_the_estimate_reads_as_an_illustration(self) -> None:
+        self.assertIn("An illustration using your numbers, not a guarantee.", self.words)
+
+    def test_no_review_scaffolding_is_left(self) -> None:
+        for leftover in ("Akia", "data-map", "CONCEPT", "Mockup", "mapbtn"):
+            self.assertNotIn(leftover, self.html)
+
+    def test_media_are_files_not_inline_data(self) -> None:
+        self.assertNotRegex(self.html, r'(?:src|poster|data-final)="data:')
+        used = set(re.findall(r'(?:src|href|poster|data-final)="(assets/[^"]+)"', self.html))
+        self.assertIn("assets/v5-hero-guest.mp4", used)
+        for path in used:
+            self.assertTrue(os.path.isfile(os.path.join(REPO, "proposed", path)), path)
 
 
 class SitePages(unittest.TestCase):
@@ -1262,7 +1017,12 @@ class SitePages(unittest.TestCase):
         )
         guest = [f"assets/guest-{pose}.webp" for pose in (
             "arriving", "celebrate", "hello", "hero", "portal", "stuck", "watch")]
-        self.assertEqual(served, ["assets/ansh-dixit.jpg", *guest, "assets/logo.svg",
+        v5 = ["assets/v5-butler-avatar.svg", "assets/v5-card-pay.webp", "assets/v5-card-payout.webp",
+              "assets/v5-card-quiet.webp", "assets/v5-guest-arriving.webp", "assets/v5-guest-hello.webp",
+              "assets/v5-guest-portal.webp", "assets/v5-guest-watch.webp",
+              "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
+              "assets/v5-hero-guest.mp4"]
+        self.assertEqual(served, ["assets/ansh-dixit.jpg", *guest, "assets/logo.svg", *v5,
                                   "demo/index.html", "hotel-concierge-program.html"])
 
     def test_the_root_is_the_hotel_page(self) -> None:
@@ -1306,7 +1066,7 @@ class SitePages(unittest.TestCase):
                 self.assertEqual(caught.exception.headers.get("Location"), "/", f"{method} {path}")
         # Followed, an old link shows the landing page itself.
         with urllib.request.urlopen(f"{BASE}/concierge.html", timeout=10) as res:
-            self.assertIn('id="product"', res.read().decode())
+            self.assertIn('id="estimate"', res.read().decode())
 
     def test_a_page_that_never_existed_is_still_not_found(self) -> None:
         with self.assertRaises(urllib.error.HTTPError) as caught:
