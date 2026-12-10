@@ -573,6 +573,51 @@ html{overflow-x:hidden}
   .pair.pair3 .phone.p1{width:284px;margin:0 auto}
 }
 
+/* phones: tidy layout. Everything stays inside the screen, upright and on one left edge. */
+@media(max-width:700px){
+  section{padding:56px 0}
+  .vis,.vis[style]{min-height:0!important}
+  /* hero: the button and notes line up with the headline */
+  .hero .wrap{padding-top:40px;padding-bottom:48px}
+  .hero .gs{display:inline-flex;margin-left:0;margin-right:0;width:auto}
+  .hero .gs-note{align-items:flex-start;text-align:left}
+  /* stat cards: straight and compact */
+  .sc,.sc:nth-child(1),.sc:nth-child(2),.sc:nth-child(3){transform:none;min-height:0;padding:24px 24px 22px}
+  .sc .n{margin-top:18px;font-size:2.6rem}
+  /* live help: the cards fit the column */
+  #assist .vis>div:not(.halo){flex:1 1 100%;width:100%;max-width:350px;margin:0 auto}
+  #assist .ccard{width:100%}
+  /* rides: one upright phone at full size, no zoom (older Safari ignores zoom) */
+  .rpair,.vis .rpair,.vis[style*="f3d36b"] .rpair{zoom:normal;transform:none;height:auto;width:100%;max-width:none;display:flex;justify-content:center;margin:0 auto}
+  .rpair .rp1{position:relative;left:auto;top:auto;transform:none;width:272px}
+  .rpair .rp2{display:none}
+  .vis[style*="f3d36b"]{gap:8px}
+  /* figures: smaller, so sections don't gape */
+  #alerts .vis .maya.m-stuck{width:150px;margin:16px auto 0}
+  #assist .vis .maya.m-watch{width:130px;margin-top:14px}
+  .setupmod .vis{gap:18px;padding-bottom:0}
+  .setupmod .vis .maya.m-portal{width:130px}
+  .setupmod .vis .setup{margin-bottom:0;width:100%}
+  .vis .maya.m-arr{width:220px}
+  #earn .vis{padding-bottom:0}
+  #earn .vis .maya.m-cele{width:170px;margin-top:10px}
+  .final .maya.m-hello{width:min(260px,80%);margin-top:28px}
+  /* earnings table: each cell on one line */
+  .dash header{gap:16px;padding:12px 16px}
+  .dash .bd{padding:2px 16px 14px}
+  .dash table{font-size:.82rem}
+  .dash th{padding:10px 8px 6px 0;font-size:.66rem}
+  .dash td{padding:10px 8px 10px 0}
+  .dash td:first-child,.dash td:last-child,.dash td:nth-child(3){white-space:nowrap}
+  /* estimator: a full-width button */
+  #estimate .btn{display:flex;width:100%;justify-content:center;padding:0 20px;text-align:center}
+  /* floating button: smaller, in the corner, after the hero */
+  .fl{right:14px;bottom:14px;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+  .fl.show{opacity:1;visibility:visible;transition:opacity .25s}
+  .fl button.fab{width:44px;height:44px;border-radius:12px}
+  .fl button.fab img{width:22px}
+}
+
 /* ============================================================
    REQUEST MODAL — book a demo, or request one
    Open times and booking come from the Veltm butler-demo-booking API; every
@@ -1014,7 +1059,11 @@ fill('mq2',m2);
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const n=+e.target.dataset.count;if(!n)return;let c=0;const step=()=>{c+=Math.max(1,Math.round(n/18));if(c>=n)c=n;e.target.textContent=c;if(c<n)requestAnimationFrame(step)};e.target.textContent=0;step()}),{threshold:.6});
 document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
 // floating button
-(function(){const fab=document.getElementById('fab'),pop=document.getElementById('pop');if(fab&&pop)fab.onclick=()=>pop.classList.toggle('on')})();
+(function(){const fab=document.getElementById('fab'),pop=document.getElementById('pop');if(fab&&pop)fab.onclick=()=>pop.classList.toggle('on');
+  /* on phones it waits until the hero has scrolled by, so it never covers the opening text */
+  const fl=document.querySelector('.fl'),hero=document.querySelector('.hero');if(!fl||!hero)return;
+  const upd=()=>fl.classList.toggle('show',hero.getBoundingClientRect().bottom<innerHeight*.5);
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})();
 
 // estimate your earnings
 (function(){const g=id=>document.getElementById(id);
