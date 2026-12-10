@@ -943,7 +943,7 @@ class PageCopy(unittest.TestCase):
 class Homepage(unittest.TestCase):
     """The v5 homepage: the guest's personal butler, for whatever they need."""
 
-    SECTIONS = ("top", "alerts", "assist", "setup", "earn", "estimate", "answers", "book")
+    SECTIONS = ("top", "how", "alerts", "assist", "setup", "earn", "estimate", "answers", "book")
 
     @classmethod
     def setUpClass(cls) -> None:
