@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ButlerButton × Travels with Latina | Go where Joana’s been, with a butler on call</title>
-<meta name="description" content="Joana Souto of @travelswithlatina helps you plan the trip, at up to 40% off hotels, cruises and excursions. ButlerButton is the real person you text once you land.">
+<title>ButlerButton for hotels | Book a demo with Joana Souto</title>
+<meta name="description" content="ButlerButton is the personal butler your property gives every guest. Joana Souto walks your team through it in a 30-minute demo. Live within a week, with no app for guests.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -830,283 +830,263 @@ footer{border-top:1px solid var(--line)}
 .rq-done .rq-meet a{color:var(--brand);overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.rq,.rq-spin{animation:none}}
 
-/* ===== Travels with Latina: additions on top of the ButlerButton homepage styles ===== */
-.mk{background:var(--head);color:#f5f1ea;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 16px}
-.mk b{color:#ffb59c;font-weight:500}
-nav .brand .dot{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f0501e,#6b46c1);display:grid;place-items:center;color:#fff}
-nav .brand .dot svg{width:15px;height:15px}
+/* ===== Joana's hotel partner page: a quieter, more corporate take on the homepage styles ===== */
 .gs{text-decoration:none}
-.gs-note a{color:var(--ink)}
-/* photo slots: a real photo covers the slot as soon as the file exists */
-.ph{position:relative;margin:0;aspect-ratio:var(--ar,4/5);border-radius:18px;overflow:hidden;color:#fff;isolation:isolate}
-.ph::after{content:"";position:absolute;inset:8px;border:1.5px dashed rgba(255,255,255,.55);border-radius:12px;pointer-events:none;z-index:1}
-.ph figcaption{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px;text-align:center}
-.ph figcaption b{font:500 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(10,9,8,.55);padding:4px 10px;border-radius:999px}
-.ph figcaption span{font-family:var(--serif);font-size:1.35rem;line-height:1.1;max-width:12em;text-shadow:0 1px 10px rgba(0,0,0,.25)}
-.ph figcaption small{font:400 .66rem var(--mono);opacity:.85}
-.ph img{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover}
-.g1{background:linear-gradient(180deg,#3a2a6b 0%,#6b4fb3 38%,#e9906a 78%,#f6c58e 100%)}
-.g2{background:linear-gradient(160deg,#f0501e 0%,#f39a6b 45%,#f6d9a8 100%)}
-.g3{background:linear-gradient(180deg,#1f3b57 0%,#4d7a9b 55%,#e6c9a5 100%)}
-.g4{background:linear-gradient(200deg,#5046e5 0%,#8f78d6 50%,#f3b79c 100%)}
-/* hero visual: a polaroid of Joana beside her feed */
-.hv{position:relative;height:640px;width:100%;max-width:560px;margin:0 0 0 auto}
-.pol{position:absolute;left:0;top:96px;width:268px;background:#fff;padding:12px 12px 46px;border-radius:6px;transform:rotate(-6deg);box-shadow:0 26px 54px rgba(60,40,20,.2);z-index:1}
-.pol .ph{border-radius:2px}
-.pol p{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--ink)}
-.hv .phone{position:absolute;right:0;top:14px;transform:rotate(4deg);z-index:2}
-.igh{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px;font-size:.84rem;font-weight:600}
-.igh span{color:var(--mute);font-weight:400}
-.igp{display:flex;align-items:center;gap:14px;padding:4px 16px 10px}
-.igp .av{width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#f0501e,#6b46c1);flex:none}
-.igp .av i{display:block;position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid var(--bg)}
-.igp .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.igp b{display:block;font-size:.9rem}.igp span{display:block;font-size:.74rem;color:var(--mute);line-height:1.35}
-.igf{display:flex;gap:6px;padding:0 16px 10px}
-.igf a{flex:1;text-align:center;text-decoration:none;font-size:.76rem;font-weight:600;padding:7px 0;border-radius:8px;background:#ebe6dc;color:var(--ink)}
-.igf a.p{background:var(--head);color:#fff}
-.igt{display:flex;border-top:1px solid var(--line);font:500 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.igt span{flex:1;text-align:center;padding:8px 0}.igt span.on{color:var(--head);box-shadow:inset 0 -2px 0 var(--head)}
-.igg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;flex:1;align-content:start}
-.igg i{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
-.igg em{font:500 .62rem var(--mono);font-style:normal;color:#fff;background:rgba(10,9,8,.45);padding:2px 6px;border-radius:999px}
-.igg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media(max-width:1100px){.hv{margin:0 auto}}
-@media(max-width:620px){.hv{height:560px;max-width:350px}.pol{width:170px;top:300px;left:-4px;padding:8px 8px 34px;z-index:3}.pol p{font-size:.95rem;bottom:8px}.hv .phone{width:264px;right:0;top:0}.hv .scr{min-height:500px}}
-/* how-it-works card inserts */
-.hc .ph{margin-top:auto;align-self:flex-end;width:min(300px,80%)}
-.hc-ig{margin-top:auto;display:inline-flex;align-items:center;gap:12px;align-self:flex-start;background:#fff;border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 8px 20px rgba(60,40,20,.08);font-weight:600;font-size:.92rem;color:var(--ink);text-decoration:none}
-.hc-ig i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f0501e,#6b46c1);display:grid;place-items:center;color:#fff}
-.hc-ig svg{width:18px;height:18px}
-/* feed collage */
-.col{position:relative;width:min(470px,100%);height:520px}
-.col .ph{position:absolute;box-shadow:0 22px 48px rgba(60,40,20,.18)}
-.col .c1{left:0;top:10px;width:56%;transform:rotate(-4deg)}
-.col .c2{right:0;top:70px;width:50%;transform:rotate(5deg)}
-.col .c3{left:17%;bottom:0;width:54%;transform:rotate(-1deg);z-index:2}
-@media(max-width:520px){.col{height:430px}}
-/* plan: portrait beside the booking card */
-@media(min-width:861px){#plan .mod{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
-nav .brand{white-space:nowrap}nav .go{white-space:nowrap}
-@media(max-width:520px){nav .go span{display:none}nav .brand{font-size:1.02rem}.mk{font-size:.6rem}}
-.plan-v{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:22px;align-items:center;width:100%}
-.plan-v .ph{box-shadow:0 22px 48px rgba(60,40,20,.16)}
-.plan-v .ccard{width:100%}
-.ccard .kv2{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:4px 18px 16px}
-.ccard .kv2 small{display:block;font:500 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.ccard .kv2 b{font-weight:600;font-size:.9rem}
-.ccard .cta{display:block;margin:0 18px 18px;text-align:center;background:var(--head);color:#fff;border-radius:999px;padding:11px;font-size:.9rem;font-weight:500;text-decoration:none}
-@media(max-width:520px){.plan-v{grid-template-columns:minmax(0,1fr)}}
-.card .im .ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
-.card .im .ph figcaption span{font-size:1.05rem}
-.final .vis2 .ph{width:min(400px,92%);transform:rotate(2deg);box-shadow:0 26px 54px rgba(60,40,20,.18)}
-.final .btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}
-.final .btns .gs{margin-top:0}
-.todo{background:#fff3c9;border-radius:4px;padding:0 4px;font-style:normal}
-.fl button.fab{color:#fff}.fl button.fab svg{width:24px;height:24px}
-
-.ph::after{display:none}
-nav .brand .x{font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-left:1px solid rgba(10,9,8,.2);padding-left:10px;margin-left:4px;font-weight:500}
+nav .brand .x{font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-left:1px solid rgba(10,9,8,.2);padding-left:10px;margin-left:4px}
 @media(max-width:520px){nav .brand .x{display:none}}
-.final .vis2 img.cut{width:min(330px,80%);height:auto;filter:drop-shadow(0 22px 30px rgba(60,40,20,.2))}
+.hero{min-height:0}
+.hero .wrap{padding-top:72px;padding-bottom:80px;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px}
+.hero h1{font-size:clamp(2.7rem,5vw,4.4rem);line-height:1.02}
+.hero .eb{font:500 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
+.hero .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:30px}
+.hero .acts .gs{margin-top:0}
+@media(max-width:1000px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:44px}}
+/* contact card */
+.rep{background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(60,40,20,.1);overflow:hidden;max-width:400px;width:100%;margin:0 0 0 auto}
+.rep .pic{background:var(--lav);height:340px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.rep .pic img{height:112%;width:auto;max-width:none;transform:translateY(12%)}
+.rep .bd{padding:22px 24px 24px}
+.rep .nm{font-family:var(--serif);font-size:1.9rem;line-height:1;color:var(--head);margin:0}
+.rep .rl{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:8px 0 0}
+.rep dl{margin:18px 0 0;border-top:1px solid var(--line)}
+.rep dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.rep dt{color:var(--mute)}.rep dd{margin:0;font-weight:500;text-align:right}
+.rep dd a{text-decoration:none}.rep dd a:hover{text-decoration:underline}
+@media(max-width:1000px){.rep{margin:0 auto}}
+/* straight, even cards */
+.sc:nth-child(n){transform:none}
+.sc{min-height:220px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.fc{background:#fff;border-radius:18px;padding:28px;box-shadow:0 0 0 1px var(--line)}
+.fc .k{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fc h3{font-family:var(--serif);font-weight:400;font-size:1.7rem;line-height:1.08;margin:14px 0 10px;color:var(--head)}
+.fc p{font-size:.92rem;color:var(--mute);margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:44px;border-top:1px solid rgba(10,9,8,.2)}
+.steps div{padding:22px 24px 0 0}
+.steps div+div{padding-left:24px;border-left:1px solid var(--line)}
+.steps .n{font:500 .72rem var(--mono);letter-spacing:.08em;color:var(--accent)}
+.steps h3{font-family:var(--serif);font-weight:400;font-size:1.5rem;line-height:1.1;margin:12px 0 8px;color:var(--head)}
+.steps p{font-size:.9rem;color:var(--mute);margin:0}
+@media(max-width:860px){.cols3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.steps div{padding:20px 16px 20px 0}.steps div+div{padding-left:16px}.steps div:nth-child(3){border-left:0;padding-left:0}.steps div:nth-child(n+3){border-top:1px solid var(--line)}}
+.lead2{max-width:40em;color:var(--mute);font-size:1.02rem;margin:0}
+/* she has been the guest */
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.strip figure{margin:0;position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--bg2)}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip figcaption{position:absolute;left:10px;bottom:10px;background:rgba(10,9,8,.72);color:#fff;font:500 .64rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
 .bb-v{display:grid;place-items:center}
+.chk2{list-style:none;margin:22px 0 26px;padding:0}
+.chk2 li{position:relative;padding:11px 0 11px 30px;border-top:1px solid var(--line);font-size:.95rem}
+.chk2 li:last-child{border-bottom:1px solid var(--line)}
+.chk2 li::before{content:"";position:absolute;left:2px;top:17px;width:12px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.demo{background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(60,40,20,.09);padding:28px;max-width:420px;width:100%}
+.demo .k{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.demo h3{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.05;margin:12px 0 4px;color:var(--head)}
+.demo p{color:var(--mute);font-size:.9rem;margin:0 0 18px}
+.demo .kv2{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.demo .kv2 small{display:block;font:500 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.demo .kv2 b{font-weight:600;font-size:.92rem}
+.demo .cta{display:block;text-align:center;background:var(--head);color:#fff;border-radius:999px;padding:13px;font-size:.95rem;font-weight:500;text-decoration:none}
+.demo .cta:hover{background:#2a2622}
+/* closing band */
+.close{background:var(--head);color:#f5f1ea;text-align:center;padding:96px 0}
+.close h2{color:#fff;margin:0 auto .4em;max-width:16em}
+.close h2 .a{color:#c9b3f5}
+.close p{color:#cfc8bd;max-width:34em;margin:0 auto}
+.close .gs{background:#fff;color:var(--head);margin-top:30px;box-shadow:none}
+.close .gs:hover{background:#eee9e0}
+.close .fine{font-size:.85rem;margin-top:18px}
+.close .fine a{color:#fff}
 .fl button.fab img{width:30px;border-radius:8px}
-.bye-t{font-size:clamp(3.4rem,9.5vw,8.6rem)}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="brand" href="#top"><img src="../assets/logo.svg" alt="">ButlerButton<span class="x">× Travels with Latina</span></a>
-  <a class="l" href="#how">How it works</a><a class="l" href="#feed">Where she’s been</a><a class="l" href="#plan">Plan a trip</a><a class="l" href="#butler">Your Butler</a><a class="l" href="#answers">Questions</a>
-  <a class="go" href="https://ig.me/m/travelswithlatina">Message<span> Joana</span></a>
+  <a class="brand" href="#top"><img src="../assets/logo.svg" alt="">ButlerButton<span class="x">Hotel partnerships</span></a>
+  <a class="l" href="#what">What you get</a><a class="l" href="#how">How it works</a><a class="l" href="#guests">Guest experience</a><a class="l" href="#demo">The demo</a><a class="l" href="#answers">Questions</a>
+  <a class="go" href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">Book a demo</a>
 </div></nav>
 
 <!-- 1 HERO -->
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <p class="hnote" aria-hidden="true"><svg viewBox="0 0 40 30"><path d="M38 4C26 2 10 8 6 26M6 26l-4-7M6 26l7-4"/></svg>With @travelswithlatina</p>
-      <h1>Go where <span class="a scrib">Joana’s been,<svg class="sc-o" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M262 10C200-2 70 0 22 18 2 26 2 52 30 64c48 18 186 16 240 0 26-8 30-34 4-46C238 2 150 4 104 8"/></svg></span><br>with a butler <span class="und">on call.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span></h1>
-      <p class="lead">Joana Souto shares the places she has stood in on Travels with Latina. Tell her where you’re dreaming of and she’ll help you find it at up to 40% off. Once you land, ButlerButton is a text away.</p>
-      <a class="gs" href="https://ig.me/m/travelswithlatina">Plan my trip<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
-      <p class="sub-note gs-note"><span>Message Joana on Instagram.</span> <span>Hotels, cruises and excursions.</span> <span>No app, just a text.</span></p>
+      <p class="eb">ButlerButton for hotels</p>
+      <h1>A personal butler for every guest. <span class="a">Joana will show you how.</span></h1>
+      <p class="lead">A late flight, a ride from the airport, a table for four, an extra night. Your guests text ButlerButton and a real person makes it happen on your behalf. Joana Souto walks your team through it in 30 minutes.</p>
+      <div class="acts"><a class="gs" href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">Book a demo with Joana<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a><a class="btnw" href="https://www.butlerbutton.co/">See the product</a></div>
+      <p class="sub-note gs-note"><span>30-minute demo.</span> <span>Live within a week.</span> <span>No app for guests, just a text.</span></p>
     </div>
-    <div class="hv">
-      <div class="pol"><figure class="ph g1 " style="--ar:4/5"><img src="photos/venice.webp" alt="Joana on a bridge over a canal in Venice" loading="lazy" style="object-position:70% center"></figure><p>Joana, Venice</p></div>
-      <div class="phone"><div class="scr" style="min-height:560px"><div class="isl"></div>
-        <div class="sb"><span>9:41</span><span><i class="sig"></i><i class="bat"></i></span></div>
-        <div class="igh"><span>‹</span>travelswithlatina<span>···</span></div>
-        <div class="igp"><div class="av"><i class="g2"><img src="photos/avatar.webp" alt="Joana"></i></div><div><b>Joana Souto</b><span>Travels with Latina<br>with ButlerButton</span></div></div>
-        <div class="igf"><a class="p" href="https://www.instagram.com/travelswithlatina/">Follow</a><a href="https://ig.me/m/travelswithlatina">Message</a></div>
-        <div class="igt"><span class="on">Posts</span><span>Reels</span><span>Guides</span></div>
-        <div class="igg"><i class="g1"><img src="photos/venice.webp" alt=""></i><i class="g1"><img src="photos/eiffelsun.webp" alt=""></i><i class="g1"><img src="photos/lagoon.webp" alt=""></i><i class="g1"><img src="photos/rio.webp" alt=""></i><i class="g1"><img src="photos/gondola.webp" alt=""></i><i class="g1"><img src="photos/disney.webp" alt=""></i><i class="g1"><img src="photos/liberty.webp" alt=""></i><i class="g1"><img src="photos/monet.webp" alt=""></i><i class="g1"><img src="photos/river.webp" alt=""></i></div>
-      </div></div>
-    </div>
+    <aside class="rep" aria-label="Your ButlerButton contact">
+      <div class="pic"><img src="photos/joana-portrait.webp" alt="Joana Souto" width="542" height="908"></div>
+      <div class="bd">
+        <p class="nm">Joana Souto</p>
+        <p class="rl">Hotel Partnerships · ButlerButton</p>
+        <dl>
+          <div><dt>Email</dt><dd><a href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">partners@butlerbutton.co</a></dd></div>
+          <div><dt>Phone</dt><dd><a href="tel:+18555031555">+1 855 503 1555</a></dd></div>
+          <div><dt>Demo</dt><dd>30 minutes, by video</dd></div>
+        </dl>
+      </div>
+    </aside>
   </div>
 </header>
 
-<!-- 2 TRUST -->
+<!-- 2 PROOF BAND -->
 <section style="background:#efe8f9;padding:32px 0">
   <div class="wrap">
     <div class="rt">
       <div class="rt-copy">
-        <p class="rt-eb">Been there, not just booked it</p>
-        <h2>A travel friend for <span class="a">every trip.</span></h2>
+        <p class="rt-eb">Beta-tested on billionaires</p>
+        <h2>A personal butler for <span class="a">every reservation.</span></h2>
         <figure class="rt-quote">
-        <blockquote>“I’ve stood under the <b>Eiffel Tower</b>, swum off <b>Comino</b> and eaten gelato by the canals in <b>Venice</b>. Now tell me where you want to go.” <cite>Joana · @travelswithlatina</cite></blockquote>
+        <blockquote>“I’ve spent <b>10+ years</b> as a <b>VVIP’s personal butler</b>, sorting whatever they needed before they had to ask. ButlerButton does that for <b>every guest you host</b>, whatever they need, whenever they need it.” <cite>Ansh Dixit, Founder &amp; CEO</cite></blockquote>
       </figure>
       </div>
       <ul class="rt-proof">
-        <li><svg viewBox="0 0 64 64" role="img" aria-label="Person"><circle cx="32" cy="32" r="32" fill="#f1e9fb"/><circle cx="32" cy="27" r="8" fill="none" stroke="#31312f" stroke-width="2.2"/><path d="M17 50c1-9 8-14 15-14s14 5 15 14" fill="none" stroke="#31312f" stroke-width="2.2" stroke-linecap="round"/><path d="M26 22c2-4 10-4 12 0" fill="none" stroke="#b58de3" stroke-width="2.6" stroke-linecap="round"/></svg><b>Real person</b><span>You message Joana, not a bot.</span></li>
-        <li><svg viewBox="0 0 64 64" role="img" aria-label="Price tag"><circle cx="32" cy="32" r="32" fill="#f1e9fb"/><path d="M18 20h14l15 15-13 13-16-15z" fill="#fff" stroke="#31312f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="25" cy="27" r="3" fill="#b58de3"/></svg><b>Real savings</b><span>Up to 40% on hotels and cruises.</span></li>
-        <li><svg viewBox="0 0 64 64" role="img" aria-label="Phone with a text thread"><circle cx="32" cy="32" r="32" fill="#f1e9fb"/><rect x="21" y="12" width="22" height="40" rx="5" fill="#fff" stroke="#31312f" stroke-width="2.2"/><rect x="28" y="15.5" width="8" height="2" rx="1" fill="#31312f"/><rect x="24.5" y="23" width="15" height="7" rx="3.5" fill="#b58de3"/><rect x="26.5" y="33" width="14" height="7" rx="3.5" fill="#e4dcee"/></svg><b>Real backup</b><span>A butler on call once you land.</span></li>
+        <li><svg viewBox="0 0 64 64" role="img" aria-label="Person wearing a headset"><circle cx="32" cy="32" r="32" fill="#f1e9fb"/><circle cx="32" cy="27" r="8" fill="none" stroke="#31312f" stroke-width="2.2"/><path d="M17 50c1-9 8-14 15-14s14 5 15 14" fill="none" stroke="#31312f" stroke-width="2.2" stroke-linecap="round"/><path d="M22 26v-2a10 10 0 0 1 20 0v2" fill="none" stroke="#b58de3" stroke-width="2.6" stroke-linecap="round"/></svg><b>Real human</b><span>A real butler answers every message.</span></li>
+        <li><svg viewBox="0 0 64 64" role="img" aria-label="Phone with a text thread"><circle cx="32" cy="32" r="32" fill="#f1e9fb"/><rect x="21" y="12" width="22" height="40" rx="5" fill="#fff" stroke="#31312f" stroke-width="2.2"/><rect x="28" y="15.5" width="8" height="2" rx="1" fill="#31312f"/><rect x="24.5" y="23" width="15" height="7" rx="3.5" fill="#b58de3"/><rect x="26.5" y="33" width="14" height="7" rx="3.5" fill="#e4dcee"/></svg><b>Real easy</b><span>No app. Text, call, or email.</span></li>
+        <li><svg viewBox="0 0 64 64" role="img" aria-label="Calendar page showing 7"><circle cx="32" cy="32" r="32" fill="#f1e9fb"/><rect x="16" y="17" width="32" height="31" rx="5" fill="#fff" stroke="#31312f" stroke-width="2.2"/><path d="M16 26h32" stroke="#31312f" stroke-width="2.2"/><path d="M24 13v7M40 13v7" stroke="#b58de3" stroke-width="2.6" stroke-linecap="round"/><text x="32" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#31312f">7</text></svg><b>Real fast</b><span>Demo to launch in under a week.</span></li>
       </ul>
     </div>
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section class="how" id="how">
-  <div class="wrap how-g">
-    <div class="how-t"><p class="mono">How it works</p><h2>From your camera roll to <span class="a">wheels up.</span></h2></div>
-    <div class="stack">
-      <article class="hc hc1"><div class="hc-k"><span>Today</span><span>2 minutes</span></div><h3>Send Joana your idea.</h3><p>A city, a month, a budget. A screenshot of a beach is enough to start.</p>
-        <div class="hc-file"><b>italy_in_may.jpg</b><span>2 travellers</span><i>✓</i></div></article>
-      <article class="hc hc2"><div class="hc-k"><span>Next</span><span>Your options</span></div><h3>She sends you options.</h3><p>Hotels, sailings and days out that fit, with the price next to each one.</p>
-        <div class="hc-msg"><small>Joana</small>Sea view in Valletta, or a cruise that stops there? I’ve got both for you.</div></article>
-      <article class="hc hc3"><div class="hc-k"><span>While you’re there</span><span>Any hour</span></div><h3>Text your Butler.</h3><p>A ride, a table, an extra night. ButlerButton takes it from there.</p>
-        <figure class="ph g1 " style="--ar:16/10"><img src="photos/abbey.webp" alt="Joana in a red jacket in front of abbey ruins" loading="lazy" style="object-position:center"></figure></article>
-      <article class="hc hc4"><div class="hc-k"><span>Then</span><span>Boarding</span></div><h3>You just go.</h3><p>Take the photos. Send Joana one, she loves seeing them.</p>
-        <div class="hc-earn"><span>Airport car, Friday</span><b>Sorted</b><em>By text</em></div></article>
-    </div>
-  </div>
-</section>
-
-<!-- 3 MODULE: WHERE SHE'S BEEN -->
-<section class="s2" id="feed">
-  <div class="wrap mod">
-    <div class="copy">
-      <span class="pill">Where she’s been</span>
-      <h2>Postcards, <span class="a">not brochures.</span></h2>
-      <p>Joana’s own photos, from places she would happily send you. Valletta, Paris, Venice, Rio, New York: pick one and she has a story, and a way to get you there.</p>
-      <div class="li"><i><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></i><div><b>Somewhere lovely to sleep</b><span>City breaks and beach weeks</span></div></div>
-      <div class="li"><i><svg viewBox="0 0 24 24"><path d="M3 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0M5 14l1-6h12l1 6M12 8V4"/></svg></i><div><b>Days on the water</b><span>Cruises, boat trips and excursions</span></div></div>
-      <div class="li"><i><svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.500-6h9L18 17M7 17v2M17 17v2"/></svg></i><div><b>Help on the ground</b><span>Rides, tables and late arrivals, by ButlerButton</span></div></div>
-      <a class="btnw" href="https://www.instagram.com/travelswithlatina/">See her latest posts</a>
-    </div>
-    <div class="vis" style="--c:#ec9d8d;min-height:560px"><div class="halo"></div>
-      <div class="col"><figure class="ph g1 c1" style="--ar:4/5"><img src="photos/valetta.webp" alt="Joana in a blue dress above the harbour in Valletta" loading="lazy" style="object-position:center"></figure><figure class="ph g1 c2" style="--ar:4/5"><img src="photos/eiffelsun.webp" alt="Joana beneath the Eiffel Tower in the sun" loading="lazy" style="object-position:center"></figure><figure class="ph g1 c3" style="--ar:5/4"><img src="photos/lagoon.webp" alt="Joana on a boat at the Blue Lagoon in Malta" loading="lazy" style="object-position:center"></figure></div>
-    </div>
-  </div>
-</section>
-
-<!-- 4 STATS -->
-<section class="first" style="background:var(--bg)">
+<!-- 3 WHAT YOU GET -->
+<section id="what" style="background:var(--bg)">
   <div class="wrap">
-    <h2>Your first message goes a long way.</h2>
-    <p>Here is what you get when you start the chat.</p>
-    <div class="stats">
-      <div class="sc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h8l8 8-7 7-9-8z"/><circle cx="8.500" cy="9.500" r="1.500"/></svg></div><div><div class="n">40%</div><div class="row"><span>off at most, on hotels, cruises and excursions</span><a href="#answers">Read More →</a></div></div></div>
-      <div class="sc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><div><div class="n">7 countries</div><div class="row"><span>in Joana’s album, seen first-hand</span><a href="#feed">Read More →</a></div></div></div>
-      <div class="sc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="n">24/7</div><div class="row"><span>a Butler on call during your trip</span><a href="#butler">Read More →</a></div></div></div>
+    <p class="mono">What your property gets</p>
+    <h2>Guest service that runs <span class="a">without your front desk.</span></h2>
+    <p class="lead2">ButlerButton works on your behalf, under your property’s name, and tells your team what is happening.</p>
+    <div class="cols3">
+      <div class="fc"><span class="k">Before they ask</span><h3>Your Butler reaches out first.</h3><p>Every guest’s flight is checked from 24 hours out, and the weather too. Your front desk hears about a late arrival before anyone has to call.</p></div>
+      <div class="fc"><span class="k">Live help</span><h3>A real person answers every request.</h3><p>A car with a local partner, a dinner reservation, a late arrival or an extra night. Nobody is marked a no-show and nothing lands on your team.</p></div>
+      <div class="fc"><span class="k">Partner earnings</span><h3>Your property earns when guests book.</h3><p>A share of the concierge fee, paid when the transaction closes. The product is always at the lowest public price, with the fee on its own line.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 5 MODULE: PLAN WITH JOANA -->
-<section class="s2" id="plan">
-  <div class="wrap mod flip">
-    <div class="vis" style="--c:#b9a2f0;min-height:480px"><div class="halo"></div>
-      <div class="plan-v"><figure class="ph g1 " style="--ar:4/5"><img src="photos/disney.webp" alt="Joana smiling at night in front of the castle at Disneyland Paris" loading="lazy" style="object-position:center"></figure>
-        <div class="ccard"><div class="top"><div class="ico">S</div><div><b>Sofia’s trip</b><span>Sample request</span></div><em>0:41</em></div>
-          <div class="kv2"><div><small>Going to</small><b>Malta</b></div><div><small>When</small><b>Late May</b></div><div><small>Wants</small><b>Sea view</b></div><div><small>Extra</small><b>Boat day</b></div></div>
-          <a class="cta" href="https://ig.me/m/travelswithlatina">Send Joana yours</a></div>
-      </div>
-    </div>
-    <div class="copy">
-      <span class="pill">Plan a trip</span>
-      <h2>A real person <span class="a">plans</span> every trip.</h2>
-      <p>Send a voice note if typing is a chore. Tell Joana who is coming, what you love and what you can’t stand, and she takes it from there.</p>
-      <a class="btnw" href="https://ig.me/m/travelswithlatina">Message Joana</a>
+<!-- 4 HOW IT WORKS -->
+<section class="s2" id="how">
+  <div class="wrap">
+    <p class="mono">How it works</p>
+    <h2>From your arrivals list to <span class="a">whatever they need.</span></h2>
+    <div class="steps">
+      <div><span class="n">01 · Today</span><h3>Upload your arrivals list.</h3><p>No integration to wait for. A spreadsheet is enough to start.</p></div>
+      <div><span class="n">02 · Before they land</span><h3>Your Butler texts first.</h3><p>Flights and weather are watched for every guest, so they hear it from you.</p></div>
+      <div><span class="n">03 · Whenever they ask</span><h3>A real person books it.</h3><p>A car, a table, an extra night. Whatever they need.</p></div>
+      <div><span class="n">04 · Every booking</span><h3>Your property earns.</h3><p>A share of the concierge fee, paid when the transaction closes.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 6 MODULE: YOUR BUTLER -->
-<section id="butler" style="background:var(--bg)">
+<!-- 5 GUEST EXPERIENCE -->
+<section id="guests" style="background:var(--bg)">
   <div class="wrap mod">
     <div class="copy">
-      <span class="pill">ButlerButton</span>
-      <h2>One text. <span class="a">Whatever you need.</span></h2>
-      <p>Book the big things with Joana before you fly, and lean on your Butler for the small ones once you’re there. A real person answers every message, with no app to download.</p>
-      <div class="ch">
-        <i style="background:#2fc4cf"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.500 7.200L4 20l1-4.500A8 8 0 1 1 21 12z"/></svg></i>
-        <i style="background:#2f7fa8"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i>
-        <i style="background:#6a4c93"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></i>
-        <i style="background:#e9915a"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></i>
-        <i style="background:#3b9d5c"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i>
-      </div>
-      <a class="btnw" href="https://www.butlerbutton.co/">See how ButlerButton works</a>
+      <span class="pill">Guest experience</span>
+      <h2>What your guest <span class="a">sees.</span></h2>
+      <p>A text from ButlerButton, sent on behalf of your property. There is no app to download and no account to make. Guests see the product price, the concierge fee and the total together.</p>
+      <div class="li"><i><svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.500-6h9L18 17M7 17v2M17 17v2"/></svg></i><div><b>A ride to the door</b><span>Follows the flight, even a diversion</span></div></div>
+      <div class="li"><i><svg viewBox="0 0 24 24"><path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v6M10 3v7a3 3 0 0 1-3 3M17 21V3c-2 0-3.500 3-3.500 7s1.500 4 3.500 4"/></svg></i><div><b>Dinners and local plans</b><span>Tables, tours and tickets, arranged by a person</span></div></div>
+      <div class="li"><i><svg viewBox="0 0 24 24"><path d="M3 18V8M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-6v6"/></svg></i><div><b>Extra nights and late arrivals</b><span>Sorted with your front desk</span></div></div>
     </div>
-    <div class="vis bb-v" style="--c:#cdb7f3;min-height:0"><div class="halo"></div><div class="phone"><div class="scr" style="min-height:560px"><div class="isl"></div>
+    <div class="vis bb-v" style="min-height:0"><div class="phone"><div class="scr" style="min-height:560px"><div class="isl"></div>
       <div class="sb"><span>9:41</span><span><i class="sig"></i><i class="bat"></i></span></div>
-      <div class="hd2"><span class="bk2">‹</span><div class="who"><img class="av" src="../assets/v5-butler-avatar.svg" alt="ButlerButton"><b>ButlerButton</b><small>your butler, with Joana</small></div><span class="dots">···</span></div>
+      <div class="hd2"><span class="bk2">‹</span><div class="who"><img class="av" src="../assets/v5-butler-avatar.svg" alt="ButlerButton"><b>ButlerButton</b><small>your butler, from The Harbor Inn</small></div><span class="dots">···</span></div>
       <div class="thr"><div class="ts">Today 9:12 PM</div>
-        <div class="b g">Hi Sofia, this is ButlerButton, your butler for the trip Joana planned. Your flight to Malta is delayed and now lands at 12:40 AM.</div>
-        <div class="b g">Your hotel knows and your room is held. Shall I send a driver to arrivals?</div>
-        <div class="b m">Yes please. And somewhere to eat tomorrow?</div>
-        <div class="b g">Done. Your driver will have your name, and I’ve a table by the harbour in Valletta for 8 PM.</div>
+        <div class="b g">Hi Sofia, this is ButlerButton, your personal butler for your stay at The Harbor Inn. Your flight WN 1532 is delayed and now lands at 12:40 AM.</div>
+        <div class="b g">The front desk knows, and your room is held. Shall I send a driver to arrivals?</div>
+        <div class="b m">The driver, please. And something to eat?</div>
+        <div class="b g">Done. Your driver will meet you at arrivals with your name, and a late supper will be waiting.</div>
       </div><div class="comp">Aa<div class="plus">+</div><div class="send">↑</div></div></div></div></div>
   </div>
 </section>
 
-<!-- 7 QUESTIONS -->
-<section class="s2" id="answers">
+<!-- 6 STATS -->
+<section class="first s2">
   <div class="wrap">
-    <h2>The questions <span class="a">friends ask first.</span></h2>
+    <h2>Your Butler’s first week.</h2>
+    <p>Your Butler is on call from the day your first guest says hello.</p>
+    <div class="stats">
+      <div class="sc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div><div><div class="n">7 days</div><div class="row"><span>or less to go live</span></div></div></div>
+      <div class="sc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M4 4l16 16"/></svg></div><div><div class="n">0 apps</div><div class="row"><span>for guests to download</span></div></div></div>
+      <div class="sc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="n">24/7</div><div class="row"><span>a person behind every request</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 THE DEMO -->
+<section id="demo" style="background:var(--bg)">
+  <div class="wrap mod flip">
+    <div class="vis" style="min-height:0;place-items:center"><div class="demo">
+      <span class="k">Demo with Joana</span><h3>See it on your property.</h3><p>For owners, general managers and front office leads.</p>
+      <div class="kv2"><div><small>Length</small><b>30 minutes</b></div><div><small>Format</small><b>Video call</b></div><div><small>Bring</small><b>A sample arrivals list</b></div><div><small>After</small><b>Live within a week</b></div></div>
+      <a class="cta" href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">Request a time</a></div>
+    </div>
+    <div class="copy">
+      <span class="pill">The demo</span>
+      <h2>Thirty minutes, <span class="a">your property.</span></h2>
+      <p>Joana sets the demo up around how your property works, so you see your own guests’ journey and not a generic one.</p>
+      <ul class="chk2">
+        <li>Your nearest airports, car and dinner partners</li>
+        <li>Who at the front desk to tell, and your quiet hours</li>
+        <li>What a guest pays and what your property earns</li>
+        <li>Demo mode first: no guest is texted until you’re ready</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 MEET JOANA -->
+<section class="s2" id="joana">
+  <div class="wrap mod">
+    <div class="copy">
+      <span class="pill">Your contact</span>
+      <h2>She has been <span class="a">the guest.</span></h2>
+      <p>Before she sat across the table from hotel teams, Joana Souto was the one checking in. She has landed late, hunted for a driver and asked a front desk for one more night, in Valletta, Paris, Venice and New York.</p>
+      <p>She knows which moments a guest remembers, and she will show you how ButlerButton handles each of them for your property.</p>
+      <a class="btnw" href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">Talk to Joana</a>
+    </div>
+    <div class="vis" style="min-height:0"><div class="strip">
+      <figure><img src="photos/valetta.webp" alt="Joana above the harbour in Valletta" loading="lazy"><figcaption>Valletta</figcaption></figure>
+      <figure><img src="photos/eiffel.webp" alt="The Eiffel Tower" loading="lazy"><figcaption>Paris</figcaption></figure>
+      <figure><img src="photos/venice.webp" alt="Joana on a bridge over a canal in Venice" loading="lazy" style="object-position:70% center"><figcaption>Venice</figcaption></figure>
+      <figure><img src="photos/liberty.webp" alt="Joana on the ferry to the Statue of Liberty" loading="lazy"><figcaption>New York</figcaption></figure>
+    </div></div>
+  </div>
+</section>
+
+<!-- 9 QUESTIONS -->
+<section id="answers" style="background:var(--bg)">
+  <div class="wrap">
+    <h2>The questions <span class="a">hotels ask first.</span></h2>
     <p style="color:var(--mute);max-width:40em">Short answers, in the open.</p>
     <div class="cards3">
-      <div class="card"><div class="im"><figure class="ph g1 " style="--ar:16/9"><img src="photos/barra.webp" alt="Joana sitting by a beach in Rio" loading="lazy" style="object-position:center 30%"></figure></div><div class="tx"><span class="tagp t2">Money</span><h3>Is every booking 40% off?</h3><p>No. 40% is the most you’ll see. The saving changes with the hotel, sailing or tour, and with your dates.</p></div></div>
-      <div class="card"><div class="im"><figure class="ph g1 " style="--ar:16/9"><img src="photos/monet.webp" alt="Joana between two Monet paintings in a Boston gallery" loading="lazy" style="object-position:center 55%"></figure></div><div class="tx"><span class="tagp t1">Booking</span><h3>How do I start?</h3><p>Send Joana a message with where, when and who is coming. A screenshot of the place you saved is enough.</p></div></div>
-      <div class="card"><div class="im"><figure class="ph g1 " style="--ar:16/9"><img src="photos/liberty.webp" alt="Joana on the ferry with the Statue of Liberty behind her" loading="lazy" style="object-position:center 30%"></figure></div><div class="tx"><span class="tagp t3">On the trip</span><h3>What if plans change?</h3><p>Text ButlerButton. A real person takes the request and sorts it, whatever the hour.</p></div></div>
+      <div class="card"><div class="tx"><span class="tagp t2">Money</span><h3>What does a guest pay?</h3><p>The product price, always the lowest public price, plus a separate concierge fee. Both appear together as one total from the first price. The fee is never refunded; the product follows its supplier’s terms.</p></div></div>
+      <div class="card"><div class="tx"><span class="tagp t1">Payout</span><h3>When is my property paid?</h3><p>When the transaction closes. Until then it shows as pending. Purchases count for your property while the guest’s stay is open.</p></div></div>
+      <div class="card"><div class="tx"><span class="tagp t3">Guests</span><h3>Will guests feel pestered?</h3><p>No. A good butler knows when to stay quiet. Guests opt in from the welcome email. Alerts are sent once, with quiet hours, and STOP works at any time.</p></div></div>
     </div>
   </div>
 </section>
 
-<!-- 8 FINAL CTA -->
-<section class="final" id="book" style="padding:96px 0">
+<!-- 10 CLOSE -->
+<section class="close" id="book">
   <div class="wrap">
-    <div>
-      <h2>Tell Joana where. It <span class="a">starts</span> today.</h2>
-      <p class="lead" style="font-size:1.05rem">Type the place you can’t stop thinking about.</p>
-      <div class="btns"><a class="gs" href="https://ig.me/m/travelswithlatina">Message Joana<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a><a class="btnw" href="https://www.instagram.com/travelswithlatina/">Follow @travelswithlatina</a></div>
-      <p class="sub-note">P.S. Asking costs nothing, and daydreamers are welcome.</p>
-    </div>
-    <div class="vis2"><img class="cut" src="photos/joana-cutout.webp" alt="Joana in a denim jacket and leopard-print skirt" width="699" height="1040" loading="lazy"></div>
+    <h2>Give every guest a Butler. It <span class="a">starts</span> with a demo.</h2>
+    <p>Book 30 minutes with Joana and see what it takes off your front desk.</p>
+    <a class="gs" href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">Book a demo with Joana<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+    <p class="fine">Or call <a href="tel:+18555031555">+1 855 503 1555</a></p>
   </div>
-</section>
-
-<!-- SIGN-OFF -->
-<section class="bye" aria-label="Sign-off">
-  <div class="wrap bye-g">
-    <svg class="orbit" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="26" fill="#e6dcf7" stroke="#0a0908" stroke-width="2.5"/><circle cx="60" cy="18" r="5" fill="none" stroke="#0a0908" stroke-width="2.5"/><circle cx="26" cy="34" r="6" fill="#0a0908"/><circle cx="96" cy="36" r="6" fill="#f0501e"/><circle cx="16" cy="72" r="6" fill="#5046e5"/><circle cx="104" cy="74" r="6" fill="#0a0908"/><circle cx="38" cy="104" r="6" fill="#0a0908"/><circle cx="84" cy="104" r="6" fill="#f0501e"/></svg>
-    <p class="bye-t">Wherever<br><span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span></p>
-  </div>
-  <div class="wrap"><p class="mono bye-s">Joana Souto · Travels with Latina · The ButlerButton team</p></div>
 </section>
 
 <footer>
   <div class="wrap">
-    <div><div class="lg"><img src="../assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your personal butler, for whatever you need, with Joana of Travels with Latina.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p></div>
-    <div><h6>Explore</h6><ul><li><a href="#how">How it works</a></li><li><a href="#feed">Where she’s been</a></li><li><a href="#plan">Plan a trip</a></li></ul></div>
-    <div><h6>Good to know</h6><ul><li><a href="#butler">Your Butler</a></li><li><a href="#answers">Questions</a></li><li><a href="https://www.butlerbutton.co/">butlerbutton.co</a></li></ul></div>
-    <div><h6>Say hello</h6><ul><li><a href="https://www.instagram.com/travelswithlatina/">Instagram</a></li><li><a href="https://ig.me/m/travelswithlatina">Message Joana</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li></ul></div>
+    <div><div class="lg"><img src="../assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your guest’s personal butler, for whatever they need, whenever they need it.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p></div>
+    <div><h6>Product</h6><ul><li><a href="#what">What you get</a></li><li><a href="#how">How it works</a></li><li><a href="#guests">Guest experience</a></li></ul></div>
+    <div><h6>For hotels</h6><ul><li><a href="#demo">The demo</a></li><li><a href="#answers">Questions</a></li><li><a href="https://www.butlerbutton.co/">butlerbutton.co</a></li></ul></div>
+    <div><h6>Contact</h6><ul><li><a href="mailto:partners@butlerbutton.co?subject=Demo%20with%20Joana">partners@butlerbutton.co</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li><li><a href="https://www.instagram.com/travelswithlatina/">Joana on Instagram</a></li></ul></div>
   </div>
 </footer>
-
-<div class="fl"><div class="pop" id="pop"><b>Need anything?</b><br>Message Joana to plan a trip, or talk to a person at ButlerButton.<br><a href="https://ig.me/m/travelswithlatina">Message Joana</a> · <a href="tel:+18555031555">+1 855 503 1555</a></div><button class="fab" id="fab" aria-label="Get in touch" aria-expanded="false"><img src="../assets/logo.svg" alt=""></button></div>
-<script>
-(function(){var f=document.getElementById('fab'),p=document.getElementById('pop');f.addEventListener('click',function(){var on=p.classList.toggle('on');f.setAttribute('aria-expanded',on)});})();
-</script>
 </body>
 </html>
