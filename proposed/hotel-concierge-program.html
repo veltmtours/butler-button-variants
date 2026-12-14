@@ -221,6 +221,25 @@ nav .go{background:var(--brand);color:#fff;padding:7px 12px;border-radius:8px;fo
 /* marquee 2 */
 .int{text-align:center}.int p{max-width:36em;margin:0 auto 34px}
 .int .marq{background:none;padding:10px 0 26px}
+/* the marquee is a picker: each chip opens a short explanation below */
+.marq .tr:has(.mqc){gap:0;padding:4px 0}
+.mqc{margin-right:12px}
+.marq:hover .tr,.marq:focus-within .tr{animation-play-state:paused}
+.mqc{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:500 .95rem Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .15s}
+.mqc::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.55}
+.mqc:hover{border-color:var(--accent);transform:translateY(-1px)}
+.mqc:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.mqc[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:#fff}
+.mqc[aria-pressed="true"]::before{background:#fff;opacity:1}
+.mqd{max-width:560px;margin:0 auto 26px;padding:22px 26px 20px;background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--line),0 18px 44px rgba(60,40,20,.09);text-align:left}
+.mqd small{display:block;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.mqd h3{font-family:var(--serif);font-weight:400;font-size:1.6rem;line-height:1.1;margin:0 0 8px;color:var(--head)}
+.int .mqd p{max-width:none;margin:0 0 14px;font-size:.98rem;line-height:1.5}
+.mqd a{font-weight:600;font-size:.9rem;color:var(--accent);text-decoration:none}
+.mqd a:hover{text-decoration:underline;text-underline-offset:3px}
+.mqd.sw>*{animation:mqd .28s ease both}
+@keyframes mqd{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.marq:has(.mqc){-webkit-mask-image:none;mask-image:none}.marq .tr:has(.mqc){width:auto;flex-wrap:wrap;justify-content:center;row-gap:10px;padding:4px 24px}.mqc[aria-hidden]{display:none}.mqc:hover{transform:none}.mqd.sw>*{animation:none}}
 /* stories */
 .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
 @media(max-width:860px){.cards3{grid-template-columns:minmax(0,1fr)}}
@@ -1000,7 +1019,7 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <!-- 7 MODULE: ANYTHING, BOOKED -->
-<section class="s2">
+<section class="s2" id="booked">
   <div class="wrap mod flip">
     <div class="vis" style="--c:#f3d36b;min-height:620px"><div class="halo" data-sp="-0.05"></div><img class="maya m-arr" data-sp="0.05" src="assets/v5-guest-arriving.webp" alt="Illustrated guest stepping into a black car at the pickup zone" width="620" height="434">
       <div class="rpair">
@@ -1055,7 +1074,8 @@ footer{border-top:1px solid var(--line)}
     <h2>Works with the list <span class="a">you already have.</span></h2>
     <p>No integration to wait for. Upload your arrivals list and your Butler starts from there. Guests say hello from one email, and you follow everything in the Partner Portal.</p>
   </div>
-  <div class="marq" style="background:none;padding:6px 0 30px"><div class="tr" id="mq2"></div></div>
+  <div class="marq" style="background:none;padding:6px 0 22px"><div class="tr" id="mq2" role="group" aria-label="What comes with your Butler"></div></div>
+  <div class="wrap"><div class="mqd" id="mqd" aria-live="polite"><small id="mqdN"></small><h3 id="mqdT"></h3><p id="mqdP"></p><a id="mqdA" href="#how"></a></div></div>
   <a class="btnw" href="#book" data-request="demo" style="background:#dfdfde">See how onboarding works</a>
 </section>
 
@@ -1227,9 +1247,26 @@ footer{border-top:1px solid var(--line)}
 
 <script>
 // marquee
-const m2=['Arrivals list (CSV)','Guest welcome email','Demo mode','Partner Portal','Text and email alerts','Local car partners','Dinner reservations','A person on every request'];
-function fill(id,items){const el=document.getElementById(id);if(!el)return;const html=items.map((t,i)=>`<span class="${i%3==1?'sf':i%3==2?'up':''}">${t}</span>`).join('');el.innerHTML=html+html}
-fill('mq2',m2);
+/* each chip: label, what it means for the hotel, where on the page to see it */
+const m2=[
+ ['Arrivals list (CSV)','A spreadsheet is enough to start. Upload your arrivals list and your Butler takes it from there, with no integration to wait for.','#how','See how it works'],
+ ['Guest welcome email','Guests say hello from one welcome email, and only if they want to. There is no app to download and no account to make.','#answers','Read the guest questions'],
+ ['Demo mode','Demo mode comes first, so you can see how it all runs. No guest is texted until you’re ready.','#book','Book a demo'],
+ ['Partner Portal','Alerts, guests and earnings in one place. You see each purchase and watch it go from pending to paid.','#earn','See the portal'],
+ ['Text and email alerts','Flights and weather are watched for every guest. Alerts are sent once, respect your quiet hours, and STOP works at any time.','#alerts','See an alert'],
+ ['Local car partners','Tell your Butler which car partner you use and your nearest airports. Rides to the door are arranged with them.','#setup','See the setup'],
+ ['Dinner reservations','Tables, tours and tickets, arranged by a person. Guests see the price, the concierge fee and the total together.','#booked','See what guests can book'],
+ ['A person on every request','A real team member takes every request, at any hour, and tells your front desk what is happening.','#assist','See live help']
+];
+(function(){const el=document.getElementById('mq2'),box=document.getElementById('mqd');if(!el||!box)return;
+  const mk=dup=>m2.map((m,i)=>`<button type="button" class="mqc" data-i="${i}" aria-pressed="false"${dup?' aria-hidden="true" tabindex="-1"':''}>${m[0]}</button>`).join('');
+  el.innerHTML=mk(false)+mk(true);
+  const N=document.getElementById('mqdN'),T=document.getElementById('mqdT'),P=document.getElementById('mqdP'),A=document.getElementById('mqdA');
+  function pick(i){const m=m2[i];N.textContent=(i+1)+' of '+m2.length;T.textContent=m[0];P.textContent=m[1];A.href=m[2];A.textContent=m[3]+' →';
+    el.querySelectorAll('.mqc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i?'true':'false'));
+    box.classList.remove('sw');void box.offsetWidth;box.classList.add('sw')}
+  el.addEventListener('click',e=>{const b=e.target.closest('.mqc');if(b)pick(+b.dataset.i)});
+  pick(0)})();
 // waveform bars
 (function(){const w=document.getElementById('wave');if(!w)return;let h='';for(let i=0;i<46;i++){const ht=8+Math.abs(Math.sin(i*.7)*22)+(i%5)*2;h+=`<s style="height:${ht}px;animation-delay:${(i%9)*.12}s"></s>`}w.innerHTML=h})();
 // count up
