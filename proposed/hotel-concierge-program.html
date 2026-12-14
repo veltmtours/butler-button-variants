@@ -679,15 +679,38 @@ footer{border-top:1px solid var(--line)}
 /* how it works: rounded cards that stack as you scroll */
 .how{background:var(--bg)}
 .how-g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
-.how-t{position:sticky;top:100px}
+.how-t{position:sticky;top:112px}
 .how-t h2{margin:0}
+/* the list on the left follows the cards: the step on top is the one lit */
+.how-n{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-width:22em}
+.how-n a{display:flex;align-items:center;gap:14px;padding:8px 0;text-decoration:none;color:var(--mute);font-size:1rem;transition:color .3s}
+.how-n i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(10,9,8,.22);display:grid;place-items:center;font:500 .7rem var(--mono);font-style:normal;transition:background .3s,color .3s,border-color .3s}
+.how-n a::after{content:"";flex:1;height:1px;background:var(--line);transform-origin:left;transform:scaleX(0);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.how-n a:hover{color:var(--head)}
+.how-n .on a{color:var(--head);font-weight:600}
+.how-n .on i{background:var(--mark);border-color:var(--mark);color:#fff}
+.how-n .on a::after{transform:scaleX(1);background:var(--mark)}
+.how-n .past i{background:var(--head);border-color:var(--head);color:#fff}
 .stack{display:flex;flex-direction:column;gap:18px}
-.hc{position:sticky;min-height:330px;border-radius:24px;padding:24px 28px 28px;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(60,40,20,.06)}
-.hc1{top:92px;background:#e7e2d9}
-.hc2{top:110px;background:var(--lav)}
-.hc3{top:128px;background:var(--head);color:#f5f1ea}
-.hc4{top:146px;background:var(--brand);color:#fff}
-.hc-k{display:flex;justify-content:space-between;font-size:.7rem;opacity:.8;margin-bottom:18px}
+.hc{position:sticky;min-height:330px;border-radius:24px;padding:0 28px 28px;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(60,40,20,.08)}
+.hc1{top:104px;background:#e7e2d9}
+.hc2{top:150px;background:var(--lav)}
+.hc3{top:196px;background:var(--head);color:#f5f1ea}
+.hc4{top:242px;background:var(--brand);color:#fff}
+.hc-k{display:flex;justify-content:space-between;align-items:center;height:46px;font-size:.7rem;opacity:.8;margin-bottom:10px}
+/* Wide screens: equal-height cards, each pinned a tab's height below the last
+   so the label strip of every card already passed stays readable, with room
+   under the last card so it reaches its place and the full stack holds. */
+@media(min-width:861px){
+  .stack{display:grid;grid-template-rows:repeat(4,1fr) auto;gap:22px}
+  .stack::after{content:"";height:150px}
+  .how{padding-bottom:0}
+}
+/* too short a window to hold the whole stack: let the cards scroll normally */
+@media(max-height:700px){
+  .how-t{position:static}
+  .hc{position:relative;top:auto!important}
+}
 .hc h3{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.2vw,2.8rem);line-height:1;letter-spacing:-.01em;margin:0 0 10px}
 .hc p{margin:0 0 20px;max-width:30em;opacity:.85}
 .hc-file{margin-top:auto;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 16px;max-width:340px;box-shadow:0 8px 20px rgba(60,40,20,.08)}
@@ -715,6 +738,7 @@ footer{border-top:1px solid var(--line)}
 @media(max-width:860px){
   .how-g{grid-template-columns:minmax(0,1fr);gap:28px}
   .how-t{position:static}
+  .how-n{display:none}
   .hc{position:relative;top:auto!important;min-height:0}
   .bye-g{grid-template-columns:minmax(0,1fr);gap:10px}
   .bye-t{text-align:left;font-size:clamp(3.6rem,18vw,7rem)}
@@ -728,7 +752,7 @@ footer{border-top:1px solid var(--line)}
   .hc-file b{font-size:.74rem}
   .gs{height:52px}
   .gs svg{width:36px;height:36px;padding:10px}
-  .hc{padding:20px 20px 22px;border-radius:20px}
+  .hc{padding:0 20px 22px;border-radius:20px}
   .hc h3{font-size:2rem}
   #estimate .out .big{font-size:3.6rem}
   .sc .n{font-size:3rem}
@@ -923,7 +947,13 @@ footer{border-top:1px solid var(--line)}
 <!-- HOW IT WORKS: stacked cards -->
 <section class="how" id="how">
   <div class="wrap how-g">
-    <div class="how-t"><p class="mono">How it works</p><h2>From your arrivals list to <span class="a">whatever they need.</span></h2></div>
+    <div class="how-t"><p class="mono">How it works</p><h2>From your arrivals list to <span class="a">whatever they need.</span></h2>
+      <ol class="how-n">
+        <li class="on"><a href="#how"><i>1</i>Upload your arrivals list</a></li>
+        <li><a href="#how"><i>2</i>Your Butler texts first</a></li>
+        <li><a href="#how"><i>3</i>A real person books it</a></li>
+        <li><a href="#how"><i>4</i>Your property earns</a></li>
+      </ol></div>
     <div class="stack">
       <article class="hc hc1"><div class="hc-k"><span>Today</span><span>10 minutes</span></div><h3>Upload your arrivals list.</h3><p>No integration to wait for. A spreadsheet is enough to start.</p>
         <div class="hc-file"><b>arrivals_december.csv</b><span>48 guests · ready</span><i>✓</i></div></article>
@@ -1330,6 +1360,23 @@ function calc(){const A=+g('rA').value,S=+g('rS').value,P=+g('rP').value;g('vA')
   go.setAttribute('data-request','demo');
   go.addEventListener('click',()=>{const t=document.getElementById('rq-email');if(t&&inp.value.trim())t.value=inp.value.trim()});
   bar.addEventListener('submit',e=>{e.preventDefault();go.click()});
+})();
+/* how it works: the step list beside the cards lights the card on top of the stack, and jumps to a card when clicked */
+(function(){
+  const stack=document.querySelector('.how .stack'),cards=[...document.querySelectorAll('.how .hc')],items=[...document.querySelectorAll('.how-n li')];
+  if(!stack||!cards.length||items.length!==cards.length)return;
+  let raf=0,cur=-1;
+  const measure=()=>{raf=0;const line=Math.min(innerHeight*.6,440);let on=0;
+    cards.forEach((c,i)=>{if(c.getBoundingClientRect().top<=line)on=i});
+    if(on===cur)return;cur=on;
+    items.forEach((li,i)=>{li.className=i===on?'on':i<on?'past':'';const a=li.firstElementChild;i===on?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current')})};
+  const queue=()=>{if(!raf)raf=requestAnimationFrame(measure)};
+  measure();addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
+  items.forEach((li,i)=>li.firstElementChild.addEventListener('click',e=>{e.preventDefault();
+    /* a pinned card reports where it is stuck, so its place is worked out from the row size */
+    const row=cards[i].offsetHeight+(parseFloat(getComputedStyle(stack).rowGap)||0);
+    const top=stack.getBoundingClientRect().top+scrollY+i*row-(parseFloat(getComputedStyle(cards[i]).top)||0);
+    scrollTo({top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
 })();
 /* hand-drawn marks draw themselves in; headings and cards rise in as they arrive */
 (function(){
