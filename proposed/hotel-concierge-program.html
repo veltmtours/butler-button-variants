@@ -693,21 +693,26 @@ footer{border-top:1px solid var(--line)}
 .how-n .past i{background:var(--head);border-color:var(--head);color:#fff}
 .stack{display:flex;flex-direction:column;gap:18px}
 .hc{position:sticky;min-height:330px;border-radius:24px;padding:0 28px 28px;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(60,40,20,.08)}
-.hc1{top:104px;background:#e7e2d9}
-.hc2{top:150px;background:var(--lav)}
-.hc3{top:196px;background:var(--head);color:#f5f1ea}
-.hc4{top:242px;background:var(--brand);color:#fff}
-.hc-k{display:flex;justify-content:space-between;align-items:center;height:46px;font-size:.7rem;opacity:.8;margin-bottom:10px}
+.hc1{top:100px;background:#e7e2d9}
+.hc2{top:142px;background:var(--lav)}
+.hc3{top:184px;background:var(--head);color:#f5f1ea}
+.hc4{top:226px;background:var(--brand);color:#fff}
+.hc-k{display:flex;justify-content:space-between;align-items:center;height:42px;font-size:.7rem;opacity:.8;margin-bottom:10px}
 /* Wide screens: equal-height cards, each pinned a tab's height below the last
-   so the label strip of every card already passed stays readable, with room
-   under the last card so it reaches its place and the full stack holds. */
+   so the label strip of every card already passed stays readable. The rows
+   under the last card, and each card's bottom margin, give every card its own
+   stopping line, one tab apart,
+   so the full stack holds for a moment and then leaves as one piece instead
+   of the cards sliding into each other on the way out. */
 @media(min-width:861px){
-  .stack{display:grid;grid-template-rows:repeat(4,1fr) auto;gap:22px}
-  .stack::after{content:"";height:150px}
-  .how{padding-bottom:0}
+  .stack{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,360px) 10px 20px 20px 20px;gap:22px}
+  .hc{grid-column:1;height:360px;min-height:0;align-self:start}
+  .hc1{grid-row:1/6;margin-bottom:126px}.hc2{grid-row:2/7;margin-bottom:84px}.hc3{grid-row:3/8;margin-bottom:42px}.hc4{grid-row:4/9}
+  /* the picture gives way first, so the picture card stays the same height as the others */
+  .stack .hc3 img{width:auto;height:165px;flex:0 1 165px;min-height:0;object-fit:contain;object-position:right bottom}
 }
 /* too short a window to hold the whole stack: let the cards scroll normally */
-@media(max-height:700px){
+@media(max-height:610px){
   .how-t{position:static}
   .hc{position:relative;top:auto!important}
 }
