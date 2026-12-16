@@ -8,7 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ButlerButton | Your guest's personal butler">
 <meta property="og:description" content="Whatever your guests need, whenever they need it. A real person on every request, by text. Live within a week.">
-<meta property="og:url" content="https://www.butlerbutton.co/">
+<meta property="og:url" content="https://www.butlerbutton.co/hotels">
+<link rel="canonical" href="https://www.butlerbutton.co/hotels">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,18 +46,31 @@ section{padding:96px 0}
 @media(max-width:860px){section{padding:64px 0}.mod{grid-template-columns:minmax(0,1fr);gap:36px}.mod.flip .copy{order:0}}
 /* nav */
 .topbar{position:sticky;top:0;z-index:50}
-/* ribbon: travellers who land here are sent to veltmtours.com */
-.ribbon{display:block;background:var(--brand);color:#fff;text-align:center;text-decoration:none;font-size:.85rem;line-height:1.35;padding:9px 16px}
-.ribbon b{font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.ribbon:hover{background:#4338ca}
-.ribbon:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 nav{background:rgba(233,233,232,.92);backdrop-filter:blur(10px)}
 nav .wrap{display:flex;align-items:center;gap:30px;height:52px}
-nav .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:1.15rem;text-decoration:none;color:var(--head);margin-right:auto}
+nav .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:1.15rem;text-decoration:none;color:var(--head)}
 nav .brand img{width:26px;height:26px}
 nav a.l{font-size:.85rem;text-decoration:none;color:var(--ink)}nav a.l:hover{color:#000}
 nav .go{background:var(--brand);color:#fff;padding:7px 12px;border-radius:8px;font-size:.85rem;text-decoration:none}
 @media(max-width:900px){nav a.l{display:none}}
+/* The switch between the site's two pages: trip requests (/) and hotels (/hotels). */
+.mode{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;flex:none;padding:3px;border-radius:999px;background:rgba(10,9,8,.08);box-shadow:inset 0 0 0 1px rgba(10,9,8,.05)}
+.mode::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:#0a0908;box-shadow:0 2px 8px rgba(10,9,8,.22);transition:transform .25s cubic-bezier(.3,.7,.2,1)}
+.mode[data-on="hotels"]::before{transform:translateX(100%)}
+.mode a{position:relative;display:grid;place-items:center;height:32px;padding:0 16px;border-radius:999px;font:500 .82rem Inter,system-ui,sans-serif;color:#1a1714;text-decoration:none;white-space:nowrap;transition:color .2s}
+.mode[data-on="trip"] a[data-mode="trip"],.mode[data-on="hotels"] a[data-mode="hotels"]{color:#fff}
+.mode a:focus-visible{outline:2px solid #5046e5;outline-offset:2px}
+nav .mode{margin-right:auto}
+nav .wrap{gap:22px}
+nav a.l,nav .go{white-space:nowrap}
+@media(max-width:1100px){nav a.l{display:none}}
+@media(max-width:760px){
+  nav .wrap{flex-wrap:wrap;height:auto;min-height:52px;padding-top:9px;padding-bottom:9px;gap:9px 16px}
+  nav .brand{margin-right:auto}
+  nav .mode{order:3;display:grid;width:100%;margin:0}
+  nav .mode a{height:34px;padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){.mode::before{transition:none}}
 /* hero */
 .hero{background:var(--bg2);padding:0;min-height:760px;display:flex;align-items:center}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:40px;align-items:center;width:100%;padding-top:30px;padding-bottom:30px}
@@ -903,9 +917,14 @@ footer{border-top:1px solid var(--line)}
 <body>
 
 <div class="topbar">
-<a class="ribbon" href="https://www.veltmtours.com" target="_blank" rel="noopener">Looking to plan your trip with us? <b>Submit your request here&nbsp;&rarr;</b></a>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="assets/logo.svg" alt="">ButlerButton</a>
+  <!-- MODE TOGGLE -->
+  <div class="mode" data-on="hotels" data-home="hotels" role="group" aria-label="Choose a page">
+    <a href="/" data-mode="trip">Submit Trip request</a>
+    <a href="/hotels" data-mode="hotels" aria-current="page">For Hotels</a>
+  </div>
+  <!-- /MODE TOGGLE -->
   <a class="l" href="#alerts">Before they ask</a><a class="l" href="#assist">Live help</a><a class="l" href="#earn">Earnings</a><a class="l" href="#answers">Questions</a><a class="l" href="mailto:partners@butlerbutton.co">Contact</a>
   <a class="go" href="#book" data-request="demo">Book a demo</a>
 </div></nav>
@@ -1311,6 +1330,19 @@ footer{border-top:1px solid var(--line)}
   </div>
 </div>
 
+<script>
+/* The page switch: the thumb slides to the side that was tapped while the
+   other page loads, and is put back if the visitor returns with Back. */
+(function () {
+  var mode = document.querySelector('.mode');
+  if (!mode) return;
+  mode.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-mode]');
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) mode.setAttribute('data-on', a.getAttribute('data-mode'));
+  });
+  window.addEventListener('pageshow', function () { mode.setAttribute('data-on', mode.getAttribute('data-home')); });
+})();
+</script>
 <script>
 // marquee
 /* each chip: label, what it means for the hotel, where on the page to see it */
