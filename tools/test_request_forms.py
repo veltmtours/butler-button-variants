@@ -188,7 +188,7 @@ def _start_server(port: int, rate_max: int, transport: str = "smtp",
         {
             # The same web root and landing page production uses (see Procfile).
             "WEB_ROOT": "proposed",
-            "INDEX_FILE": "hotel-concierge-program.html",
+            "INDEX_FILE": "index.html",
             # Sends come FROM the ZeptoMail-verified domain (veltmtours.com);
             # they land in the butlerbutton.co inbox. Recipients need no setup.
             "MAIL_FROM": "partners@veltmtours.com",
@@ -1002,14 +1002,15 @@ class Homepage(unittest.TestCase):
 
 
 class SitePages(unittest.TestCase):
-    """The site shows the hotel page and, at /demo/, the landing page sent in
-    hotel outreach. The old consumer previews (and their prices) are gone, and
-    their URLs lead to the hotel page."""
+    """The site opens on the trip request page, shows the hotel page at
+    /hotels and, at /demo/ and /joana/, the pages sent in hotel outreach. The
+    old consumer previews (and their prices) are gone, and their URLs lead to
+    the home page."""
 
-    RETIRED = ("/home.html", "/index.html", "/concierge.html", "/trip-planning.html",
+    RETIRED = ("/home.html", "/concierge.html", "/trip-planning.html",
                "/travel-advisor.html", "/supplier-code.html")
 
-    def test_the_web_root_holds_two_pages_and_their_assets(self) -> None:
+    def test_the_web_root_holds_its_pages_and_their_assets(self) -> None:
         root = os.path.join(REPO, "proposed")
         served = sorted(
             os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/")
@@ -1023,15 +1024,36 @@ class SitePages(unittest.TestCase):
               "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
               "assets/v5-hero-guest.mp4"]
         self.assertEqual(served, ["assets/ansh-dixit.jpg", *guest, "assets/logo.svg", *v5,
-                                  "demo/index.html", "hotel-concierge-program.html"])
+                                  "demo/index.html", "hotel-concierge-program.html", "index.html",
+                                  "joana/index.html", "joana/photos/eiffel.webp",
+                                  "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
+                                  "joana/photos/valetta.webp", "joana/photos/venice.webp"])
 
-    def test_the_root_is_the_hotel_page(self) -> None:
+    def test_the_root_is_the_trip_request_page(self) -> None:
         with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
             root = res.read()
-        with urllib.request.urlopen(f"{BASE}/hotel-concierge-program.html", timeout=10) as res:
-            self.assertEqual(res.read(), root)
+        with open(os.path.join(REPO, "proposed", "index.html"), "rb") as page:
+            self.assertEqual(page.read(), root)
 
-    def test_the_root_is_the_hotel_page_with_a_query_string_too(self) -> None:
+    def test_hotels_is_the_hotel_page(self) -> None:
+        with urllib.request.urlopen(f"{BASE}/hotel-concierge-program.html", timeout=10) as res:
+            hotel = res.read()
+        for path in ("/hotels", "/hotels?utm_source=newsletter"):
+            for method in ("GET", "HEAD"):
+                request = urllib.request.Request(f"{BASE}{path}", method=method)
+                with urllib.request.urlopen(request, timeout=10) as res:
+                    self.assertEqual(res.headers.get("Content-Length"), str(len(hotel)), f"{method} {path}")
+                    self.assertEqual(res.headers.get("Cache-Control"), "no-cache", f"{method} {path}")
+                    if method == "GET":
+                        self.assertEqual(res.read(), hotel, path)
+
+    def test_hotels_with_a_slash_loses_it(self) -> None:
+        """At /hotels/ the page would look for its pictures in /hotels/assets/."""
+        with urllib.request.urlopen(f"{BASE}/hotels/?ref=amruta", timeout=10) as res:
+            self.assertEqual(res.geturl(), f"{BASE}/hotels?ref=amruta")
+            self.assertIn('id="estimate"', res.read().decode())
+
+    def test_the_root_is_the_home_page_with_a_query_string_too(self) -> None:
         """Ad and social links arrive as /?utm_source=... or /?fbclid=...
         They must show the page, never a listing of the web root."""
         with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
@@ -1066,12 +1088,88 @@ class SitePages(unittest.TestCase):
                 self.assertEqual(caught.exception.headers.get("Location"), "/", f"{method} {path}")
         # Followed, an old link shows the landing page itself.
         with urllib.request.urlopen(f"{BASE}/concierge.html", timeout=10) as res:
-            self.assertIn('id="estimate"', res.read().decode())
+            self.assertIn('id="plan"', res.read().decode())
 
     def test_a_page_that_never_existed_is_still_not_found(self) -> None:
         with self.assertRaises(urllib.error.HTTPError) as caught:
             urllib.request.urlopen(f"{BASE}/no-such-page.html", timeout=10)
         self.assertEqual(caught.exception.code, 404)
+
+
+class TripRequestPage(unittest.TestCase):
+    """The home page is the veltmtours.com home page: a name and number form
+    that sends to the same Veltm API. A switch at the top of it and of the
+    hotel page moves between the two."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
+            cls.html = res.read().decode()
+        with urllib.request.urlopen(f"{BASE}/hotels", timeout=10) as res:
+            cls.hotel = res.read().decode()
+
+    @staticmethod
+    def _switch(html: str) -> str:
+        return html.split("<!-- MODE TOGGLE -->", 1)[1].split("<!-- /MODE TOGGLE -->", 1)[0]
+
+    def test_both_pages_carry_the_switch(self) -> None:
+        for html, here in ((self.html, "trip"), (self.hotel, "hotels")):
+            switch = self._switch(html)
+            self.assertEqual(re.findall(r'<a href="([^"]+)" data-mode="(\w+)"[^>]*>([^<]+)</a>', switch),
+                             [("/", "trip", "Submit Trip request"), ("/hotels", "hotels", "For Hotels")])
+            self.assertIn(f'data-on="{here}" data-home="{here}"', switch)
+            self.assertEqual(re.findall(r'data-mode="(\w+)" aria-current="page"', switch), [here])
+
+    def test_the_switch_starts_on_submit_trip_request(self) -> None:
+        self.assertIn('data-on="trip"', self._switch(self.html))
+
+    def test_the_hotel_page_no_longer_sends_travellers_away(self) -> None:
+        self.assertNotIn('class="ribbon"', self.hotel)
+
+    def test_the_form_asks_for_a_name_and_a_number_only(self) -> None:
+        form = self.html.split('<form id="tf"', 1)[1].split("</form>", 1)[0]
+        self.assertEqual(re.findall(r'<(?:input|select) id="([^"]+)"', form),
+                         ["vh-first", "vh-last", "vh-code", "vh-phone", "vh-trap"])
+        self.assertNotIn('type="password"', self.html)
+        self.assertNotIn("Sign in", self.html)
+
+    def test_it_sends_to_the_veltm_api_with_the_anon_key(self) -> None:
+        self.assertIn("https://glhbwpfkykycexyygwjj.supabase.co/functions/v1", self.html)
+        # Local previews reach it through this server's /api/* proxy.
+        self.assertIn("location.origin + '/api'", self.html)
+        self.assertIn("call('contact-verify', {", self.html)
+        self.assertIn("call('message-us', {", self.html)
+        self.assertIn("'apikey': API.anon, 'Authorization': 'Bearer ' + API.anon", self.html)
+
+    def test_the_request_carries_what_the_api_reads(self) -> None:
+        sent = self.html.split("call('message-us', {", 1)[1].split("}", 1)[0]
+        self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
+                                                       "phone_verification", "first_name", "last_name"])
+
+    def test_the_text_consent_is_the_wording_the_api_records(self) -> None:
+        text = re.sub(r"\s+", " ", self.html)
+        self.assertIn('By tapping "Text me", you agree to receive text messages, including automated messages, '
+                      "from VELTM Inc. about your request. Consent is not a condition of purchase. "
+                      "Message frequency varies. Msg &amp; data rates may apply. "
+                      "Reply STOP to opt out, HELP for help.", text)
+
+    def test_every_in_page_link_has_a_target(self) -> None:
+        ids = set(re.findall(r'\bid="([^"]+)"', self.html))
+        for href in re.findall(r'href="#([^"]+)"', self.html):
+            if not href.startswith("i-"):
+                self.assertIn(href, ids, href)
+
+    def test_old_links_to_a_hotel_section_still_arrive(self) -> None:
+        """butlerbutton.co/#book used to open the booking on the hotel page."""
+        self.assertIn("location.replace('/hotels' + location.hash)", self.html)
+        ids = set(re.findall(r'\bid="([^"]+)"', self.hotel)) | {"book"}
+        listed = re.search(r"/\^#\(([\w|]+)\)\$/", self.html).group(1).split("|")
+        for name in listed:
+            self.assertIn(name, ids, name)
+
+    def test_it_uses_the_shared_assets(self) -> None:
+        for path in set(re.findall(r'(?:src|href)="(assets/[^"]+)"', self.html)):
+            self.assertTrue(os.path.isfile(os.path.join(REPO, "proposed", path)), path)
 
 
 class DemoLanding(unittest.TestCase):
@@ -1159,7 +1257,7 @@ class CacheHeaders(unittest.TestCase):
             return res.headers.get("Cache-Control", "")
 
     def test_pages_are_not_served_stale(self) -> None:
-        for path in ("/", "/hotel-concierge-program.html", "/hotel-concierge-program.html?v=2",
+        for path in ("/", "/hotels", "/hotel-concierge-program.html", "/hotel-concierge-program.html?v=2",
                      "/demo/", "/demo/?ref=amruta"):
             self.assertEqual(self._cache_control(path), "no-cache", path)
 
