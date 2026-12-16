@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ButlerButton | Your personal trip planner, free</title>
+<meta name="description" content="Leave your name and number. A real VELTM planner texts you, asks what you have in mind and sends your trip plan, free. No forms, no card.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ButlerButton | Your personal trip planner, free">
+<meta property="og:description" content="Leave your name and number. A real planner texts you and sends your trip plan, free.">
+<meta property="og:url" content="https://www.butlerbutton.co/">
+<link rel="canonical" href="https://www.butlerbutton.co/">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<script>
+/* Links made before this page existed pointed at the hotel page, which was
+   the site root. A link to one of its sections (butlerbutton.co/#book) still
+   arrives there. */
+if (/^#(book|alerts|assist|setup|earn|estimate|answers)$/.test(location.hash)) location.replace('/hotels' + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* The trip request page: the veltmtours.com home page (HomeWarm.tsx and
+   HomeWarm.css in wanderlust-weaver-adventures), carried over as plain HTML.
+   Its form sends to the same Veltm API. Keep the two in step. */
+:root{--bg:#f5f1ea;--bg2:#eae4da;--ink:#1a1714;--head:#0a0908;--mute:#6b645b;--line:#e2dbcf;--brand:#5046e5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* nav */
+.topbar{position:sticky;top:0;z-index:50}
+nav{background:rgba(245,241,234,.88);backdrop-filter:blur(10px)}
+nav .wrap{max-width:1128px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;min-height:52px}
+nav .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:1.15rem;text-decoration:none;color:var(--head)}
+nav .brand img{width:26px;height:26px}
+nav a.l{font-size:.85rem;text-decoration:none;color:var(--ink)}nav a.l:hover{color:#000}
+nav .go{background:var(--head);color:#fff;padding:8px 16px;border-radius:999px;font-size:.85rem;text-decoration:none}
+nav .go:hover{background:#2a2622}
+
+/* The switch between the site's two pages: trip requests (/) and hotels (/hotels). */
+.mode{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;flex:none;padding:3px;border-radius:999px;background:rgba(10,9,8,.08);box-shadow:inset 0 0 0 1px rgba(10,9,8,.05)}
+.mode::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:#0a0908;box-shadow:0 2px 8px rgba(10,9,8,.22);transition:transform .25s cubic-bezier(.3,.7,.2,1)}
+.mode[data-on="hotels"]::before{transform:translateX(100%)}
+.mode a{position:relative;display:grid;place-items:center;height:32px;padding:0 16px;border-radius:999px;font:500 .82rem Inter,system-ui,sans-serif;color:#1a1714;text-decoration:none;white-space:nowrap;transition:color .2s}
+.mode[data-on="trip"] a[data-mode="trip"],.mode[data-on="hotels"] a[data-mode="hotels"]{color:#fff}
+.mode a:focus-visible{outline:2px solid #5046e5;outline-offset:2px}
+nav .mode{margin-right:auto}
+nav .wrap{gap:22px}
+nav a.l,nav .go{white-space:nowrap}
+@media(max-width:1100px){nav a.l{display:none}}
+@media(max-width:760px){
+  nav .wrap{flex-wrap:wrap;height:auto;min-height:52px;padding-top:9px;padding-bottom:9px;gap:9px 16px}
+  nav .brand{margin-right:auto}
+  nav .mode{order:3;display:grid;width:100%;margin:0}
+  nav .mode a{height:34px;padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){.mode::before{transition:none}}
+
+.vh{
+  --bg:#f5f1ea; --bg2:#eae4da; --ink:#1a1714; --head:#0a0908; --mute:#6b645b; --line:#e2dbcf;
+  --accent:#6b46c1; --lav:#e6dcf7; --brand:#5046e5; --mark:#f0501e; --bad:#b42318;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;color-scheme:light;
+  /* clip, not hidden: hidden turns the page into a scroll box, which stops the
+     step cards from pinning as you scroll. */
+  overflow-x:hidden;overflow-x:clip;
+}
+.vh *{box-sizing:border-box}
+.vh .wrap{max-width:1128px;margin:0 auto;padding:0 24px}
+.vh h1,.vh h2,.vh h3{font-family:var(--serif);font-weight:400;color:var(--head);margin:0}
+.vh h1{font-size:clamp(3rem,6vw,5.4rem);line-height:.98;letter-spacing:-.015em;margin-bottom:.1em}
+.vh h2{font-size:clamp(2.3rem,4.2vw,3.6rem);line-height:1.02;letter-spacing:-.01em}
+.vh p{margin:0 0 1em}
+.vh .a{color:var(--accent);font-style:italic}
+.vh .mono{font:500 .74rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.vh .lead{font-size:1.2rem;line-height:1.5;color:var(--ink);max-width:28em;margin-top:30px}
+.vh section{padding:96px 0}
+.vh a{color:inherit}
+
+/* hero */
+.vh .hero{background:var(--bg2);padding:0;min-height:min(760px,calc(100vh - 72px));display:flex;align-items:center}
+.vh .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;width:100%;padding-top:64px;padding-bottom:64px}
+.vh .hero-copy{position:relative}
+.vh .notes{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-size:.95rem}
+.vh .notes span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mark);margin-right:8px;vertical-align:.15em}
+
+/* hand-drawn circle and underline that draw themselves in */
+.vh .hnote{position:absolute;top:-34px;left:clamp(150px,34%,300px);display:flex;align-items:flex-end;gap:6px;margin:0;font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mark)}
+.vh .hnote svg{width:34px;height:26px;fill:none;stroke:var(--mark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:translateY(12px)}
+.vh .scrib,.vh .und{position:relative;display:inline-block;white-space:nowrap}
+.vh .scrib .sc-o{position:absolute;left:-7%;top:-14%;width:114%;height:128%;overflow:visible;pointer-events:none}
+.vh .und .sc-u{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.26em;overflow:visible;pointer-events:none}
+.vh .sc-o path,.vh .sc-u path{fill:none;stroke:var(--mark);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.vh.js-draw .sc-o path,.vh.js-draw .sc-u path{stroke-dashoffset:1}
+.vh.js-draw .drawn .sc-o path,.vh.js-draw .drawn.und .sc-u path{stroke-dashoffset:0;transition:stroke-dashoffset 1s cubic-bezier(.6,.1,.3,1)}
+.vh.js-draw .und.drawn .sc-u path{transition-delay:.55s}
+
+/* the form card */
+.vh .fcard{background:#fff;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(60,40,20,.12),0 0 0 1px rgba(10,9,8,.04);position:relative}
+.vh .fcard h2{font-size:clamp(2rem,3vw,2.5rem);margin-bottom:6px}
+.vh .fcard .sub{color:var(--mute);font-size:.95rem;margin:0 0 20px}
+.vh .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vh .fl{display:block}
+.vh .fl span{display:block;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.vh .fi{width:100%;min-width:0;height:50px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 16px;font:400 1rem Inter,system-ui,sans-serif;color:var(--head);outline:0;transition:border-color .15s,box-shadow .15s}
+.vh .fi::placeholder{color:#b8b0a4}
+.vh .fi:focus{border-color:var(--head);box-shadow:0 0 0 3px rgba(107,70,193,.18)}
+.vh .fi[aria-invalid=true]{border-color:rgba(194,65,12,.6)}
+.vh select.fi{width:8.5rem;flex:none;padding:0 10px;cursor:pointer}
+.vh .tel{display:flex;gap:8px;margin-top:12px}
+.vh .hint{font-size:.8rem;color:var(--mute);margin:8px 0 0}
+.vh .consent{font-size:.74rem;line-height:1.45;color:var(--mute);margin:14px 0 0}
+.vh .consent a,.vh .legal a{color:var(--accent);text-decoration:underline}
+.vh .err{margin:12px 0 0;border:1px solid rgba(180,35,24,.3);background:#fdf0ee;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:.88rem}
+.vh .err a{font-weight:600;text-decoration:underline}
+.vh .legal{text-align:center;font-size:.76rem;color:var(--mute);margin:12px 0 0}
+.vh .back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0 0 14px;font:500 .85rem Inter,system-ui,sans-serif;color:var(--mute);cursor:pointer}
+.vh .back:hover{color:var(--head)}
+.vh .status{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:.92rem;color:var(--mute)}
+.vh .okdot{width:52px;height:52px;border-radius:50%;background:var(--lav);display:grid;place-items:center;color:var(--accent);margin-bottom:16px}
+.vh .ref{margin:18px 0 0;background:var(--bg);border-radius:14px;padding:12px 16px}
+.vh .ref b{display:block;font:500 1.05rem var(--mono);color:var(--head);margin-top:2px}
+.vh .ref .mono{margin:0}
+
+/* buttons: black pills; the arrow sits in an orange circle */
+.vh .gs{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:18px;height:56px;padding:0 8px 0 26px;border:0;border-radius:999px;background:var(--head);color:#fff;font:500 1.02rem Inter,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 14px 30px rgba(10,9,8,.18);transition:background .15s,box-shadow .15s,transform .15s}
+.vh .gs:hover{background:#2a2622;box-shadow:0 18px 36px rgba(10,9,8,.22)}
+.vh .gs:disabled{opacity:.7;cursor:default}
+.vh .gs:focus-visible,.vh .pill:focus-visible,.vh .back:focus-visible{outline:3px solid #b58de3;outline-offset:3px}
+.vh .gs .arr{width:40px;height:40px;padding:11px;border-radius:50%;background:var(--mark);color:#fff;flex:none;transition:transform .2s}
+.vh .gs:hover .arr{transform:translateX(3px)}
+.vh .gs-inline{width:auto;margin-top:0;text-decoration:none}
+.vh .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border:1px solid rgba(10,9,8,.28);border-radius:999px;background:transparent;color:var(--ink);font:500 .95rem Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.vh .pill:hover{background:var(--head);border-color:var(--head);color:#fff}
+.vh .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.vh .pills .pill{flex:1 1 180px}
+.vh .spin{animation:vh-spin 1s linear infinite}
+@keyframes vh-spin{to{transform:rotate(360deg)}}
+
+/* ribbon of places: a slow row of cards, each with a small drawing, when to go and what to see */
+.vh .places{background:var(--bg);padding:56px 0 8px}
+.vh .pl-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:26px}
+.vh .pl-h .mono{margin:0}
+.vh .pl-h p:last-child{margin:0;font-family:var(--serif);font-style:italic;font-size:1.35rem;line-height:1.2;color:var(--head)}
+.vh .pl-vp{overflow:hidden;padding:6px 0 22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.vh .pl-tr{display:flex;width:max-content;animation:vh-mq 80s linear infinite}
+.vh .pl-vp:hover .pl-tr{animation-play-state:paused}
+.vh .pl-tr ul{display:flex;gap:16px;list-style:none;margin:0;padding:0 16px 0 0}
+.vh .pc{display:flex;align-items:center;gap:16px;min-width:290px;padding:14px 20px 14px 14px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 22px rgba(60,40,20,.06);transition:transform .25s,box-shadow .25s}
+.vh .pc:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(60,40,20,.11)}
+.vh .pc-i{flex:none;width:72px;height:72px;border-radius:18px;background:var(--bg2);display:grid;place-items:center}
+.vh .pc:nth-child(3n+2) .pc-i{background:var(--lav)}
+.vh .pc:nth-child(3n) .pc-i{background:#fbe3d8}
+.vh .pc-i svg{width:48px;height:48px;fill:none;stroke:var(--head);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vh .pc-i svg .f{fill:var(--mark);stroke:none}
+.vh .pc-i svg .v{fill:var(--accent);stroke:none}
+.vh .pc-i svg .w{fill:#fff}
+.vh .pc-t{min-width:0}
+.vh .pc-t b{display:block;font:400 1.6rem/1.05 var(--serif);color:var(--head);letter-spacing:-.01em}
+.vh .pc-t small{display:block;margin-top:6px;font:500 .66rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mark);white-space:nowrap}
+.vh .pc-t span{display:block;margin-top:3px;font-size:.84rem;line-height:1.3;color:var(--mute);white-space:nowrap}
+@keyframes vh-mq{to{transform:translateX(-50%)}}
+
+/* how it works: rounded cards that stack as you scroll */
+.vh .how{background:var(--bg)}
+.vh .how-g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.vh .how-t{position:sticky;top:110px}
+.vh .how-t p:not(.mono){margin-top:18px;color:var(--mute);max-width:24em}
+/* the list on the left follows the cards: the step on top is the one lit */
+.vh .how-n{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-width:22em}
+.vh .how-n a{display:flex;align-items:center;gap:14px;padding:8px 0;text-decoration:none;color:var(--mute);font-size:1rem;transition:color .3s}
+.vh .how-n i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(10,9,8,.22);display:grid;place-items:center;font:500 .7rem var(--mono);font-style:normal;transition:background .3s,color .3s,border-color .3s}
+.vh .how-n a::after{content:"";flex:1;height:1px;background:var(--line);transform-origin:left;transform:scaleX(0);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.vh .how-n a:hover{color:var(--head)}
+.vh .how-n .on a{color:var(--head);font-weight:600}
+.vh .how-n .on i{background:var(--mark);border-color:var(--mark);color:#fff}
+.vh .how-n .on a::after{transform:scaleX(1);background:var(--mark)}
+.vh .how-n .past i{background:var(--head);border-color:var(--head);color:#fff}
+/* Equal-height cards; each pins a tab's height below the last, so the
+   "Step N" strip of every card already passed stays readable above it. */
+.vh .stack{display:grid;grid-template-rows:repeat(4,1fr) auto;gap:22px}
+/* room under the last card, so it can reach its place and the full stack holds for a moment */
+.vh .stack::after{content:"";height:150px}
+.vh .how{padding-bottom:0}
+.vh .hc{position:sticky;min-height:340px;border-radius:24px;padding:0 28px 28px;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(60,40,20,.08);scroll-margin-top:96px}
+.vh .hc1{top:88px;background:#e7e2d9}
+.vh .hc2{top:134px;background:var(--lav)}
+.vh .hc3{top:180px;background:var(--head);color:#f5f1ea}
+.vh .hc4{top:226px;background:var(--brand);color:#fff}
+.vh .hc3 h3,.vh .hc4 h3{color:inherit}
+.vh .hc-k{display:flex;justify-content:space-between;align-items:center;height:46px;font:500 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:10px}
+.vh .hc h3{font-size:clamp(2rem,3.2vw,2.8rem);line-height:1;letter-spacing:-.01em;margin:0 0 10px}
+.vh .hc p{margin:0 0 20px;max-width:30em;opacity:.85}
+.vh .hc-file{margin-top:auto;display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:14px;padding:12px 16px;max-width:360px;box-shadow:0 8px 20px rgba(60,40,20,.08)}
+.vh .hc-file b{font:500 .82rem var(--mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh .hc-file span{font-size:.8rem;color:var(--mute);margin-left:auto;white-space:nowrap}
+.vh .hc-file i{width:22px;height:22px;border-radius:50%;background:#30b8be;color:#fff;display:grid;place-items:center;font-style:normal;font-size:.7rem;flex:none}
+.vh .hc-msg{margin-top:auto;align-self:flex-start;max-width:360px;background:#fff;color:var(--ink);border-radius:16px 16px 16px 5px;padding:12px 15px;font-size:.92rem;line-height:1.4;box-shadow:0 10px 24px rgba(60,40,20,.1)}
+.vh .hc-msg small{display:block;font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mark);margin-bottom:4px}
+.vh .hc-code{margin-top:auto;align-self:flex-start;display:flex;gap:8px}
+.vh .hc-code b{width:44px;height:54px;border-radius:12px;background:#fff;display:grid;place-items:center;font:400 1.9rem var(--serif);color:var(--head);box-shadow:0 8px 20px rgba(60,40,20,.08)}
+.vh .hc-earn{margin-top:auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 18px;max-width:400px}
+.vh .hc-earn span{font-size:.88rem;opacity:.85}
+.vh .hc-earn b{font:400 2rem var(--serif)}
+.vh .hc-earn em{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#ffd6c7;margin-left:auto}
+
+/* why us */
+.vh .why{background:var(--bg2)}
+.vh .why-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:center}
+.vh .eb{font:500 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mark);margin:0 0 12px}
+.vh .why blockquote{margin:22px 0 0;font-family:var(--serif);font-style:italic;font-size:1.45rem;line-height:1.35;color:#2a2140;max-width:30em}
+.vh .proof{list-style:none;margin:0;padding:8px 0 8px 38px;border-left:1px solid rgba(80,50,140,.22);display:flex;flex-direction:column;gap:24px}
+.vh .proof li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:15px;align-items:center}
+.vh .proof i{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--accent);box-shadow:0 0 0 1px rgba(80,50,140,.18)}
+.vh .proof b{display:block;font-size:1.06rem;font-weight:600;color:var(--head);line-height:1.2}
+.vh .proof span{display:block;margin-top:2px;font-size:.9rem;line-height:1.3;color:var(--mute)}
+
+/* sign-off: one giant line */
+.vh .bye{background:var(--bg);padding:48px 0 64px;border-top:1px solid var(--line)}
+.vh .bye-g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:end}
+.vh .orbit{width:120px;height:120px;margin-bottom:24px}
+.vh .bye-t{margin:0;font-family:var(--serif);font-size:clamp(4rem,11vw,10rem);line-height:.9;letter-spacing:-.025em;color:var(--head);text-align:right}
+.vh .bye-t .und .sc-u{height:.16em;bottom:-.04em}
+.vh .bye-t .und .sc-u path{stroke-width:4}
+.vh .bye-s{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-top:28px}
+.vh .bye-s .mono{margin:0}
+
+/* scroll reveal: a small rise as things arrive */
+.vh.js-rv .rv{opacity:0;translate:0 22px;transition:opacity .7s ease,translate .7s cubic-bezier(.2,.7,.2,1)}
+.vh.js-rv .rv.in{opacity:1;translate:none}
+
+@media(max-width:1000px){
+  .vh .hero{min-height:0}
+  .vh .hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:72px}
+  .vh .fcard{max-width:520px}
+}
+@media(max-width:860px){
+  .vh section{padding:64px 0}
+  .vh .how-g,.vh .why-g{grid-template-columns:minmax(0,1fr);gap:28px}
+  .vh .how-t{position:static}
+  .vh .how-n{display:none}
+  .vh .stack{display:flex;flex-direction:column;gap:16px}
+  .vh .stack::after{display:none}
+  .vh .how{padding-bottom:64px}
+  .vh .hc{position:relative;top:auto!important;min-height:0}
+  .vh .places{padding-top:44px}
+  .vh .proof{padding:24px 0 0;border-left:0;border-top:1px solid rgba(80,50,140,.22)}
+  .vh .bye-g{grid-template-columns:minmax(0,1fr);gap:10px}
+  .vh .bye-t{text-align:left;font-size:clamp(3.6rem,18vw,7rem)}
+  .vh .orbit{width:84px;height:84px;margin:0}
+}
+@media(max-width:700px){
+  .vh .wrap{padding:0 18px}
+  .vh h1{font-size:clamp(2.3rem,10.4vw,3.6rem)}
+  .vh h2{font-size:clamp(2.1rem,9vw,2.7rem)}
+  .vh .hnote{left:auto;right:0;top:-30px}
+  .vh .lead{font-size:1.08rem;margin-top:22px}
+  .vh .fcard{padding:22px 18px}
+  .vh select.fi{width:7.4rem}
+  .vh .gs{height:52px}
+  .vh .gs .arr{width:36px;height:36px;padding:10px}
+  .vh .hc{padding:0 20px 22px;border-radius:20px}
+  .vh .pc{min-width:250px;gap:13px;padding:12px 16px 12px 12px}
+  .vh .pc-i{width:60px;height:60px;border-radius:16px}
+  .vh .pc-i svg{width:40px;height:40px}
+  .vh .pc-t b{font-size:1.4rem}
+  .vh .pl-h p:last-child{font-size:1.2rem}
+  .vh .hc h3{font-size:2rem}
+  .vh .why blockquote{font-size:1.25rem}
+}
+/* too short a window to hold the whole stack: let the cards scroll normally */
+@media(max-height:640px){
+  .vh .how-t{position:static}
+  .vh .hc{position:relative;top:auto!important}
+}
+@media(max-width:400px){
+  .vh .row2{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .vh .pl-tr{animation:none}
+  .vh .pl-tr ul+ul{display:none}
+  .vh .pl-vp{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .vh.js-draw .sc-o path,.vh.js-draw .sc-u path{stroke-dashoffset:0}
+  .vh.js-rv .rv{opacity:1;translate:none}
+  .vh .hc{position:relative;top:auto!important}
+  .vh .spin{animation:none}
+}
+
+/* icons */
+.vh .ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vh .okdot .ic{width:24px;height:24px}
+.vh .proof i .ic{width:20px;height:20px}
+.vh .pill .ic{width:16px;height:16px}
+.vh .back .ic{width:14px;height:14px}
+.vh .status .ic{width:16px;height:16px}
+.vh [hidden]{display:none!important}
+.vh .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* the "confirm it's you" code box */
+.vh .cr{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:16px}
+.vh .cr-sent{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13.5px;line-height:1.35;color:rgba(26,23,20,.8);overflow-wrap:anywhere}
+.vh .cr-sent .ic{width:16px;height:16px;margin-top:2px;color:var(--accent)}
+.vh .cr b{font-weight:600;color:var(--head)}
+.vh .cr-in{display:block;margin-top:12px;height:48px;width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--head);padding:0 0 0 .45em;text-align:center;font:600 22px Inter,system-ui,sans-serif;letter-spacing:.45em;font-variant-numeric:tabular-nums;outline:0;transition:border-color .15s,box-shadow .15s}
+.vh .cr-in::placeholder{color:#b8b0a4}
+.vh .cr-in:focus{border-color:var(--head);box-shadow:0 0 0 2px rgba(107,70,193,.25)}
+.vh .cr-in[aria-invalid=true]{border-color:rgba(194,65,12,.6)}
+.vh .cr-err{margin:8px 0 0;font-size:13px;color:var(--bad)}
+.vh .cr-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:var(--mute)}
+.vh .cr-foot span{display:inline-flex;align-items:center;gap:6px}
+.vh .cr-foot .ic{width:14px;height:14px}
+.vh .cr-re{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;border-radius:4px;font:600 13px Inter,system-ui,sans-serif;color:var(--accent);cursor:pointer}
+.vh .cr-re:hover{color:var(--head)}
+.vh .cr-re:disabled{opacity:.5;cursor:not-allowed}
+.vh .cr-re:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vh .cr-ok{display:flex;align-items:center;gap:12px;border:1px solid rgba(31,157,87,.3);background:#e7f6ec;border-radius:14px;padding:12px 16px;font-size:14px;color:rgba(26,23,20,.8);overflow-wrap:anywhere}
+.vh .cr-ok i{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(31,157,87,.15);display:grid;place-items:center;color:#1f9d57}
+.vh .cr-ok i .ic{width:16px;height:16px}
+.vh .cr-ok p{margin:0;min-width:0}
+
+/* footer */
+footer{padding:72px 0 56px}
+footer .wrap{max-width:1128px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,.7fr));gap:32px}
+footer h6{margin:0 0 16px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#7b7b77;font-weight:500}
+footer ul{list-style:none;margin:0;padding:0}footer li{margin-bottom:12px}footer a{color:inherit;text-decoration:none;font-size:.9rem}footer a:hover{text-decoration:underline}
+footer .lg{display:flex;align-items:center;gap:8px;font-weight:600;font-size:1.15rem}footer .lg img{width:26px}
+footer p{margin:0 0 1em}
+@media(max-width:860px){footer .wrap{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4.5"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5"/></symbol>
+</svg>
+
+<div class="topbar">
+<nav aria-label="Site"><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/logo.svg" alt="">ButlerButton</a>
+  <!-- MODE TOGGLE -->
+  <div class="mode" data-on="trip" data-home="trip" role="group" aria-label="Choose a page">
+    <a href="/" data-mode="trip" aria-current="page">Submit Trip request</a>
+    <a href="/hotels" data-mode="hotels">For Hotels</a>
+  </div>
+  <!-- /MODE TOGGLE -->
+  <a class="l" href="#how">How it works</a><a class="l" href="tel:+18555031555">+1 855 503 1555</a>
+  <a class="go" href="#plan" data-plan>Plan my trip</a>
+</div></nav>
+</div>
+
+<main class="vh" id="vh">
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="hnote" aria-hidden="true">
+          <svg viewBox="0 0 40 30"><path d="M38 4C26 2 10 8 6 26M6 26l-4-7M6 26l7-4"/></svg>A real person
+        </p>
+        <h1>
+          Your <span class="a scrib">personal trip planner,
+            <svg class="sc-o" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M262 10C200-2 70 0 22 18 2 26 2 52 30 64c48 18 186 16 240 0 26-8 30-34 4-46C238 2 150 4 104 8"/></svg>
+          </span>
+          <br>for wherever <span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span>
+        </h1>
+        <p class="lead">Leave your name and number. A VELTM planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
+        <p class="notes"><span>Free planning</span><span>Replies in minutes</span><span>Just a text</span></p>
+      </div>
+
+      <div class="fcard" id="plan">
+
+        <!-- 1. name and number -->
+        <form id="tf" novalidate>
+          <p class="mono">Free trip planning</p>
+          <h2>Plan my trip.</h2>
+          <p class="sub">Your name and number. That’s all we need.</p>
+          <div class="row2">
+            <label class="fl"><span>First name</span>
+              <input id="vh-first" class="fi" type="text" autocomplete="given-name" maxlength="40" placeholder="Sofia">
+            </label>
+            <label class="fl"><span>Last name</span>
+              <input id="vh-last" class="fi" type="text" autocomplete="family-name" maxlength="40" placeholder="Rossi">
+            </label>
+          </div>
+          <label class="fl" for="vh-phone" style="margin-top:12px"><span>Mobile number</span></label>
+          <div class="tel" style="margin-top:0">
+            <select id="vh-code" class="fi" aria-label="Country code"></select>
+            <input id="vh-phone" class="fi" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Mobile number" aria-describedby="vh-hint">
+          </div>
+          <!-- Hidden from people; bots tend to fill it. -->
+          <input id="vh-trap" class="trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p id="vh-problem" role="alert" class="hint" style="color:var(--bad)" hidden></p>
+          <p id="vh-hint" class="hint">US and Canada numbers get a text.</p>
+          <p id="vh-consent" class="consent">
+            By tapping "Text me", you agree to receive text messages, including automated messages, from VELTM Inc. about your request. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our
+            <a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> and
+            <a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+          </p>
+          <p id="vh-codeerr" role="alert" class="err" hidden></p>
+          <p id="vh-err" role="alert" class="err" hidden><span></span> <a href="tel:+18555031555">+1 855 503 1555</a></p>
+          <button type="submit" class="gs" id="vh-go"><span>Text me</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="legal" id="vh-legal">First we text you a code to confirm it’s your number. No card, no charge.</p>
+        </form>
+
+        <!-- 2. the code -->
+        <div id="tc" hidden>
+          <button type="button" class="back" id="vh-back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Change my details</button>
+          <p class="mono">One last step</p>
+          <h2>Confirm your number.</h2>
+          <p class="sub">Enter the code we just sent so we know we’ve got the right number.</p>
+          <div class="cr-ok" id="cr-ok" role="status" hidden>
+            <i><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></i>
+            <p><b>Phone confirmed</b> · <span id="cr-okn"></span></p>
+          </div>
+          <div class="cr" id="cr">
+            <p class="cr-sent" id="cr-sent"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><span></span></p>
+            <label for="cr-in" class="sr">Phone code</label>
+            <input id="cr-in" class="cr-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" enterkeyhint="done" spellcheck="false" placeholder="······" aria-describedby="cr-sent">
+            <p class="cr-err" id="cr-err" role="alert" hidden></p>
+            <div class="cr-foot">
+              <span id="cr-note"></span>
+              <button type="button" class="cr-re" id="cr-re"><svg class="ic" aria-hidden="true"><use href="#i-again"/></svg><span>Resend code</span></button>
+            </div>
+          </div>
+          <p role="status" class="status" id="vh-sending" hidden><svg class="ic spin" aria-hidden="true"><use href="#i-load"/></svg> Sending your request…</p>
+        </div>
+
+        <!-- 3. sent -->
+        <div id="ts" role="status" hidden>
+          <span class="okdot"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <p class="mono" id="ts-hi"></p>
+          <h2 id="ts-h" tabindex="-1" style="outline:none">Check your phone.</h2>
+          <p class="sub" id="ts-p" style="margin-top:10px"></p>
+          <div class="ref" id="ts-ref" hidden><p class="mono">Your reference</p><b></b></div>
+          <div class="pills">
+            <a class="pill" id="ts-wa" href="#" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg> Message us</a>
+            <a class="pill" href="tel:+18555031555"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> Call +1 855 503 1555</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- PLACES -->
+  <section class="places" aria-label="Places we plan">
+    <div class="wrap pl-h">
+      <p class="mono">Where we plan · when to go · what to see</p>
+      <p>Twelve favourites. Going somewhere else? We plan that too.</p>
+    </div>
+    <div class="pl-vp"><div class="pl-tr" id="places"></div></div>
+  </section>
+
+  <!-- HOW IT WORKS: stacked cards -->
+  <section class="how" id="how">
+    <div class="wrap how-g">
+      <div class="how-t">
+        <p class="mono">How it works</p>
+        <h2>From your name and number to <span class="a">wherever you’re going.</span></h2>
+        <p>No long form. Your planner asks the rest in the chat, the way a friend who knows travel would.</p>
+        <ol class="how-n" id="how-n">
+          <li><a href="#step-1"><i>1</i>Leave your name and number</a></li>
+          <li><a href="#step-2"><i>2</i>Confirm it’s you</a></li>
+          <li><a href="#step-3"><i>3</i>Your planner texts first</a></li>
+          <li><a href="#step-4"><i>4</i>Get your plan, free</a></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <article class="hc hc1" id="step-1">
+          <div class="hc-k"><span>Step 1</span><span>30 seconds</span></div>
+          <h3>Leave your name and number.</h3>
+          <p>That’s the whole form. No destination, dates or party size to fill in.</p>
+          <div class="hc-file"><b>Sofia Rossi · +1 202 ··· 0147</b><span>ready</span><i>✓</i></div>
+        </article>
+        <article class="hc hc2" id="step-2">
+          <div class="hc-k"><span>Step 2</span><span>One code</span></div>
+          <h3>Confirm it’s you.</h3>
+          <p>We text a 6-digit code (WhatsApp outside the US and Canada), so your plan reaches the right phone.</p>
+          <div class="hc-code" aria-hidden="true"><b>4</b><b>8</b><b>2</b><b>9</b><b>1</b><b>3</b></div>
+        </article>
+        <article class="hc hc3" id="step-3">
+          <div class="hc-k"><span>Step 3</span><span>Within minutes</span></div>
+          <h3>Your planner texts first.</h3>
+          <p>A real person asks where, when and who’s coming, and answers anything you like.</p>
+          <div class="hc-msg"><small>VELTM Tours</small>Hi Sofia! This is VELTM Tours. 👋 Where are you thinking of going, and roughly when?</div>
+        </article>
+        <article class="hc hc4" id="step-4">
+          <div class="hc-k"><span>Step 4</span><span>No card</span></div>
+          <h3>Get your plan, free.</h3>
+          <p>Your plan arrives in the chat. Book it with us only if you love it.</p>
+          <div class="hc-earn"><span>Kyoto &amp; Osaka, 9 days</span><b>$0</b><em>Plan → Sent</em></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="why" aria-label="Why VELTM">
+    <div class="wrap why-g">
+      <div>
+        <p class="eb">Why VELTM</p>
+        <h2>A real planner, <span class="a">not a search box.</span></h2>
+        <blockquote>Tell us half an idea. We’ll come back with the whole trip.</blockquote>
+      </div>
+      <ul class="proof">
+        <li><i><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></i><b>A real person</b><span>Every plan is made by one of our planners.</span></li>
+        <li><i><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></i><b>Free to plan</b><span>No card and no charge for your plan.</span></li>
+        <li><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i><b>Any hour</b><span>Text us whenever. We reply in minutes.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SIGN-OFF -->
+  <section class="bye" aria-label="Sign-off">
+    <div class="wrap bye-g">
+      <svg class="orbit" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="62" r="26" fill="#e6dcf7" stroke="#0a0908" stroke-width="2.5"/>
+        <circle cx="60" cy="18" r="5" fill="none" stroke="#0a0908" stroke-width="2.5"/>
+        <circle cx="26" cy="34" r="6" fill="#0a0908"/><circle cx="96" cy="36" r="6" fill="#f0501e"/>
+        <circle cx="16" cy="72" r="6" fill="#5046e5"/><circle cx="104" cy="74" r="6" fill="#0a0908"/>
+        <circle cx="38" cy="104" r="6" fill="#0a0908"/><circle cx="84" cy="104" r="6" fill="#f0501e"/>
+      </svg>
+      <p class="bye-t">Wherever<br><span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span></p>
+    </div>
+    <div class="wrap bye-s">
+      <p class="mono">The VELTM Tours team</p>
+      <a class="gs gs-inline" href="#plan" data-plan><span>Plan my trip, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your personal trip planner, for wherever you’re going.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p></div>
+    <div><h6>Trip planning</h6><ul><li><a href="#plan" data-plan>Plan my trip</a></li><li><a href="#how">How it works</a></li></ul></div>
+    <div><h6>For hotels</h6><ul><li><a href="/hotels">ButlerButton for hotels</a></li><li><a href="/hotels#book">Book a demo</a></li></ul></div>
+    <div><h6>Company</h6><ul><li><a href="mailto:occ@butlerbutton.co">Contact</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li><li><a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a></li><li><a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li></ul></div>
+  </div>
+</footer>
+
+<script>
+/* The page switch: the thumb slides to the side that was tapped while the
+   other page loads, and is put back if the visitor returns with Back. */
+(function () {
+  var mode = document.querySelector('.mode');
+  if (!mode) return;
+  mode.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-mode]');
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) mode.setAttribute('data-on', a.getAttribute('data-mode'));
+  });
+  window.addEventListener('pageshow', function () { mode.setAttribute('data-on', mode.getAttribute('data-home')); });
+})();
+</script>
+<script>
+/* Trip request form.
+
+   The same two calls the veltmtours.com home page makes, to the same Veltm
+   API (Supabase Edge Functions in wanderlust-weaver-adventures):
+     contact-verify  sends a 6-digit code to the number (text for +1, WhatsApp
+                     elsewhere) and, for the right code, returns a proof token;
+     message-us      takes the name, number and proof, files the $0 booking
+                     and the admin inquiry, and lets the bot message first.
+   Both allow this site's origin, and brand what they send by the page the
+   request came from. The number rules below repeat the server's
+   (supabase/functions/_shared/messageUs.ts) so the page can say what is
+   wrong before sending; the server checks again.
+
+   The anon key is public by design (it already ships in veltmtours.com's
+   front-end JS). Override the endpoint with window.BB_TRIP_API before this
+   script runs. */
+(function () {
+  'use strict';
+  var API = window.BB_TRIP_API || (function () {
+    var h = location.hostname;
+    var local = (h === 'localhost' || h === '127.0.0.1' || /\.app\.github\.dev$/.test(h));
+    return {
+      // Local previews go through tools/serve.py's /api/* proxy, which adds
+      // the Origin the functions' allow-list expects.
+      base: local ? location.origin + '/api' : 'https://glhbwpfkykycexyygwjj.supabase.co/functions/v1',
+      anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsaGJ3cGZreWt5Y2V4eXlnd2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM5NDYzMTcsImV4cCI6MjA1OTUyMjMxN30.k1acAq6Khe47kwZThROWypCfj-S4-zTVIBFOxy86DFU'
+    };
+  })();
+  var LINE = '+1 855 503 1555';
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $('vh');
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Phone and name rules (same as the server's) ─────────────────────── */
+  var COUNTRY_CODES = [
+    ['+1', '🇺🇸'], ['+44', '🇬🇧'], ['+91', '🇮🇳'], ['+61', '🇦🇺'], ['+49', '🇩🇪'], ['+33', '🇫🇷'], ['+34', '🇪🇸'], ['+39', '🇮🇹'],
+    ['+81', '🇯🇵'], ['+86', '🇨🇳'], ['+65', '🇸🇬'], ['+971', '🇦🇪'], ['+966', '🇸🇦'], ['+27', '🇿🇦'], ['+55', '🇧🇷'], ['+52', '🇲🇽']
+  ];
+  var KNOWN_CC = COUNTRY_CODES.map(function (c) { return c[0].slice(1); }).sort(function (a, b) { return b.length - a.length; });
+  var BLOCKED_NANP = ['242', '246', '264', '268', '284', '345', '441', '473', '649', '658', '664', '721',
+    '758', '767', '784', '809', '829', '849', '868', '869', '876'];
+  var PROBLEM = {
+    missing: 'Enter the number we should message.',
+    invalid: 'Enter the number we should message, with its area code.',
+    country: "We can't message numbers in that country yet. Please call or email us instead.",
+    nanp: 'US and Canada numbers need 10 digits: area code plus number.',
+    nanp_region: 'We can only text US and Canada numbers. Please call or email us instead.',
+    length: 'That number looks too short or too long. Include the area code.'
+  };
+
+  /** A picker code plus whatever was typed, as one E.164 number. */
+  function parsePhone(code, raw) {
+    var pickerCc = String(code || '').replace(/\D/g, '');
+    var typed = String(raw || '').trim();
+    var digits = typed.replace(/\D/g, '');
+    if (!digits) return { full: '', cc: pickerCc, national: '' };
+    if (typed.charAt(0) === '+' || (digits.indexOf('00') === 0 && digits.length >= 9)) {
+      if (digits.indexOf('00') === 0) digits = digits.slice(2);
+      // A typed country code wins over the picker.
+      var cc = pickerCc;
+      for (var i = 0; i < KNOWN_CC.length; i++) {
+        if (digits.indexOf(KNOWN_CC[i]) === 0 && digits.length - KNOWN_CC[i].length >= 7) { cc = KNOWN_CC[i]; break; }
+      }
+      var national = digits.indexOf(cc) === 0 ? digits.slice(cc.length) : digits;
+      return { full: '+' + cc + national, cc: cc, national: national };
+    }
+    // The picker's code typed again ("+1" picked, "1 555 010 9999" typed).
+    if (pickerCc && digits.indexOf(pickerCc) === 0 && digits.length - pickerCc.length >= 7) digits = digits.slice(pickerCc.length);
+    if (pickerCc !== '39') digits = digits.replace(/^0+/, '');
+    if (!digits) return { full: '', cc: pickerCc, national: '' };
+    return { full: '+' + pickerCc + digits, cc: pickerCc, national: digits };
+  }
+
+  /** Why the number can't be used, or null. */
+  function numberProblem(code, raw) {
+    var p = parsePhone(code, raw);
+    if (!p.full) return PROBLEM.missing;
+    if (p.cc === '1' && p.national.length !== 10) return PROBLEM.nanp;
+    if (p.cc !== '1' && (p.national.length < 7 || p.cc.length + p.national.length > 15)) return PROBLEM.length;
+    if (!/^\+\d{8,15}$/.test(p.full)) return PROBLEM.invalid;
+    var digits = p.full.slice(1), cc = null;
+    for (var i = 0; i < KNOWN_CC.length; i++) if (digits.indexOf(KNOWN_CC[i]) === 0) { cc = KNOWN_CC[i]; break; }
+    if (!cc) return PROBLEM.country;
+    var national = digits.slice(cc.length);
+    if (cc === '1') {
+      if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(national) || /^[2-9]11/.test(national)) return PROBLEM.nanp;
+      if (BLOCKED_NANP.indexOf(national.slice(0, 3)) !== -1) return PROBLEM.nanp_region;
+      return null;
+    }
+    if (national.length < 7 || digits.length > 15 || (/^0/.test(national) && cc !== '39')) return PROBLEM.length;
+    return null;
+  }
+
+  function cleanNamePart(raw) {
+    return String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
+
+  /** What the code box should hold after typing or pasting. */
+  function extractCode(text) {
+    var s = typeof text === 'string' ? text : '';
+    var run = s.match(/(?:^|\D)(\d{3})[ -]?(\d{3})(?!\d)/);
+    return run ? run[1] + run[2] : s.replace(/\D/g, '').slice(0, 6);
+  }
+
+  /* ── The API ─────────────────────────────────────────────────────────── */
+  function call(fn, payload, ms) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, ms);
+    return fetch(API.base + '/' + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': API.anon, 'Authorization': 'Bearer ' + API.anon },
+      body: JSON.stringify(payload),
+      signal: ctl.signal
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        return { status: res.status, ok: res.ok, body: body && typeof body === 'object' ? body : {} };
+      });
+    }).catch(function () { return null; }).then(function (r) { clearTimeout(timer); return r; });
+  }
+  var NO_SERVER = "We couldn't reach our server. Please try again, or call us.";
+  var FAILED = 'Something went wrong. Please try again, or call or email us.';
+
+  /* ── State ───────────────────────────────────────────────────────────── */
+  var el = {
+    form: $('tf'), code: $('tc'), sent: $('ts'),
+    first: $('vh-first'), last: $('vh-last'), cc: $('vh-code'), phone: $('vh-phone'), trap: $('vh-trap'),
+    problem: $('vh-problem'), hint: $('vh-hint'), consent: $('vh-consent'), codeErr: $('vh-codeerr'), err: $('vh-err'),
+    go: $('vh-go'), legal: $('vh-legal'), back: $('vh-back'), sending: $('vh-sending'),
+    cr: $('cr'), crOk: $('cr-ok'), crOkN: $('cr-okn'), crSent: $('cr-sent').lastElementChild, crIn: $('cr-in'),
+    crErr: $('cr-err'), crNote: $('cr-note'), crRe: $('cr-re')
+  };
+  COUNTRY_CODES.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c[0]; o.textContent = c[1] + ' ' + c[0];
+    el.cc.appendChild(o);
+  });
+
+  // idle | code (waiting for the code) | sending | sent | error
+  var status = 'idle', errorText = '', showProblem = false, sentInfo = null;
+  /** The code that went out and the proof a right code returned, for one number. */
+  var vc;
+  function resetCode() {
+    vc = { target: null, id: null, channel: null, ttl: 10, codeExpiresAt: 0, resendAt: 0, busy: null, error: null, token: null, tokenExpiresAt: 0 };
+  }
+  resetCode();
+  var shownCodeId = null;
+
+  /** The proof for exactly this number, if it is still good (with a margin). */
+  function proofFor(target) {
+    return vc.token && vc.target === target && vc.tokenExpiresAt - 120000 > Date.now() ? vc.token : null;
+  }
+  function hasLiveCode(target) {
+    return !!vc.id && vc.target === target && vc.codeExpiresAt - 60000 > Date.now();
+  }
+
+  function read() {
+    var v = {
+      first: cleanNamePart(el.first.value), last: cleanNamePart(el.last.value),
+      full: parsePhone(el.cc.value, el.phone.value).full,
+      phoneIssue: numberProblem(el.cc.value, el.phone.value)
+    };
+    v.nameIssue = !v.first ? 'Please enter your first name.' : !v.last ? 'Please enter your last name.' : null;
+    v.problem = v.nameIssue || v.phoneIssue;
+    v.isSms = (v.full || el.cc.value).indexOf('+1') === 0;
+    v.channel = v.isSms ? 'sms' : 'whatsapp';
+    v.proof = v.full ? proofFor(v.full) : null;
+    return v;
+  }
+
+  function sendCode(target) {
+    if (vc.busy) return Promise.resolve(false);
+    if (vc.target !== target) { resetCode(); vc.target = target; }
+    vc.busy = 'send'; vc.error = null;
+    render();
+    return call('contact-verify', {
+      action: 'send', kind: 'phone', phone: target, source_url: location.href, website: el.trap.value
+    }, 30000).then(function (r) {
+      vc.busy = null;
+      var b = r ? r.body : {};
+      if (r && r.status === 200 && b.ok && typeof b.id === 'string') {
+        var ttl = Number(b.ttl_minutes) || 10;
+        vc.error = null; vc.target = target; vc.id = b.id; vc.token = null;
+        vc.channel = b.channel === 'sms' ? 'sms' : 'whatsapp';
+        vc.ttl = ttl; vc.codeExpiresAt = Date.now() + ttl * 60000;
+        vc.resendAt = Date.now() + (Number(b.resend_after) || 30) * 1000;
+        render();
+        return true;
+      }
+      vc.error = r ? String(b.message || NO_SERVER) : NO_SERVER;
+      if (b.error === 'cooldown') vc.resendAt = Date.now() + 30000;
+      render();
+      return false;
+    });
+  }
+
+  function verifyCode(code) {
+    if (vc.busy || !vc.id || !vc.target) return Promise.resolve(false);
+    var target = vc.target, id = vc.id;
+    vc.busy = 'verify'; vc.error = null;
+    render();
+    return call('contact-verify', { action: 'verify', kind: 'phone', phone: target, id: id, code: code }, 30000).then(function (r) {
+      vc.busy = null;
+      var b = r ? r.body : {};
+      if (r && r.status === 200 && b.ok && typeof b.token === 'string') {
+        if (vc.target === target) {
+          vc.error = null; vc.token = b.token;
+          vc.tokenExpiresAt = Date.now() + (Number(b.expires_in_minutes) || 60) * 60000;
+        }
+        render();
+        // The right code is in: send the request straight away.
+        var v = read();
+        if (status === 'code' && v.proof) sendRequest(v.proof);
+        return true;
+      }
+      vc.error = r ? String(b.message || NO_SERVER) : NO_SERVER;
+      render();
+      return false;
+    });
+  }
+
+  function sendRequest(token) {
+    var v = read();
+    status = 'sending';
+    render();
+    call('message-us', {
+      phone: v.full, sms_consent: v.isSms, source_url: location.href, website: el.trap.value,
+      phone_verification: token, first_name: v.first, last_name: v.last
+    }, 20000).then(function (r) {
+      var b = r ? r.body : {};
+      if (r && r.ok && b.ok) {
+        sentInfo = {
+          first: v.first, phone: v.full, via: b.channel === 'sms' ? 'text' : 'WhatsApp',
+          already: !!b.already, reference: typeof b.reference === 'string' ? b.reference : ''
+        };
+        status = 'sent';
+        render();
+        $('ts-h').focus();
+        return;
+      }
+      // The proof ran out or was refused: confirm the number again.
+      if (b.error === 'unverified') resetCode();
+      status = 'error';
+      errorText = String(b.message || FAILED);
+      render();
+    });
+  }
+
+  /* ── Drawing the card ────────────────────────────────────────────────── */
+  function show(node, on) { node.hidden = !on; }
+  function invalid(node, on) { if (on) node.setAttribute('aria-invalid', 'true'); else node.removeAttribute('aria-invalid'); }
+  function bold(text) { var b = document.createElement('b'); b.textContent = text; return b; }
+  function line(node, parts) {
+    node.textContent = '';
+    parts.forEach(function (p) { node.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); });
+  }
+
+  function renderCode(v) {
+    var verified = !!v.proof;
+    var sentHere = vc.target === v.full && !!vc.id;
+    show(el.crOk, verified); show(el.cr, !verified);
+    el.crOkN.textContent = v.full;
+    if (verified) return;
+
+    var how = vc.channel === 'sms' ? 'by text' : 'on WhatsApp';
+    line(el.crSent, vc.busy === 'send'
+      ? ['Sending a code to ', bold(v.full), '…']
+      : sentHere ? ['We sent a 6-digit code ' + how + ' to ', bold(v.full), '.']
+        : ["We'll send a 6-digit code to ", bold(v.full), '.']);
+
+    show(el.crIn, sentHere);
+    el.crIn.readOnly = vc.busy === 'verify';
+    invalid(el.crIn, !!vc.error);
+    el.crIn.setAttribute('aria-describedby', 'cr-sent' + (vc.error ? ' cr-err' : ''));
+    // A new code starts with an empty box.
+    if (vc.id !== shownCodeId) {
+      shownCodeId = vc.id;
+      el.crIn.value = '';
+      if (vc.id && status === 'code') el.crIn.focus();
+    }
+    show(el.crErr, !!vc.error); el.crErr.textContent = vc.error || '';
+
+    var wait = sentHere ? Math.max(0, Math.ceil((vc.resendAt - Date.now()) / 1000)) : 0;
+    el.crNote.textContent = '';
+    if (vc.busy === 'verify') el.crNote.innerHTML = '<svg class="ic spin" aria-hidden="true"><use href="#i-load"/></svg> Checking…';
+    else if (sentHere) el.crNote.textContent = 'Expires in ' + vc.ttl + ' minutes';
+    el.crRe.disabled = !!vc.busy || wait > 0;
+    el.crRe.lastElementChild.textContent = sentHere ? (wait > 0 ? 'Resend in ' + wait + 's' : 'Resend code') : 'Send code';
+    el.crRe.firstElementChild.classList.toggle('spin', vc.busy === 'send');
+  }
+
+  function renderSent() {
+    var s = sentInfo;
+    $('ts-hi').textContent = 'All set, ' + s.first;
+    line($('ts-p'), s.already
+      ? ['We already messaged ', bold(s.phone), ' by ' + s.via + ' a few minutes ago. Just reply to that message to carry on.']
+      : ['Your planner is sending a ' + s.via + ' message to ', bold(s.phone), ". It usually arrives within a minute. Just reply to start. It's free."]);
+    show($('ts-ref'), !!s.reference);
+    $('ts-ref').lastElementChild.textContent = s.reference;
+    var text = s.reference
+      ? 'Hi! I just sent an inquiry on butlerbutton.co (ref ' + s.reference + '). Can we start?'
+      : 'Hi! I tried to send an inquiry on butlerbutton.co and it did not go through. Can you help?';
+    $('ts-wa').href = 'https://wa.me/' + LINE.replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+  }
+
+  function render() {
+    var v = read();
+    var codeStep = status === 'code' || (status === 'sending' && !!v.proof && vc.target === v.full);
+    show(el.sent, status === 'sent');
+    show(el.code, status !== 'sent' && codeStep);
+    show(el.form, status !== 'sent' && !codeStep);
+    if (status === 'sent') { renderSent(); return; }
+
+    if (codeStep) {
+      el.back.disabled = status === 'sending';
+      renderCode(v);
+      show(el.sending, status === 'sending');
+      return;
+    }
+
+    var showName = showProblem && !!v.nameIssue;
+    var showPhone = showProblem && !v.nameIssue && !!v.phoneIssue;
+    invalid(el.first, showName && !v.first);
+    invalid(el.last, showName && !!v.first && !v.last);
+    invalid(el.phone, showPhone);
+    el.phone.setAttribute('aria-describedby', showPhone ? 'vh-problem' : 'vh-hint');
+    show(el.problem, showProblem && !!v.problem);
+    show(el.hint, !(showProblem && v.problem));
+    if (showProblem && v.problem && el.problem.textContent !== v.problem) el.problem.textContent = v.problem;
+    el.hint.textContent = v.isSms ? 'US and Canada numbers get a text.' : "We'll message this number on WhatsApp.";
+    show(el.consent, v.isSms);
+
+    var codeErr = vc.error && vc.target === v.full && status !== 'error';
+    show(el.codeErr, !!codeErr);
+    if (codeErr && el.codeErr.textContent !== vc.error) el.codeErr.textContent = vc.error;
+    show(el.err, status === 'error');
+    if (status === 'error') el.err.firstElementChild.textContent = errorText;
+
+    var busy = status === 'sending' || vc.busy === 'send';
+    el.go.disabled = status === 'sending' || !!vc.busy;
+    el.go.firstElementChild.textContent = busy ? 'Sending…' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
+    el.go.lastElementChild.classList.toggle('spin', busy);
+    el.go.lastElementChild.firstElementChild.setAttribute('href', busy ? '#i-load' : '#i-arrow');
+    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'First we ' + (v.isSms ? 'text' : 'WhatsApp') + " you a code to confirm it's your number. ")
+      + 'No card, no charge.';
+  }
+
+  /* ── Events ──────────────────────────────────────────────────────────── */
+  [el.first, el.last, el.cc, el.phone].forEach(function (input) {
+    input.addEventListener(input === el.cc ? 'change' : 'input', function () {
+      if (status === 'error') status = 'idle';
+      render();
+    });
+  });
+
+  el.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    showProblem = true;
+    var v = read();
+    render();
+    if (v.problem) {
+      (v.nameIssue ? (!v.first ? el.first : el.last) : el.phone).focus();
+      return;
+    }
+    if (status === 'sending' || vc.busy) return;
+    if (v.proof) { sendRequest(v.proof); return; }
+    // Confirm the number first: send a code, then ask for it. A code that
+    // just went to this number is still good, so go straight back to it.
+    if (hasLiveCode(v.full)) { status = 'code'; render(); el.crIn.focus(); return; }
+    sendCode(v.full).then(function (ok) { if (ok) { status = 'code'; render(); el.crIn.focus(); } });
+  });
+
+  el.back.addEventListener('click', function () { status = 'idle'; render(); el.phone.focus(); });
+
+  function onCode(raw) {
+    var next = extractCode(raw);
+    el.crIn.value = next;
+    if (/^\d{6}$/.test(next) && !vc.busy) verifyCode(next).then(function (ok) { if (!ok) el.crIn.select(); });
+  }
+  el.crIn.addEventListener('input', function () { onCode(el.crIn.value); });
+  el.crIn.addEventListener('paste', function (e) {
+    var pasted = extractCode((e.clipboardData && e.clipboardData.getData('text')) || '');
+    if (!/^\d{6}$/.test(pasted)) return;
+    e.preventDefault();
+    onCode(pasted);
+  });
+  el.crRe.addEventListener('click', function () { var v = read(); if (v.full) sendCode(v.full); });
+  // The "Resend in 12s" count.
+  setInterval(function () { if (!el.code.hidden && vc.resendAt > Date.now() - 1500) renderCode(read()); }, 1000);
+
+  render();
+
+  // "Plan my trip" anywhere on the page: bring the form up and start typing.
+  document.querySelectorAll('[data-plan]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      $('plan').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+      if (!el.form.hidden) el.first.focus({ preventScroll: true });
+    });
+  });
+
+  /* ── The ribbon of places ────────────────────────────────────────────── */
+  // A small line drawing (48x48: ink line, one accent shape. f orange,
+  // v violet, w white), the months that suit it best and three stops.
+  var PLACES = [
+    ['Italy', 'Apr to Jun · Sep to Oct', 'Rome, Tuscany, Amalfi Coast', '<circle class="f" cx="38" cy="10" r="4"/><path d="M6 40h36M9 40V20c0-7 7-11 15-11s15 4 15 11v20M9 24h30M15 40v-6a3 3 0 0 1 6 0v6M27 40v-6a3 3 0 0 1 6 0v6M15 24v-3a3 3 0 0 1 6 0v3M27 24v-3a3 3 0 0 1 6 0v3"/>'],
+    ['Japan', 'Mar to May · Oct to Nov', 'Tokyo, Kyoto, Osaka', '<circle class="f" cx="24" cy="29" r="6"/><path d="M5 12c6 3 32 3 38 0M9 19h30M14 14v27M34 14v27M24 14v5"/>'],
+    ['Iceland', 'Jun to Aug · aurora Sep to Mar', 'Golden Circle, South Coast, Blue Lagoon', '<path class="v" d="M6 14c6-7 12 5 18-2s12-4 18-1v4c-6-3-12-5-18 1S12 11 6 18z"/><path d="M4 40l12-17 6 8 6-10 16 19zM13 27l3 3 3-3M25 26l3 3 3-4"/>'],
+    ['Morocco', 'Mar to May · Sep to Nov', 'Marrakech, Fes, the Sahara', '<path class="f" d="M18 41V27c-3-3-2-9 6-13 8 4 9 10 6 13v14z"/><path d="M8 41V17c0-4 4-6 6-10 3 3 7 3 10 0 3 3 7 3 10 0 2 4 6 6 6 10v24M5 41h38"/>'],
+    ['Portugal', 'Apr to Jun · Sep to Oct', 'Lisbon, Porto, the Algarve', '<path class="w" d="M8 14h32v20a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/><path class="f" d="M8 26h32v8a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/><path d="M8 14h32v20a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3zM8 26h32M13 18h6v5h-6zM21 18h6v5h-6zM29 18h6v5h-6zM24 14l-5-8M24 14l5-8M12 6h24"/><circle class="w" cx="15" cy="38" r="3"/><circle class="w" cx="33" cy="38" r="3"/>'],
+    ['Bali', 'Apr to Oct', 'Ubud, Uluwatu, Nusa Penida', '<path class="v" d="M20 41v-7h8v7z"/><path d="M24 4v4M17 12l7-4 7 4zM14 20l3-5h14l3 5zM11 28l3-5h20l3 5zM8 36l3-5h26l3 5M17 12v3M31 12v3M14 20v3M34 20v3M11 28v3M37 28v3M5 41h38"/>'],
+    ['Peru', 'May to Sep', 'Cusco, Machu Picchu, Sacred Valley', '<circle class="f" cx="10" cy="11" r="4"/><path d="M21 40c1-12 3-27 8-33 4 6 6 16 8 24M4 40c3-9 7-14 11-15 3 1 5 4 6 8M26 31h13M24 36h17M3 41h42"/>'],
+    ['Greece', 'May to Jun · Sep to Oct', 'Athens, Santorini, Crete', '<path class="v" d="M6 17l18-10 18 10z"/><path d="M6 17l18-10 18 10zM8 21h32M12 21v16M20 21v16M28 21v16M36 21v16M7 37h34M4 41h40"/>'],
+    ['Kenya', 'Jul to Oct', 'Maasai Mara, Amboseli, Diani Beach', '<circle class="f" cx="36" cy="27" r="7"/><path d="M4 40h40M22 40c0-8 1-12-1-18M21 26c-3-3-6-4-9-4M22 24c3-3 5-4 8-4M6 22c2-7 9-10 16-10s13 3 16 8c-5-2-9-1-13 0-6-1-12-1-19 2z"/>'],
+    ['New Zealand', 'Dec to Mar', 'Queenstown, Milford Sound, Rotorua', '<path class="w" d="M16 12l-5 9 4 2 3-3 3 3 2-2z"/><path class="v" d="M4 37c5-3 9 3 14 0s9 3 14 0 8 2 12 0v5H4z"/><path d="M3 34L16 12l8 13 6-8 15 17M11 21l4 2 3-3 3 3 2-2M27 21l3 2 3-2"/>'],
+    ['Vietnam', 'Feb to Apr', 'Hanoi, Ha Long Bay, Hoi An', '<path class="f" d="M5 30h38c-2 6-8 10-19 10S7 36 5 30z"/><path d="M5 30h38c-2 6-8 10-19 10S7 36 5 30zM24 30V6M24 8c9 2 13 9 13 18H24M24 13c-6 2-9 7-9 13h9"/>'],
+    ['Croatia', 'May to Jun · Sep', 'Dubrovnik, Split, Hvar', '<path class="f" d="M26 6v24h14C39 20 34 11 26 6z"/><path d="M22 10v20H10c1-8 5-15 12-20zM26 6v24h14C39 20 34 11 26 6zM6 34h36l-4 6H10zM3 44c3-2 6 2 9 0s6 2 9 0 6 2 9 0 6 2 9 0 4 1 6 0"/>']
+  ];
+  var list = '<ul>' + PLACES.map(function (p) {
+    return '<li class="pc"><span class="pc-i"><svg viewBox="0 0 48 48" aria-hidden="true">' + p[3] + '</svg></span>'
+      + '<span class="pc-t"><b>' + p[0] + '</b><small>Best ' + p[1] + '</small><span>' + p[2] + '</span></span></li>';
+  }).join('') + '</ul>';
+  // Twice over, so the row loops without a seam; the copy is hidden from screen readers.
+  $('places').innerHTML = list + list.replace('<ul>', '<ul aria-hidden="true">');
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
+  // Hand-drawn marks draw themselves in; headings and cards rise in as they arrive.
+  if (!calm && 'IntersectionObserver' in window) {
+    root.classList.add('js-draw', 'js-rv');
+    setTimeout(function () {
+      root.querySelectorAll('.hero .scrib, .hero .und').forEach(function (e) { e.classList.add('drawn'); });
+    }, 450);
+    var rising = root.querySelectorAll('section:not(.hero) h2, .hc, .bye-t, .proof li');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        e.target.classList.add('in');
+        e.target.querySelectorAll('.und').forEach(function (u) { setTimeout(function () { u.classList.add('drawn'); }, 350); });
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    rising.forEach(function (e) { e.classList.add('rv'); io.observe(e); });
+  }
+
+  // The step list beside the cards lights the card that is on top of the stack.
+  var cards = Array.prototype.slice.call(root.querySelectorAll('.hc'));
+  var steps = Array.prototype.slice.call($('how-n').children);
+  var raf = 0;
+  function measure() {
+    raf = 0;
+    var at = Math.min(window.innerHeight * 0.6, 420), on = 0;
+    cards.forEach(function (c, i) { if (c.getBoundingClientRect().top <= at) on = i; });
+    steps.forEach(function (li, i) {
+      li.className = i === on ? 'on' : i < on ? 'past' : '';
+      if (i === on) li.firstElementChild.setAttribute('aria-current', 'step');
+      else li.firstElementChild.removeAttribute('aria-current');
+    });
+  }
+  function queue() { if (!raf) raf = requestAnimationFrame(measure); }
+  measure();
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+
+  steps.forEach(function (li, i) {
+    li.firstElementChild.addEventListener('click', function (e) {
+      e.preventDefault();
+      // Each card pins 46px below the last; land so this one has just reached its place.
+      // (A pinned card reports where it is stuck, so its place is worked out from the row size.)
+      var stack = root.querySelector('.stack'), card = cards[i];
+      var row = card.offsetHeight + (parseFloat(getComputedStyle(stack).rowGap) || 0);
+      var top = stack.getBoundingClientRect().top + window.scrollY + i * row - (parseFloat(getComputedStyle(card).top) || 0);
+      window.scrollTo({ top: top, behavior: calm ? 'auto' : 'smooth' });
+    });
+  });
+})();
+</script>
+</body>
+</html>

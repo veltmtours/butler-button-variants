@@ -32,19 +32,24 @@ FORMS_PATH = "/forms/request"
 
 # Which directory to serve as the web root, and which file to serve for "/".
 # Defaults keep local dev unchanged (repo root + index.html). Production
-# (Heroku) sets WEB_ROOT=proposed and INDEX_FILE=hotel-concierge-program.html
-# via the Procfile so butlerbutton.co opens on the hotel concierge program page
-# instead of the variant showcase.
+# (Heroku) sets WEB_ROOT=proposed via the Procfile, so butlerbutton.co opens on
+# proposed/index.html, the trip request page, instead of the variant showcase.
 WEB_ROOT = os.environ.get("WEB_ROOT", ".")
 INDEX_FILE = os.environ.get("INDEX_FILE", "index.html")
 
-# Pages the site used to have. The hotel page is now the only page, so an old
-# link or bookmark lands on it instead of a 404. A path here is only redirected
-# when no such file exists in the web root, so local previews of other folders
-# (where index.html is a real page) are unaffected.
+# Pages with an address of their own that is not their file name. The hotel
+# page lives at /hotels; the switch at the top of both pages links there. A
+# route only applies when its file exists in the web root, so local previews of
+# other folders are unaffected.
+PAGE_ROUTES = {
+    "/hotels": "hotel-concierge-program.html",
+}
+
+# Pages the site used to have. An old link or bookmark lands on the home page
+# instead of a 404. A path here is only redirected when no such file exists in
+# the web root, so local previews of other folders are unaffected.
 RETIRED_PAGES = frozenset({
     "/home.html",
-    "/index.html",
     "/concierge.html",
     "/trip-planning.html",
     "/travel-advisor.html",
@@ -118,6 +123,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_error(404, "File not found")
         return None
 
+    def _redirect(self, location: str) -> None:
+        self.send_response(301)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _redirect_retired_page(self) -> bool:
         """Send an old page's visitors to the landing page. True if handled."""
         page = self._page()
@@ -125,11 +136,30 @@ class Handler(SimpleHTTPRequestHandler):
             return False
         if os.path.isfile(os.path.join(self.directory, page.lstrip("/"))):
             return False
-        self.send_response(301)
-        self.send_header("Location", "/")
-        self.send_header("Content-Length", "0")
-        self.end_headers()
+        self._redirect("/")
         return True
+
+    def _route_page(self) -> bool:
+        """Point the request at the file its address stands for: the landing
+        page for the site root, the hotel page for /hotels. True if a redirect
+        was sent instead and the request is finished."""
+        page = self._page()
+        # Ad and social links arrive as /?utm_source=... or /?fbclid=..., so
+        # the query string must not stop the root from being the root.
+        if page in ("", "/"):
+            self.path = "/" + INDEX_FILE
+            return False
+        route = page.rstrip("/")
+        target = PAGE_ROUTES.get(route)
+        if target and os.path.isfile(os.path.join(self.directory, target)):
+            if page != route:
+                # /hotels/ would make the page look for its assets in /hotels/assets/.
+                query = self.path.split("#", 1)[0].partition("?")[2]
+                self._redirect(route + ("?" + query if query else ""))
+                return True
+            self.path = "/" + target
+            return False
+        return self._redirect_retired_page()
 
     def do_OPTIONS(self) -> None:  # noqa: N802
         if self.path.startswith(API_PREFIX):
@@ -165,20 +195,13 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.split("?")[0] == FORMS_PATH:
             self._send_form_json(405, {"success": False, "error": "method_not_allowed"})
             return
-        # Serve the configured landing page for the site root. Ad and social
-        # links arrive as /?utm_source=... or /?fbclid=..., so the query string
-        # must not stop the root from being the root.
-        if self._page() in ("", "/"):
-            self.path = "/" + INDEX_FILE
-        elif self._redirect_retired_page():
+        if self._route_page():
             return
         super().do_GET()
 
     def do_HEAD(self) -> None:  # noqa: N802
-        # Same landing page as GET, so HEAD / describes the page GET / returns.
-        if self._page() in ("", "/"):
-            self.path = "/" + INDEX_FILE
-        elif self._redirect_retired_page():
+        # Same routing as GET, so HEAD / describes the page GET / returns.
+        if self._route_page():
             return
         super().do_HEAD()
 
