@@ -848,6 +848,12 @@ footer{border-top:1px solid var(--line)}
 .rq-f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .rq-f[hidden]{display:none}
 .rq-f--full{grid-column:1/-1}
+.rq-more{border-top:1px solid rgba(0,0,0,.08);padding-top:12px}
+.rq-more>summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--mute);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.rq-more>summary::-webkit-details-marker{display:none}
+.rq-more>summary::before{content:"+";display:inline-block;width:1em;text-align:center;font-weight:700}
+.rq-more[open]>summary::before{content:"\2212"}
+.rq-more>.rq-grid{margin-top:12px}
 .rq-f label,.rq-lab{font-weight:600;font-size:.85rem;color:var(--ink)}
 .rq-f .req,.rq-lab .req{color:#8257c4}
 .rq-f input,.rq-f textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:1rem;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
@@ -900,6 +906,12 @@ footer{border-top:1px solid var(--line)}
 .rq-done .rq-when[hidden],.rq-done .rq-meet[hidden]{display:none}
 .rq-done .rq-meet a{color:var(--brand);overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.rq,.rq-spin{animation:none}}
+
+/* "Example" tag on every mock-up, so sample chats and numbers are never read as real guests. */
+.ex-tag{position:absolute;z-index:6;font:600 .62rem/1 "DM Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#5b5466;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:999px;padding:5px 9px;pointer-events:none}
+.ccard,.dwrap{position:relative}
+.phone>.ex-tag,.ccard>.ex-tag,.dwrap>.ex-tag{top:-11px;left:50%;transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.hc-msg small .ex-in{font-weight:500;opacity:.7}
 </style>
 </head>
 <body>
@@ -932,7 +944,7 @@ footer{border-top:1px solid var(--line)}
       <div class="hero-guy" role="img" aria-label="Illustrated guest reading a delay notice on his phone, then relieved, then smiling">
         <video class="hg-v" muted playsinline preload="auto" poster="assets/v5-hero-guest-poster.jpg" data-final="assets/v5-hero-guest-final.jpg"><source src="assets/v5-hero-guest.mp4" type="video/mp4"></video>
       </div>
-      <div class="phone p1"><div class="scr"><div class="isl"></div>
+      <div class="phone p1"><span class="ex-tag">Example</span><div class="scr"><div class="isl"></div>
         <div class="sb"><span>9:41</span><span><i class="sig"></i><i class="bat"></i></span></div>
         <div class="hd2"><span class="bk2">‹</span><div class="who"><img class="av" src="assets/v5-butler-avatar.svg" alt="ButlerButton"><b>ButlerButton</b><small>your butler, from <span data-pz="owner">Benjamin</span></small></div><span class="dots">···</span></div>
         <div class="thr">
@@ -982,7 +994,7 @@ footer{border-top:1px solid var(--line)}
       <article class="hc hc1"><div class="hc-k"><span>Today</span><span>10 minutes</span></div><h3>Upload your arrivals list.</h3><p>No integration to wait for. A spreadsheet is enough to start.</p>
         <div class="hc-file"><b>arrivals_december.csv</b><span>48 guests · ready</span><i>✓</i></div></article>
       <article class="hc hc2"><div class="hc-k"><span>Before they land</span><span>9:12 PM</span></div><h3>Your Butler texts first.</h3><p>Flights and weather are watched for every guest, so they hear it from you.</p>
-        <div class="hc-msg"><small>ButlerButton</small>Hi Sofia, your flight is delayed and now lands at 12:40 AM. Your room is held. Shall I send a driver?</div></article>
+        <div class="hc-msg"><small>ButlerButton <span class="ex-in">· example</span></small>Hi Sofia, your flight is delayed and now lands at 12:40 AM. Your room is held. Shall I send a driver?</div></article>
       <article class="hc hc3"><div class="hc-k"><span>Whenever they ask</span><span>Any hour</span></div><h3>A real person books it.</h3><p>A car, a table, an extra night. Whatever they need.</p>
         <img src="assets/v5-guest-arriving.webp" alt="Illustrated guest stepping into a black car" width="620" height="434" loading="lazy"></article>
       <article class="hc hc4"><div class="hc-k"><span>Every booking</span><span>Paid at close</span></div><h3>Your property earns.</h3><p>A share of the concierge fee, paid when the transaction closes.</p>
@@ -1007,7 +1019,7 @@ footer{border-top:1px solid var(--line)}
       </div>
       <a class="btnw" href="#assist">See how your Butler helps</a>
     </div>
-    <div class="vis" style="min-height:0"><img class="maya m-stuck" data-sp="0.05" src="assets/guest-stuck.webp" alt="Illustrated guest shrugging, unsure whether her flight is on time" width="355" height="537"><div class="phone"><div class="scr" style="min-height:560px"><div class="isl"></div>
+    <div class="vis" style="min-height:0"><img class="maya m-stuck" data-sp="0.05" src="assets/guest-stuck.webp" alt="Illustrated guest shrugging, unsure whether her flight is on time" width="355" height="537"><div class="phone"><span class="ex-tag">Example</span><div class="scr" style="min-height:560px"><div class="isl"></div>
       <div class="sb"><span>9:41</span><span><i class="sig"></i><i class="bat"></i></span></div>
       <div class="hd"><span class="bk">‹ Back</span><b>Maya Chen</b><span class="dots">···</span></div>
       <div class="thr"><div class="ts">6:52 PM</div>
@@ -1038,7 +1050,7 @@ footer{border-top:1px solid var(--line)}
 <section class="s2" id="assist">
   <div class="wrap mod flip">
     <div class="vis" style="--c:#ec9d8d;min-height:520px"><div class="halo" data-sp="-0.05"></div><img class="maya m-watch" data-sp="0.05" src="assets/v5-guest-watch.webp" alt="Illustrated guest checking his watch while he waits for a reply" width="602" height="1172">
-      <div><div class="ccard"><div class="top"><div class="ico">S</div><div><b>Sofia sent a message</b><span>Her butler is on it</span></div><em>0:41</em></div><div class="dotsrow" id="wave"></div></div>
+      <div><div class="ccard"><span class="ex-tag">Example</span><div class="top"><div class="ico">S</div><div><b>Sofia sent a message</b><span>Her butler is on it</span></div><em>0:41</em></div><div class="dotsrow" id="wave"></div></div>
       <div class="stem"></div>
       <div class="ccard"><div class="top"><div class="ico" style="background:#f3e3df;color:#b3604f">S</div><div><b>Sofia Alvarez</b><span>WN 1532 · BWI to MHT</span></div></div>
         <div class="kv"><div><small>Property</small><b>The Harbor Inn</b></div><div><small>Now landing</small><b>Boston Logan (BOS)</b></div><div><small>Request</small><b>Car + late supper</b></div><div><small>Car</small><b>From Logan</b></div></div>
@@ -1077,13 +1089,13 @@ footer{border-top:1px solid var(--line)}
   <div class="wrap mod flip">
     <div class="vis" style="--c:#f3d36b;min-height:620px"><div class="halo" data-sp="-0.05"></div><img class="maya m-arr" data-sp="0.05" src="assets/v5-guest-arriving.webp" alt="Illustrated guest stepping into a black car at the pickup zone" width="620" height="434">
       <div class="rpair">
-        <div class="phone rp1"><div class="scr" style="min-height:500px"><div class="isl"></div>
+        <div class="phone rp1"><span class="ex-tag">Example</span><div class="scr" style="min-height:500px"><div class="isl"></div>
           <div class="hdrimg" style="height:170px;background:linear-gradient(180deg,#27204f,#5a43a6 55%,#8f78d6)"><div class="tx" style="top:46px">THE HARBOR INN<b>RIDES</b></div></div>
           <div class="pg"><h5>Airport car</h5><p>Friday, Manchester to The Harbor Inn</p>
             <div class="lines"><div><span>Ride, lowest public price</span><span>$90.00</span></div><div><span>Concierge fee</span><span>$9.00</span></div><div class="t"><span>Total</span><span>$99.00</span></div></div>
             <p style="font-size:.7rem;color:#888;margin:8px 0 0">The concierge fee is never refunded.</p>
             <button class="blk" type="button">Book it</button><span class="url">⌂ partner.butlerbutton.co</span></div></div></div>
-        <div class="phone rp2"><div class="scr" style="min-height:500px"><div class="isl"></div>
+        <div class="phone rp2"><span class="ex-tag">Example</span><div class="scr" style="min-height:500px"><div class="isl"></div>
           <div class="hdrimg" style="height:170px;background:linear-gradient(180deg,#1f3b57,#4d7a9b 60%,#a9c7d8)"><div class="tx" style="top:46px">NATIONAL WEATHER SERVICE<b>WARNING</b></div></div>
           <div class="pg"><h5>Winter Storm Warning</h5><p>Hi Priya, the National Weather Service has issued a Winter Storm Warning for the area until Sat 7:00 AM. Allow extra time if you are driving.</p>
             <div class="rw"><div><b>One text, sent once</b><span>Only to guests your front desk picks</span></div><i>✓</i></div>
@@ -1113,7 +1125,7 @@ footer{border-top:1px solid var(--line)}
       <a class="btnw" href="#estimate">Estimate your earnings</a>
     </div>
     <div class="vis" style="--c:#cdb7f3;min-height:420px"><div class="halo" data-sp="-0.05"></div>
-      <div class="dwrap"><div class="dash" style="position:relative"><header><span>Alerts</span><span>Guests</span><span class="on">Earnings</span></header>
+      <div class="dwrap"><span class="ex-tag">Example</span><div class="dash" style="position:relative"><header><span>Alerts</span><span>Guests</span><span class="on">Earnings</span></header>
         <div class="bd"><table><thead><tr><th>Guest</th><th>Purchase</th><th>Your share</th><th>Status</th></tr></thead><tbody>
           <tr><td>Maya R.</td><td>Airport car, Friday</td><td>$6.30</td><td class="pn">◔ Pending</td></tr>
           <tr><td>Daniel K.</td><td>Dinner for four</td><td>$3.49</td><td class="pd">✓ Paid</td></tr>
@@ -1148,6 +1160,17 @@ footer{border-top:1px solid var(--line)}
 </section>
 
 <!-- 11 QUESTIONS -->
+<!-- TESTIMONIALS: waiting for real quotes from Ansh. Uncomment and fill in
+     with a real name, title and property, with their permission. Do not
+     publish made-up quotes.
+<section id="stories" style="background:var(--bg)">
+  <div class="wrap">
+    <h2>What hotels say.</h2>
+    <figure><blockquote>“QUOTE”</blockquote><figcaption>NAME, TITLE, PROPERTY</figcaption></figure>
+    <figure><blockquote>“QUOTE”</blockquote><figcaption>NAME, TITLE, PROPERTY</figcaption></figure>
+  </div>
+</section>
+-->
 <section class="s2" id="answers">
   <div class="wrap">
     <h2>The questions <span class="a">hotels ask first.</span></h2>
@@ -1186,10 +1209,10 @@ footer{border-top:1px solid var(--line)}
 
 <footer>
   <div class="wrap">
-    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your guest’s personal butler, for whatever they need, whenever they need it.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p></div>
+    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your guest’s personal butler, for whatever they need, whenever they need it.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p><p style="font-size:.8rem;color:var(--mute);max-width:24em">VELTM Inc., 2407 15th Street NW, #611, Washington, DC 20009, USA</p></div>
     <div><h6>Product</h6><ul><li><a href="#alerts">Before they ask</a></li><li><a href="#assist">Live help</a></li><li><a href="#setup">Setup</a></li><li><a href="#earn">Partner earnings</a></li></ul></div>
     <div><h6>For hotels</h6><ul><li><a href="#estimate">Estimate your earnings</a></li><li><a href="#answers">Questions</a></li><li><a href="#book" data-request="demo">Book a demo</a></li></ul></div>
-    <div><h6>Company</h6><ul><li><a href="mailto:partners@butlerbutton.co">Contact</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li></ul></div>
+    <div><h6>Company</h6><ul><li><a href="mailto:partners@butlerbutton.co">Contact</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li><li><a href="https://www.veltmtours.com/terms">Terms</a></li><li><a href="https://www.veltmtours.com/privacy">Privacy</a></li></ul></div>
   </div>
 </footer>
 
@@ -1243,16 +1266,22 @@ footer{border-top:1px solid var(--line)}
             <input type="text" id="rq-company" name="company" autocomplete="organization" placeholder="The Harbor Inn, Boston" required>
           </div>
           <div class="rq-f">
+            <label for="rq-location">City &amp; country <span class="req">*</span></label>
+            <input type="text" id="rq-location" name="location" placeholder="Boston, MA, USA" required>
+          </div>
+
+          <!-- Only the four fields we need are shown. The rest are optional
+               and wait behind "Add details", so the form looks short. -->
+          <details class="rq-more rq-f--full">
+            <summary>Add details (optional)</summary>
+            <div class="rq-grid">
+          <div class="rq-f">
             <label for="rq-role">Your role</label>
             <input type="text" id="rq-role" name="role" autocomplete="organization-title" placeholder="General Manager">
           </div>
           <div class="rq-f">
             <label for="rq-phone">Phone</label>
             <input type="tel" id="rq-phone" name="phone" autocomplete="tel" placeholder="+1 617 555 0142">
-          </div>
-          <div class="rq-f">
-            <label for="rq-location">City &amp; country <span class="req">*</span></label>
-            <input type="text" id="rq-location" name="location" placeholder="Boston, MA, USA" required>
           </div>
 
           <div class="rq-f" data-only="demo book">
@@ -1276,6 +1305,8 @@ footer{border-top:1px solid var(--line)}
             <label for="rq-message" id="rq-message-label">Anything you would like us to cover?</label>
             <textarea id="rq-message" name="message" rows="3" maxlength="2000" placeholder="Optional. Your nearest airports, whether you already use a car service, anything else worth knowing."></textarea>
           </div>
+            </div>
+          </details>
 
           <p class="rq-alert" id="rqAlert" role="alert" hidden></p>
         </div>
@@ -1556,6 +1587,9 @@ function calc(){const A=+g('rA').value,S=+g('rS').value,P=+g('rP').value;g('vA')
     var w = wrapOf(el);
     if (!w || w.classList.contains('bad')) return;
     w.classList.add('bad');
+    // An optional field with a problem may sit in the closed "Add details" panel.
+    var more = w.closest ? w.closest('details') : null;
+    if (more) more.open = true;
     var m = document.createElement('span');
     m.className = 'msg-err';
     m.textContent = text;
