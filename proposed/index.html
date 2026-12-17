@@ -86,8 +86,11 @@ nav a.l,nav .go{white-space:nowrap}
 
 /* hero */
 .vh .hero{background:var(--bg2);padding:0;min-height:min(760px,calc(100vh - 72px));display:flex;align-items:center}
-.vh .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;width:100%;padding-top:64px;padding-bottom:64px}
-.vh .hero-copy{position:relative}
+.vh .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;width:100%;padding-top:64px;padding-bottom:64px}
+.vh .hero-copy{position:relative;container-type:inline-size}
+/* Beside the form the headline is sized from its own column, so the circled
+   line ("personal trip planner,", which never wraps) always fits inside it. */
+@media(min-width:1001px){.vh .hero h1{font-size:min(5.4rem,12cqw)}}
 .vh .notes{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-size:.95rem}
 .vh .notes span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mark);margin-right:8px;vertical-align:.15em}
 
@@ -222,6 +225,25 @@ nav a.l,nav .go{white-space:nowrap}
 .vh .proof b{display:block;font-size:1.06rem;font-weight:600;color:var(--head);line-height:1.2}
 .vh .proof span{display:block;margin-top:2px;font-size:.9rem;line-height:1.3;color:var(--mute)}
 
+/* reviews: copied word for word from the VELTM Tours Google page, the same
+   three shown on veltmtours.com (src/data/googleReviews.ts there). */
+.vh .rev{background:var(--bg)}
+.vh .rev-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px}
+.vh .rev-sum{margin:0;display:flex;align-items:center;gap:12px;font-size:.92rem;color:var(--mute)}
+.vh .rev-sum b{font:400 2.4rem/1 var(--serif);color:var(--head)}
+.vh .stars{display:flex;gap:3px;color:#e8a317}
+.vh .stars svg{width:17px;height:17px;fill:currentColor}
+.vh .rev-g{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vh .rc{display:flex;flex-direction:column;background:#fff;border-radius:22px;padding:26px 26px 24px;box-shadow:0 0 0 1px rgba(80,50,140,.1),0 10px 24px rgba(60,40,20,.06)}
+.vh .rc blockquote{margin:16px 0 22px;font-size:.95rem;line-height:1.55;color:var(--ink)}
+.vh .rc-by{margin-top:auto;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;align-items:center}
+.vh .rc-by i{grid-row:1/3;width:42px;height:42px;border-radius:50%;background:var(--lav);display:grid;place-items:center;font:600 .86rem Inter,system-ui,sans-serif;font-style:normal;color:var(--accent)}
+.vh .rc-by b{font-size:.98rem;font-weight:600;color:var(--head);line-height:1.2}
+.vh .rc-by span{font-size:.82rem;color:var(--mute)}
+.vh .rev-more{display:inline-flex;align-items:center;gap:8px;margin-top:32px;font-weight:500;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(107,70,193,.35);padding-bottom:2px}
+.vh .rev-more:hover{border-bottom-color:var(--accent)}
+.vh .rev-more .ic{width:16px;height:16px}
+
 /* sign-off: one giant line */
 .vh .bye{background:var(--bg);padding:48px 0 64px;border-top:1px solid var(--line)}
 .vh .bye-g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:end}
@@ -244,6 +266,7 @@ nav a.l,nav .go{white-space:nowrap}
 @media(max-width:860px){
   .vh section{padding:64px 0}
   .vh .how-g,.vh .why-g{grid-template-columns:minmax(0,1fr);gap:28px}
+  .vh .rev-g{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
   .vh .how-t{position:static}
   .vh .how-n{display:none}
   .vh .stack{display:flex;flex-direction:column;gap:16px}
@@ -346,6 +369,7 @@ footer p{margin:0 0 1em}
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
   <symbol id="i-again" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5"/></symbol>
 </svg>
 
@@ -522,6 +546,37 @@ footer p{margin:0 0 1em}
         <li><i><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></i><b>Free to plan</b><span>No card and no charge for your plan.</span></li>
         <li><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i><b>Any hour</b><span>Text us whenever. We reply in minutes.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="rev" id="reviews" aria-label="Google reviews">
+    <div class="wrap">
+      <div class="rev-h">
+        <div>
+          <p class="eb">Google reviews</p>
+          <h2>What our travelers <span class="a">say.</span></h2>
+        </div>
+        <p class="rev-sum"><b>5.0</b><span class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span><span>10 reviews on Google</span></p>
+      </div>
+      <ul class="rev-g">
+        <li class="rc">
+          <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></div>
+          <blockquote lang="en">“We had an incredible week-long trip to Azerbaijan. From meticulous planning to seamless execution and on-trip support, every aspect of the journey was handled with care and professionalism. The team went above and beyond to ensure our experience was smooth and memorable. Truly grateful to the amazing team for making our trip well worth the investment.”</blockquote>
+          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true">SA</i><b>Shashwat Agrawal</b><span>Google review</span></p>
+        </li>
+        <li class="rc">
+          <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></div>
+          <blockquote lang="en">“I recently booked a trip to Rishikesh with Veltm Tours, and it was a fantastic experience from start to finish! The itinerary was well-planned, covering all the must-visit spots like Triveni Ghat, Laxman Jhula, and the iconic Ganga Aarti. The highlight for me was the adventure activities – river rafting was thrilling, and the guides ensured our safety while making it super fun. The accommodation provided was comfortable, and the transportation was smooth.”</blockquote>
+          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true">SD</i><b>Srishti Dixit</b><span>Google review</span></p>
+        </li>
+        <li class="rc">
+          <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></div>
+          <blockquote lang="en">“We recently booked our hotel in Goa through VELTM TOURS and the experience was seamless from start to finish. The team was professional, responsive, and ensured we got a fantastic stay. The hotel they arranged for us was excellent—great location, comfortable rooms, and top-notch service. Highly recommend their services for anyone looking for a stress-free travel experience.”</blockquote>
+          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true">MP</i><b>Manisha Pathak</b><span>Google review</span></p>
+        </li>
+      </ul>
+      <a class="rev-more" href="https://g.co/kgs/LtHmHkZ" target="_blank" rel="noopener noreferrer">View all reviews on Google<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
 
@@ -998,7 +1053,7 @@ footer p{margin:0 0 1em}
     setTimeout(function () {
       root.querySelectorAll('.hero .scrib, .hero .und').forEach(function (e) { e.classList.add('drawn'); });
     }, 450);
-    var rising = root.querySelectorAll('section:not(.hero) h2, .hc, .bye-t, .proof li');
+    var rising = root.querySelectorAll('section:not(.hero) h2, .hc, .bye-t, .proof li, .rc');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
