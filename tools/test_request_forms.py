@@ -1126,10 +1126,14 @@ class TripRequestPage(unittest.TestCase):
     def test_the_hotel_page_no_longer_sends_travellers_away(self) -> None:
         self.assertNotIn('class="ribbon"', self.hotel)
 
-    def test_the_form_asks_for_a_name_and_a_number_only(self) -> None:
+    def test_the_form_asks_for_a_name_a_number_and_text_or_call(self) -> None:
         form = self.html.split('<form id="tf"', 1)[1].split("</form>", 1)[0]
         self.assertEqual(re.findall(r'<(?:input|select) id="([^"]+)"', form),
-                         ["vh-first", "vh-last", "vh-code", "vh-phone", "vh-trap"])
+                         ["vh-first", "vh-last", "vh-code", "vh-phone", "vh-trap", "vh-day", "vh-time"])
+        self.assertIn("Preferred mode of communication", form)
+        self.assertEqual(re.findall(r'name="vh-pref" value="(\w+)"', form), ["text", "call"])
+        # Text is the default, so the live flow is unchanged unless they pick Call.
+        self.assertIn('value="text" checked', form)
         self.assertNotIn('type="password"', self.html)
         self.assertNotIn("Sign in", self.html)
 
@@ -1142,9 +1146,20 @@ class TripRequestPage(unittest.TestCase):
         self.assertIn("'apikey': API.anon, 'Authorization': 'Bearer ' + API.anon", self.html)
 
     def test_the_request_carries_what_the_api_reads(self) -> None:
-        sent = self.html.split("call('message-us', {", 1)[1].split("}", 1)[0]
+        sent = next(part.split("}", 1)[0] for part in self.html.split("call('message-us', {")[1:]
+                    if part.lstrip().startswith("phone:"))
         self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
-                                                       "phone_verification", "first_name", "last_name"])
+                                                       "phone_verification", "first_name", "last_name",
+                                                       "preferred_contact", "call_at", "call_timezone"])
+
+    def test_call_times_and_the_email_box_use_the_same_api(self) -> None:
+        self.assertIn("call('message-us', { action: 'call_slots' }", self.html)
+        self.assertIn("call('message-us', { action: 'add_email', reference: s.reference, lead_key: s.leadKey, email: address }", self.html)
+
+    def test_the_code_step_offers_a_different_number(self) -> None:
+        code = self.html.split('<div id="tc"', 1)[1].split('<div id="ts"', 1)[0]
+        self.assertIn("WhatsApp on a different number?", code)
+        self.assertIn('id="cr-chg-b">Change number</button>', code)
 
     def test_the_text_consent_is_the_wording_the_api_records(self) -> None:
         text = re.sub(r"\s+", " ", self.html)
