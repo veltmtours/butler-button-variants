@@ -471,7 +471,7 @@ footer p{margin:0 0 1em}
           <p id="vh-codeerr" role="alert" class="err" hidden></p>
           <p id="vh-err" role="alert" class="err" hidden><span></span> <a href="tel:+18555031555">+1 855 503 1555</a></p>
           <button type="submit" class="gs" id="vh-go"><span>Text me</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <p class="legal" id="vh-legal">First we text you a code to confirm it’s your number. No card, no charge.</p>
+          <p class="legal" id="vh-legal">New numbers get a text code to confirm it’s yours. No card, no charge.</p>
         </form>
 
         <!-- 2. the code -->
@@ -971,7 +971,7 @@ footer p{margin:0 0 1em}
     render();
     call('message-us', {
       phone: v.full, sms_consent: v.isSms, source_url: location.href, website: el.trap.value,
-      phone_verification: token, first_name: v.first, last_name: v.last,
+      phone_verification: token || undefined, first_name: v.first, last_name: v.last,
       preferred_contact: v.pref,
       call_at: v.callAt !== null ? new Date(v.callAt).toISOString() : undefined,
       call_timezone: v.pref === 'call' ? TZ : undefined
@@ -988,6 +988,14 @@ footer p{margin:0 0 1em}
         status = 'sent';
         render();
         $('ts-h').focus();
+        return;
+      }
+      // No code yet and the number isn't one confirmed in the last 3 months:
+      // send a code now, quietly, as before.
+      if (!token && b.error === 'unverified') {
+        status = 'idle';
+        render();
+        sendCode(v.full).then(function (ok) { if (ok) { status = 'code'; render(); el.crIn.focus(); } });
         return;
       }
       // The proof ran out or was refused: confirm the number again.
@@ -1080,7 +1088,7 @@ footer p{margin:0 0 1em}
 
     if (codeStep) {
       el.back.disabled = status === 'sending';
-      el.chgQ.textContent = vc.channel === 'sms' ? 'Wrong number?' : 'WhatsApp on a different number?';
+      el.chgQ.textContent = vc.channel === 'sms' ? 'Need to change your number?' : 'WhatsApp on a different number?';
       el.chgB.disabled = status === 'sending';
       renderCode(v);
       show(el.sending, status === 'sending');
@@ -1113,7 +1121,7 @@ footer p{margin:0 0 1em}
     el.go.firstElementChild.textContent = busy ? 'Sending…' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
     el.go.lastElementChild.classList.toggle('spin', busy);
     el.go.lastElementChild.firstElementChild.setAttribute('href', busy ? '#i-load' : '#i-arrow');
-    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'First we ' + (v.isSms ? 'text' : 'WhatsApp') + " you a code to confirm it's your number. ")
+    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'New numbers get a ' + (v.isSms ? 'text' : 'WhatsApp') + " code to confirm it's yours. ")
       + 'No card, no charge.';
   }
 
@@ -1136,10 +1144,11 @@ footer p{margin:0 0 1em}
     }
     if (status === 'sending' || vc.busy) return;
     if (v.proof) { sendRequest(v.proof); return; }
-    // Confirm the number first: send a code, then ask for it. A code that
-    // just went to this number is still good, so go straight back to it.
+    // A code that just went to this number is still good, so go straight back to it.
     if (hasLiveCode(v.full)) { status = 'code'; render(); el.crIn.focus(); return; }
-    sendCode(v.full).then(function (ok) { if (ok) { status = 'code'; render(); el.crIn.focus(); } });
+    // Try without a code first: a number confirmed in the last 3 months goes
+    // straight through. Otherwise the server says "unverified" and we send a code.
+    sendRequest(null);
   });
 
   el.back.addEventListener('click', function () { status = 'idle'; render(); el.phone.focus(); });
