@@ -5,7 +5,7 @@
    message_us_phone_verified -> message_us_sent (the hand-off into chat).
    Never sends a name, phone or email: only short, non-personal values. */
 (function () {
-  var ID = ''; // Google Analytics Measurement ID, e.g. G-XXXXXXXXXX
+  var ID = 'G-F92JKG7FDC'; // Google Analytics Measurement ID (property VELTM Tours, stream VELTM Tours)
   window.bbTrack = function () {};
   if (!/^G-[A-Z0-9]+$/.test(ID)) return;
   window.dataLayer = window.dataLayer || [];
