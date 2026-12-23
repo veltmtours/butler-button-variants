@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ButlerButton | Your personal trip planner, free</title>
-<meta name="description" content="Leave your name and number. A real VELTM planner texts you, asks what you have in mind and sends your trip plan, free. No forms, no card.">
+<meta name="description" content="Leave your name and number. A real ButlerButton planner texts you, asks what you have in mind and sends your trip plan, free. No forms, no card.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ButlerButton | Your personal trip planner, free">
 <meta property="og:description" content="Leave your name and number. A real planner texts you and sends your trip plan, free.">
@@ -52,7 +52,9 @@ nav .go:hover{background:#2a2622}
 nav .mode{margin-right:auto}
 nav .wrap{gap:22px}
 nav a.l,nav .go{white-space:nowrap}
-@media(max-width:1100px){nav a.l{display:none}}
+nav a.tel-m{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;border:1px solid rgba(10,9,8,.18);color:#1a1714;flex:none}
+nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1100px){nav a.l{display:none}nav a.tel-m{display:inline-flex}}
 @media(max-width:760px){
   nav .wrap{flex-wrap:wrap;height:auto;min-height:52px;padding-top:9px;padding-bottom:9px;gap:9px 16px}
   nav .brand{margin-right:auto}
@@ -401,7 +403,7 @@ footer p{margin:0 0 1em}
     <a href="/hotels" data-mode="hotels">For Hotels</a>
   </div>
   <!-- /MODE TOGGLE -->
-  <a class="l" href="#how">How it works</a><a class="l" href="tel:+18555031555">+1 855 503 1555</a>
+  <a class="l" href="#how">How it works</a><a class="l" href="tel:+18555031555">+1 855 503 1555</a><a class="tel-m" href="tel:+18555031555" aria-label="Call +1 855 503 1555"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></a>
   <a class="go" href="#plan" data-plan>Plan my trip</a>
 </div></nav>
 </div>
@@ -421,7 +423,7 @@ footer p{margin:0 0 1em}
           </span>
           <br>for wherever <span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span>
         </h1>
-        <p class="lead">Leave your name and number. A VELTM planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
+        <p class="lead">Leave your name and number. A ButlerButton planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
         <p class="notes"><span>Free planning</span><span>Replies in minutes</span><span>Just a text</span></p>
       </div>
 
@@ -464,7 +466,7 @@ footer p{margin:0 0 1em}
             <p id="vh-slotnote" class="hint">Loading times…</p>
           </div>
           <p id="vh-consent" class="consent">
-            By tapping "Text me", you agree to receive text messages, including automated messages, from VELTM Inc. about your request. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our
+            By tapping "<span id="vh-consent-btn">Text me</span>", you agree to receive text messages, including automated messages, from VELTM Inc. about your request. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our
             <a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> and
             <a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
           </p>
@@ -578,10 +580,10 @@ footer p{margin:0 0 1em}
   </section>
 
   <!-- WHY -->
-  <section class="why" aria-label="Why VELTM">
+  <section class="why" aria-label="Why ButlerButton">
     <div class="wrap why-g">
       <div>
-        <p class="eb">Why VELTM</p>
+        <p class="eb">Why ButlerButton</p>
         <h2>A real planner, <span class="a">not a search box.</span></h2>
         <blockquote>Tell us half an idea. We’ll come back with the whole trip.</blockquote>
       </div>
@@ -598,7 +600,7 @@ footer p{margin:0 0 1em}
     <div class="wrap">
       <div class="rev-h">
         <div>
-          <p class="eb">Google reviews</p>
+          <p class="eb">Google reviews · VELTM Tours, the team behind ButlerButton</p>
           <h2>What our travelers <span class="a">say.</span></h2>
         </div>
         <p class="rev-sum"><b>5.0</b><span class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span><span>10 reviews on Google</span></p>
@@ -637,7 +639,7 @@ footer p{margin:0 0 1em}
       <p class="bye-t">Wherever<br><span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span></p>
     </div>
     <div class="wrap bye-s">
-      <p class="mono">The VELTM Tours team</p>
+      <p class="mono">The ButlerButton team</p>
       <a class="gs gs-inline" href="#plan" data-plan><span>Plan my trip, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
@@ -645,7 +647,7 @@ footer p{margin:0 0 1em}
 
 <footer>
   <div class="wrap">
-    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your personal trip planner, for wherever you’re going.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p></div>
+    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your personal trip planner, for wherever you’re going.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 ButlerButton · VELTM Inc.</p></div>
     <div><h6>Trip planning</h6><ul><li><a href="#plan" data-plan>Plan my trip</a></li><li><a href="#how">How it works</a></li></ul></div>
     <div><h6>For hotels</h6><ul><li><a href="/hotels">ButlerButton for hotels</a></li><li><a href="/hotels#book">Book a demo</a></li></ul></div>
     <div><h6>Company</h6><ul><li><a href="mailto:occ@butlerbutton.co">Contact</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li><li><a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a></li><li><a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li></ul></div>
@@ -1134,7 +1136,8 @@ footer p{margin:0 0 1em}
 
     var busy = status === 'sending' || vc.busy === 'send';
     el.go.disabled = status === 'sending' || !!vc.busy;
-    el.go.firstElementChild.textContent = busy ? 'Sending…' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
+    el.go.firstElementChild.textContent = busy ? 'Sending…' : v.pref === 'call' ? 'Book my call' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
+    var cb = document.getElementById('vh-consent-btn'); if (cb) cb.textContent = v.pref === 'call' ? 'Book my call' : 'Text me';
     el.go.lastElementChild.classList.toggle('spin', busy);
     el.go.lastElementChild.firstElementChild.setAttribute('href', busy ? '#i-load' : '#i-arrow');
     el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'The first time on this device, a ' + (v.isSms ? 'text' : 'WhatsApp') + " code confirms it's yours. ")
