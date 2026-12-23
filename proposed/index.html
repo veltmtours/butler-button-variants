@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="assets/ga.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ButlerButton | Your personal trip planner, free</title>
-<meta name="description" content="Leave your name and number. A real VELTM planner texts you, asks what you have in mind and sends your trip plan, free. No forms, no card.">
+<meta name="description" content="Leave your name and number. A real ButlerButton planner texts you, asks what you have in mind and sends your trip plan, free. No forms, no card.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ButlerButton | Your personal trip planner, free">
 <meta property="og:description" content="Leave your name and number. A real planner texts you and sends your trip plan, free.">
@@ -52,7 +53,9 @@ nav .go:hover{background:#2a2622}
 nav .mode{margin-right:auto}
 nav .wrap{gap:22px}
 nav a.l,nav .go{white-space:nowrap}
-@media(max-width:1100px){nav a.l{display:none}}
+nav a.tel-m{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;border:1px solid rgba(10,9,8,.18);color:#1a1714;flex:none}
+nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1100px){nav a.l{display:none}nav a.tel-m{display:inline-flex}}
 @media(max-width:760px){
   nav .wrap{flex-wrap:wrap;height:auto;min-height:52px;padding-top:9px;padding-bottom:9px;gap:9px 16px}
   nav .brand{margin-right:auto}
@@ -119,6 +122,25 @@ nav a.l,nav .go{white-space:nowrap}
 .vh select.fi{width:8.5rem;flex:none;padding:0 10px;cursor:pointer}
 .vh .tel{display:flex;gap:8px;margin-top:12px}
 .vh .hint{font-size:.8rem;color:var(--mute);margin:8px 0 0}
+.vh .pref{border:0;padding:0;margin:16px 0 0;min-width:0}
+.vh .pref legend{display:block;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;padding:0}
+.vh .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vh .seg label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1px solid var(--line);border-radius:14px;background:#fff;font:500 .95rem Inter,system-ui,sans-serif;color:var(--head);cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.vh .seg input{position:absolute;opacity:0;width:1px;height:1px}
+.vh .seg label:has(input:checked){border-color:var(--head);background:var(--lav);box-shadow:0 0 0 2px rgba(107,70,193,.18)}
+.vh .seg label:has(input:focus-visible){box-shadow:0 0 0 3px rgba(107,70,193,.35)}
+.vh .seg .ic{width:18px;height:18px}
+.vh .slots{margin-top:12px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.vh .slots select.fi{width:100%}
+.vh .email-box{margin:22px 0 0;border:1px solid var(--line);background:#fff;border-radius:18px;padding:16px}
+.vh .email-box p{margin:0;font-size:.92rem;color:var(--ink)}
+.vh .email-box .row{display:flex;gap:8px;margin-top:10px}
+.vh .email-box .fi{flex:1;height:46px}
+.vh .email-box button{flex:none;height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--head);color:#fff;font:500 .92rem Inter,system-ui,sans-serif;cursor:pointer}
+.vh .email-box button:disabled{opacity:.6;cursor:default}
+.vh .email-box .done{display:flex;align-items:center;gap:8px;color:var(--head);font-weight:500}
+.vh .chg{display:block;margin:12px 0 0;font-size:.86rem;color:var(--mute)}
+.vh .chg button{background:none;border:0;padding:0;font:600 .86rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
 .vh .consent{font-size:.74rem;line-height:1.45;color:var(--mute);margin:14px 0 0}
 .vh .consent a,.vh .legal a{color:var(--accent);text-decoration:underline}
 .vh .err{margin:12px 0 0;border:1px solid rgba(180,35,24,.3);background:#fdf0ee;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:.88rem}
@@ -382,7 +404,7 @@ footer p{margin:0 0 1em}
     <a href="/hotels" data-mode="hotels">For Hotels</a>
   </div>
   <!-- /MODE TOGGLE -->
-  <a class="l" href="#how">How it works</a><a class="l" href="tel:+18555031555">+1 855 503 1555</a>
+  <a class="l" href="#how">How it works</a><a class="l" href="tel:+18555031555">+1 855 503 1555</a><a class="tel-m" href="tel:+18555031555" aria-label="Call +1 855 503 1555"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></a>
   <a class="go" href="#plan" data-plan>Plan my trip</a>
 </div></nav>
 </div>
@@ -402,7 +424,7 @@ footer p{margin:0 0 1em}
           </span>
           <br>for wherever <span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span>
         </h1>
-        <p class="lead">Leave your name and number. A VELTM planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
+        <p class="lead">Leave your name and number. A ButlerButton planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
         <p class="notes"><span>Free planning</span><span>Replies in minutes</span><span>Just a text</span></p>
       </div>
 
@@ -430,15 +452,29 @@ footer p{margin:0 0 1em}
           <input id="vh-trap" class="trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p id="vh-problem" role="alert" class="hint" style="color:var(--bad)" hidden></p>
           <p id="vh-hint" class="hint">US and Canada numbers get a text.</p>
+          <fieldset class="pref" id="vh-pref">
+            <legend>Preferred mode of communication</legend>
+            <div class="seg">
+              <label><input type="radio" name="vh-pref" value="text" checked> <svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg> Text</label>
+              <label><input type="radio" name="vh-pref" value="call"> <svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> Call</label>
+            </div>
+          </fieldset>
+          <div id="vh-call" hidden>
+            <div class="slots">
+              <label class="fl"><span>Day</span><select id="vh-day" class="fi" aria-describedby="vh-slotnote"></select></label>
+              <label class="fl"><span>Time</span><select id="vh-time" class="fi" aria-describedby="vh-slotnote"></select></label>
+            </div>
+            <p id="vh-slotnote" class="hint">Loading times…</p>
+          </div>
           <p id="vh-consent" class="consent">
-            By tapping "Text me", you agree to receive text messages, including automated messages, from VELTM Inc. about your request. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our
+            By tapping "<span id="vh-consent-btn">Text me</span>", you agree to receive text messages, including automated messages, from VELTM Inc. about your request. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our
             <a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> and
             <a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
           </p>
           <p id="vh-codeerr" role="alert" class="err" hidden></p>
           <p id="vh-err" role="alert" class="err" hidden><span></span> <a href="tel:+18555031555">+1 855 503 1555</a></p>
           <button type="submit" class="gs" id="vh-go"><span>Text me</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <p class="legal" id="vh-legal">First we text you a code to confirm it’s your number. No card, no charge.</p>
+          <p class="legal" id="vh-legal">The first time on this device, a text code confirms it’s yours. No card, no charge.</p>
         </form>
 
         <!-- 2. the code -->
@@ -460,6 +496,7 @@ footer p{margin:0 0 1em}
               <span id="cr-note"></span>
               <button type="button" class="cr-re" id="cr-re"><svg class="ic" aria-hidden="true"><use href="#i-again"/></svg><span>Resend code</span></button>
             </div>
+            <p class="chg" id="cr-chg"><span id="cr-chg-q">WhatsApp on a different number?</span> <button type="button" id="cr-chg-b">Change number</button></p>
           </div>
           <p role="status" class="status" id="vh-sending" hidden><svg class="ic spin" aria-hidden="true"><use href="#i-load"/></svg> Sending your request…</p>
         </div>
@@ -471,6 +508,16 @@ footer p{margin:0 0 1em}
           <h2 id="ts-h" tabindex="-1" style="outline:none">Check your phone.</h2>
           <p class="sub" id="ts-p" style="margin-top:10px"></p>
           <div class="ref" id="ts-ref" hidden><p class="mono">Your reference</p><b></b></div>
+          <form class="email-box" id="ts-email" novalidate hidden>
+            <p id="ts-email-q"><b>One more thing, if you like:</b> your email, so we can send your trip ideas there too. Optional.</p>
+            <div class="row" id="ts-email-row">
+              <label for="ts-email-in" class="sr">Email (optional)</label>
+              <input id="ts-email-in" class="fi" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
+              <button type="submit" id="ts-email-go">Add email</button>
+            </div>
+            <p class="cr-err" id="ts-email-err" role="alert" hidden></p>
+            <p class="done" id="ts-email-ok" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> <span></span></p>
+          </form>
           <div class="pills">
             <a class="pill" id="ts-wa" href="#" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg> Message us</a>
             <a class="pill" href="tel:+18555031555"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> Call +1 855 503 1555</a>
@@ -500,7 +547,7 @@ footer p{margin:0 0 1em}
         <ol class="how-n" id="how-n">
           <li><a href="#step-1"><i>1</i>Leave your name and number</a></li>
           <li><a href="#step-2"><i>2</i>Confirm it’s you</a></li>
-          <li><a href="#step-3"><i>3</i>Your planner texts first</a></li>
+          <li><a href="#step-3"><i>3</i>We text you first</a></li>
           <li><a href="#step-4"><i>4</i>Get your plan, free</a></li>
         </ol>
       </div>
@@ -519,9 +566,9 @@ footer p{margin:0 0 1em}
         </article>
         <article class="hc hc3" id="step-3">
           <div class="hc-k"><span>Step 3</span><span>Within minutes</span></div>
-          <h3>Your planner texts first.</h3>
-          <p>A real person asks where, when and who’s coming, and answers anything you like.</p>
-          <div class="hc-msg"><small>VELTM Tours</small>Hi Sofia! This is VELTM Tours. 👋 Where are you thinking of going, and roughly when?</div>
+          <h3>We text you first.</h3>
+          <p>Our assistant asks where, when and who’s coming. Then Ansh, your planner, takes it from there.</p>
+          <div class="hc-msg"><small>🤖 Ansh’s assistant</small>Hi Sofia! 👋 I’m ButlerButton. Tell me where you’d like to go, and I’ll plan and book the whole trip for you. Roughly when, and who’s coming? I’ll send you a few ideas with a rough price within a day.</div>
         </article>
         <article class="hc hc4" id="step-4">
           <div class="hc-k"><span>Step 4</span><span>No card</span></div>
@@ -534,10 +581,10 @@ footer p{margin:0 0 1em}
   </section>
 
   <!-- WHY -->
-  <section class="why" aria-label="Why VELTM">
+  <section class="why" aria-label="Why ButlerButton">
     <div class="wrap why-g">
       <div>
-        <p class="eb">Why VELTM</p>
+        <p class="eb">Why ButlerButton</p>
         <h2>A real planner, <span class="a">not a search box.</span></h2>
         <blockquote>Tell us half an idea. We’ll come back with the whole trip.</blockquote>
       </div>
@@ -554,7 +601,7 @@ footer p{margin:0 0 1em}
     <div class="wrap">
       <div class="rev-h">
         <div>
-          <p class="eb">Google reviews</p>
+          <p class="eb">Google reviews · VELTM Tours, the team behind ButlerButton</p>
           <h2>What our travelers <span class="a">say.</span></h2>
         </div>
         <p class="rev-sum"><b>5.0</b><span class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span><span>10 reviews on Google</span></p>
@@ -593,7 +640,7 @@ footer p{margin:0 0 1em}
       <p class="bye-t">Wherever<br><span class="und">you’re going.<svg class="sc-u" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C40 6 70 16 110 10s80-6 120 0 50 4 67-2"/></svg></span></p>
     </div>
     <div class="wrap bye-s">
-      <p class="mono">The VELTM Tours team</p>
+      <p class="mono">The ButlerButton team</p>
       <a class="gs gs-inline" href="#plan" data-plan><span>Plan my trip, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
@@ -601,7 +648,7 @@ footer p{margin:0 0 1em}
 
 <footer>
   <div class="wrap">
-    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your personal trip planner, for wherever you’re going.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 VELTM Tours · ButlerButton</p><p style="font-size:.8rem;color:var(--mute)">VELTM Inc., 2407 15th Street NW, #611, Washington, DC 20009, USA</p></div>
+    <div><div class="lg"><img src="assets/logo.svg" alt="">ButlerButton</div><p style="margin-top:14px;font-size:.85rem;color:var(--mute);max-width:24em">Your personal trip planner, for wherever you’re going.</p><p style="font-size:.8rem;color:var(--mute)">© 2026 ButlerButton · VELTM Inc.</p><p style="font-size:.8rem;color:var(--mute)">VELTM Inc., 2407 15th Street NW, #611, Washington, DC 20009, USA</p></div>
     <div><h6>Trip planning</h6><ul><li><a href="#plan" data-plan>Plan my trip</a></li><li><a href="#how">How it works</a></li></ul></div>
     <div><h6>For hotels</h6><ul><li><a href="/hotels">ButlerButton for hotels</a></li><li><a href="/hotels#book">Book a demo</a></li></ul></div>
     <div><h6>Company</h6><ul><li><a href="mailto:occ@butlerbutton.co">Contact</a></li><li><a href="tel:+18555031555">+1 855 503 1555</a></li><li><a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a></li><li><a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li></ul></div>
@@ -652,6 +699,10 @@ footer p{margin:0 0 1em}
   })();
   var LINE = '+1 855 503 1555';
   var $ = function (id) { return document.getElementById(id); };
+  // Google Analytics steps (assets/ga.js). Same names as veltmtours.com.
+  var SURFACE = 'bb_home_form';
+  function track(name, params) { try { if (window.bbTrack) window.bbTrack(name, params); } catch (e) { /* analytics never blocks the form */ } }
+  var startedForm = false;
   var root = $('vh');
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -751,7 +802,11 @@ footer p{margin:0 0 1em}
     problem: $('vh-problem'), hint: $('vh-hint'), consent: $('vh-consent'), codeErr: $('vh-codeerr'), err: $('vh-err'),
     go: $('vh-go'), legal: $('vh-legal'), back: $('vh-back'), sending: $('vh-sending'),
     cr: $('cr'), crOk: $('cr-ok'), crOkN: $('cr-okn'), crSent: $('cr-sent').lastElementChild, crIn: $('cr-in'),
-    crErr: $('cr-err'), crNote: $('cr-note'), crRe: $('cr-re')
+    crErr: $('cr-err'), crNote: $('cr-note'), crRe: $('cr-re'),
+    prefs: document.querySelectorAll('input[name="vh-pref"]'), call: $('vh-call'), day: $('vh-day'), time: $('vh-time'),
+    slotNote: $('vh-slotnote'), chgQ: $('cr-chg-q'), chgB: $('cr-chg-b'),
+    email: $('ts-email'), emailIn: $('ts-email-in'), emailGo: $('ts-email-go'), emailErr: $('ts-email-err'),
+    emailOk: $('ts-email-ok'), emailRow: $('ts-email-row'), emailQ: $('ts-email-q')
   };
   COUNTRY_CODES.forEach(function (c) {
     var o = document.createElement('option');
@@ -761,6 +816,78 @@ footer p{margin:0 0 1em}
 
   // idle | code (waiting for the code) | sending | sent | error
   var status = 'idle', errorText = '', showProblem = false, sentInfo = null;
+
+  /* ── Call times ("Preferred mode of communication": Call) ───────────────
+     The server (message-us, action "call_slots") lists the open slots from
+     Ansh's schedule (supabase/functions/_shared/callSchedule.ts in
+     wanderlust-weaver-adventures): 30 minutes each, at least 24 hours ahead.
+     They are shown in the visitor's own time zone, and the server checks the
+     pick again when the request goes in. */
+  var TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+  var tzCity = TZ ? TZ.split('/').pop().replace(/_/g, ' ') : '';
+  var slots = { state: 'idle', list: [], day: '', at: null };
+  function fmt(ms, o) { var x = { timeZone: TZ || undefined }; for (var k in o) x[k] = o[k]; return new Intl.DateTimeFormat('en-US', x).format(ms); }
+  function dayKey(ms) { return fmt(ms, { year: 'numeric', month: '2-digit', day: '2-digit' }); }
+  function whenText(ms) { return fmt(ms, { weekday: 'long', month: 'short', day: 'numeric' }) + ' at ' + fmt(ms, { hour: 'numeric', minute: '2-digit' }); }
+  function loadSlots() {
+    if (slots.state === 'loading') return;
+    slots.state = 'loading';
+    render();
+    call('message-us', { action: 'call_slots' }, 20000).then(function (r) {
+      var list = r && r.ok && r.body.ok && Array.isArray(r.body.slots) ? r.body.slots.filter(function (n) { return typeof n === 'number'; }) : null;
+      if (!list) { slots.state = 'error'; render(); return; }
+      slots.list = list; slots.state = 'ready';
+      if (slots.at !== null && list.indexOf(slots.at) === -1) slots.at = null;
+      var days = list.map(dayKey);
+      if (!slots.day || days.indexOf(slots.day) === -1) slots.day = days[0] || '';
+      render();
+    });
+  }
+  function prefValue() { for (var i = 0; i < el.prefs.length; i++) if (el.prefs[i].checked) return el.prefs[i].value; return 'text'; }
+  function renderSlots(v) {
+    show(el.call, v.pref === 'call');
+    if (v.pref !== 'call') return;
+    var note = slots.state === 'loading' || slots.state === 'idle' ? 'Loading times…'
+      : slots.state === 'error' ? "We couldn't load the times. Please try again, or pick Text."
+      : !slots.list.length ? 'No call times are open right now. Please pick Text and we\u2019ll set one up with you.'
+      : 'Times are in your time zone' + (tzCity ? ' (' + tzCity + ')' : '') + '. Calls are 30 minutes.';
+    if (showProblem && v.slotIssue && slots.state === 'ready' && slots.list.length) note = v.slotIssue;
+    el.slotNote.textContent = note;
+    el.slotNote.style.color = showProblem && v.slotIssue && slots.state === 'ready' && slots.list.length ? 'var(--bad)' : '';
+    invalid(el.time, showProblem && !!v.slotIssue);
+    // Fill the day list once per load, and the times for the chosen day.
+    var sig = slots.list.length + ':' + (slots.list[0] || 0);
+    if (el.day.getAttribute('data-sig') !== sig) {
+      el.day.setAttribute('data-sig', sig);
+      el.day.textContent = '';
+      var seen = {};
+      slots.list.forEach(function (ms) {
+        var k = dayKey(ms);
+        if (seen[k]) return;
+        seen[k] = 1;
+        var o = document.createElement('option');
+        o.value = k; o.textContent = fmt(ms, { weekday: 'short', month: 'short', day: 'numeric' });
+        el.day.appendChild(o);
+      });
+      el.time.removeAttribute('data-day');
+    }
+    el.day.disabled = el.time.disabled = slots.state !== 'ready' || !slots.list.length;
+    if (slots.day) el.day.value = slots.day;
+    if (el.time.getAttribute('data-day') !== slots.day + sig) {
+      el.time.setAttribute('data-day', slots.day + sig);
+      el.time.textContent = '';
+      var ph = document.createElement('option');
+      ph.value = ''; ph.textContent = 'Pick a time';
+      el.time.appendChild(ph);
+      slots.list.forEach(function (ms) {
+        if (dayKey(ms) !== slots.day) return;
+        var o = document.createElement('option');
+        o.value = String(ms); o.textContent = fmt(ms, { hour: 'numeric', minute: '2-digit' });
+        el.time.appendChild(o);
+      });
+    }
+    el.time.value = slots.at !== null && dayKey(slots.at) === slots.day ? String(slots.at) : '';
+  }
   /** The code that went out and the proof a right code returned, for one number. */
   var vc;
   function resetCode() {
@@ -784,7 +911,10 @@ footer p{margin:0 0 1em}
       phoneIssue: numberProblem(el.cc.value, el.phone.value)
     };
     v.nameIssue = !v.first ? 'Please enter your first name.' : !v.last ? 'Please enter your last name.' : null;
-    v.problem = v.nameIssue || v.phoneIssue;
+    v.pref = prefValue();
+    v.callAt = v.pref === 'call' ? slots.at : null;
+    v.slotIssue = v.pref === 'call' && v.callAt === null ? 'Please pick a time for your call.' : null;
+    v.problem = v.nameIssue || v.phoneIssue || v.slotIssue;
     v.isSms = (v.full || el.cc.value).indexOf('+1') === 0;
     v.channel = v.isSms ? 'sms' : 'whatsapp';
     v.proof = v.full ? proofFor(v.full) : null;
@@ -807,6 +937,7 @@ footer p{margin:0 0 1em}
         vc.channel = b.channel === 'sms' ? 'sms' : 'whatsapp';
         vc.ttl = ttl; vc.codeExpiresAt = Date.now() + ttl * 60000;
         vc.resendAt = Date.now() + (Number(b.resend_after) || 30) * 1000;
+        track('message_us_code_requested', { surface: SURFACE, channel: vc.channel });
         render();
         return true;
       }
@@ -830,6 +961,7 @@ footer p{margin:0 0 1em}
           vc.error = null; vc.token = b.token;
           vc.tokenExpiresAt = Date.now() + (Number(b.expires_in_minutes) || 60) * 60000;
         }
+        track('message_us_phone_verified', { surface: SURFACE, channel: vc.channel });
         render();
         // The right code is in: send the request straight away.
         var v = read();
@@ -842,28 +974,65 @@ footer p{margin:0 0 1em}
     });
   }
 
+  /* Same device only: once a number is confirmed with a code, the server
+     gives this browser a device token for it. Sent back from here, the number
+     needs no new code for 3 months. Another browser or phone gets a code. */
+  var DEVICE_KEY = 'bb_known_devices';
+  function phoneKey(p) { return String(p || '').replace(/[^\d+]/g, ''); }
+  function readDevices() {
+    try { return JSON.parse(localStorage.getItem(DEVICE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function rememberDevice(phone, t) {
+    if (typeof t !== 'string' || !t) return;
+    try { var all = readDevices(); all[phoneKey(phone)] = t; localStorage.setItem(DEVICE_KEY, JSON.stringify(all)); } catch (e) { /* a code next time */ }
+  }
+
   function sendRequest(token) {
     var v = read();
     status = 'sending';
     render();
     call('message-us', {
       phone: v.full, sms_consent: v.isSms, source_url: location.href, website: el.trap.value,
-      phone_verification: token, first_name: v.first, last_name: v.last
+      phone_verification: token || undefined, first_name: v.first, last_name: v.last,
+      device_token: token ? undefined : readDevices()[phoneKey(v.full)],
+      client_timezone: TZ || undefined,
+      preferred_contact: v.pref,
+      call_at: v.callAt !== null ? new Date(v.callAt).toISOString() : undefined,
+      call_timezone: v.pref === 'call' ? TZ : undefined
     }, 20000).then(function (r) {
       var b = r ? r.body : {};
       if (r && r.ok && b.ok) {
+        rememberDevice(v.full, b.device_token);
         sentInfo = {
           first: v.first, phone: v.full, via: b.channel === 'sms' ? 'text' : 'WhatsApp',
-          already: !!b.already, reference: typeof b.reference === 'string' ? b.reference : ''
+          already: !!b.already, reference: typeof b.reference === 'string' ? b.reference : '',
+          leadKey: typeof b.lead_key === 'string' ? b.lead_key : '',
+          callAt: typeof b.call_at === 'string' ? Date.parse(b.call_at) : null,
+          email: { state: 'idle', error: '', address: '' }
         };
         status = 'sent';
+        track('message_us_sent', {
+          surface: SURFACE, channel: b.channel === 'sms' ? 'sms' : 'whatsapp', already: !!b.already,
+          preferred_contact: v.pref, call_booked: sentInfo.callAt !== null
+        });
         render();
         $('ts-h').focus();
         return;
       }
+      // No code yet and this browser hasn't confirmed the number in the last 3 months:
+      // send a code now, quietly, as before.
+      if (!token && b.error === 'unverified') {
+        status = 'idle';
+        render();
+        sendCode(v.full).then(function (ok) { if (ok) { status = 'code'; render(); el.crIn.focus(); } });
+        return;
+      }
       // The proof ran out or was refused: confirm the number again.
       if (b.error === 'unverified') resetCode();
+      // The call time went (taken, or now under 24 hours): fresh times, pick again.
+      if (b.error === 'slot_taken' || b.error === 'bad_slot') { slots.at = null; slots.state = 'idle'; loadSlots(); }
       status = 'error';
+      track('message_us_failed', { surface: SURFACE, error: r ? String(b.error || 'failed') : 'no_server' });
       errorText = String(b.message || FAILED);
       render();
     });
@@ -915,9 +1084,22 @@ footer p{margin:0 0 1em}
   function renderSent() {
     var s = sentInfo;
     $('ts-hi').textContent = 'All set, ' + s.first;
+    $('ts-h').textContent = s.callAt !== null ? 'Your call is booked.' : 'Check your phone.';
     line($('ts-p'), s.already
       ? ['We already messaged ', bold(s.phone), ' by ' + s.via + ' a few minutes ago. Just reply to that message to carry on.']
-      : ['Your planner is sending a ' + s.via + ' message to ', bold(s.phone), ". It usually arrives within a minute. Just reply to start. It's free."]);
+      : s.callAt !== null
+        ? ['We\u2019ll call ', bold(s.phone), ' on ', bold(whenText(s.callAt)), ' your time. Your confirmation is on its way by ' + s.via + '.']
+        : ['Your planner is sending a ' + s.via + ' message to ', bold(s.phone), ". It usually arrives within a minute. Just reply to start. It's free."]);
+    // The optional email, once the request is in.
+    var e = s.email;
+    show(el.email, !s.already && !!s.leadKey && !!s.reference);
+    show(el.emailRow, e.state !== 'done'); show(el.emailQ, e.state !== 'done');
+    show(el.emailOk, e.state === 'done');
+    if (e.state === 'done') el.emailOk.lastElementChild.textContent = 'Thanks! We\u2019ll use ' + e.address + ' too.';
+    show(el.emailErr, !!e.error); el.emailErr.textContent = e.error;
+    el.emailIn.readOnly = e.state === 'sending';
+    el.emailGo.disabled = e.state === 'sending';
+    el.emailGo.textContent = e.state === 'sending' ? 'Adding…' : 'Add email';
     show($('ts-ref'), !!s.reference);
     $('ts-ref').lastElementChild.textContent = s.reference;
     var text = s.reference
@@ -936,6 +1118,8 @@ footer p{margin:0 0 1em}
 
     if (codeStep) {
       el.back.disabled = status === 'sending';
+      el.chgQ.textContent = vc.channel === 'sms' ? 'Need to change your number?' : 'WhatsApp on a different number?';
+      el.chgB.disabled = status === 'sending';
       renderCode(v);
       show(el.sending, status === 'sending');
       return;
@@ -943,6 +1127,8 @@ footer p{margin:0 0 1em}
 
     var showName = showProblem && !!v.nameIssue;
     var showPhone = showProblem && !v.nameIssue && !!v.phoneIssue;
+    // A missing call time shows under the time box, not as the number problem.
+    if (!v.nameIssue && !v.phoneIssue && v.slotIssue) v = Object.assign({}, v, { problem: null });
     invalid(el.first, showName && !v.first);
     invalid(el.last, showName && !!v.first && !v.last);
     invalid(el.phone, showPhone);
@@ -952,6 +1138,7 @@ footer p{margin:0 0 1em}
     if (showProblem && v.problem && el.problem.textContent !== v.problem) el.problem.textContent = v.problem;
     el.hint.textContent = v.isSms ? 'US and Canada numbers get a text.' : "We'll message this number on WhatsApp.";
     show(el.consent, v.isSms);
+    renderSlots(v);
 
     var codeErr = vc.error && vc.target === v.full && status !== 'error';
     show(el.codeErr, !!codeErr);
@@ -961,16 +1148,18 @@ footer p{margin:0 0 1em}
 
     var busy = status === 'sending' || vc.busy === 'send';
     el.go.disabled = status === 'sending' || !!vc.busy;
-    el.go.firstElementChild.textContent = busy ? 'Sending…' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
+    el.go.firstElementChild.textContent = busy ? 'Sending…' : v.pref === 'call' ? 'Book my call' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
+    var cb = document.getElementById('vh-consent-btn'); if (cb) cb.textContent = v.pref === 'call' ? 'Book my call' : 'Text me';
     el.go.lastElementChild.classList.toggle('spin', busy);
     el.go.lastElementChild.firstElementChild.setAttribute('href', busy ? '#i-load' : '#i-arrow');
-    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'First we ' + (v.isSms ? 'text' : 'WhatsApp') + " you a code to confirm it's your number. ")
+    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'The first time on this device, a ' + (v.isSms ? 'text' : 'WhatsApp') + " code confirms it's yours. ")
       + 'No card, no charge.';
   }
 
   /* ── Events ──────────────────────────────────────────────────────────── */
   [el.first, el.last, el.cc, el.phone].forEach(function (input) {
     input.addEventListener(input === el.cc ? 'change' : 'input', function () {
+      if (!startedForm) { startedForm = true; track('message_us_opened', { surface: SURFACE }); }
       if (status === 'error') status = 'idle';
       render();
     });
@@ -982,18 +1171,56 @@ footer p{margin:0 0 1em}
     var v = read();
     render();
     if (v.problem) {
-      (v.nameIssue ? (!v.first ? el.first : el.last) : el.phone).focus();
+      track('message_us_form_problem', { surface: SURFACE, field: v.nameIssue ? 'name' : v.phoneIssue ? 'phone' : 'call_time' });
+      (v.nameIssue ? (!v.first ? el.first : el.last) : v.phoneIssue ? el.phone : el.time).focus();
       return;
     }
     if (status === 'sending' || vc.busy) return;
+    track('message_us_submitted', { surface: SURFACE, channel: v.channel, verified: !!v.proof, preferred_contact: v.pref });
     if (v.proof) { sendRequest(v.proof); return; }
-    // Confirm the number first: send a code, then ask for it. A code that
-    // just went to this number is still good, so go straight back to it.
+    // A code that just went to this number is still good, so go straight back to it.
     if (hasLiveCode(v.full)) { status = 'code'; render(); el.crIn.focus(); return; }
-    sendCode(v.full).then(function (ok) { if (ok) { status = 'code'; render(); el.crIn.focus(); } });
+    // Try without a code first: a number confirmed in the last 3 months goes
+    // straight through. Otherwise the server says "unverified" and we send a code.
+    sendRequest(null);
   });
 
   el.back.addEventListener('click', function () { status = 'idle'; render(); el.phone.focus(); });
+  // "WhatsApp on a different number? Change number": back to the form with the number cleared.
+  el.chgB.addEventListener('click', function () {
+    status = 'idle'; showProblem = false; el.phone.value = ''; resetCode();
+    render(); el.phone.focus();
+  });
+  Array.prototype.forEach.call(el.prefs, function (r) {
+    r.addEventListener('change', function () {
+      if (status === 'error') status = 'idle';
+      track('message_us_contact_picked', { surface: SURFACE, preferred_contact: prefValue() });
+      if (prefValue() === 'call' && slots.state !== 'ready') loadSlots();
+      render();
+    });
+  });
+  el.day.addEventListener('change', function () { slots.day = el.day.value; slots.at = null; render(); });
+  el.time.addEventListener('change', function () {
+    var n = Number(el.time.value);
+    slots.at = el.time.value && isFinite(n) ? n : null;
+    if (status === 'error') status = 'idle';
+    render();
+  });
+  el.email.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = sentInfo;
+    if (!s || s.email.state === 'sending' || s.email.state === 'done') return;
+    var address = String(el.emailIn.value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) { s.email.error = 'Please check the email address.'; render(); el.emailIn.focus(); return; }
+    s.email.state = 'sending'; s.email.error = '';
+    render();
+    call('message-us', { action: 'add_email', reference: s.reference, lead_key: s.leadKey, email: address }, 20000).then(function (r) {
+      var b = r ? r.body : {};
+      if (r && r.ok && b.ok) { s.email.state = 'done'; s.email.address = address.toLowerCase(); track('message_us_email_added', { surface: SURFACE }); }
+      else { s.email.state = 'idle'; s.email.error = r ? String(b.message || FAILED) : NO_SERVER; }
+      render();
+    });
+  });
 
   function onCode(raw) {
     var next = extractCode(raw);

@@ -1023,11 +1023,19 @@ class SitePages(unittest.TestCase):
               "assets/v5-guest-portal.webp", "assets/v5-guest-watch.webp",
               "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
               "assets/v5-hero-guest.mp4"]
-        self.assertEqual(served, ["assets/ansh-dixit.jpg", *guest, "assets/logo.svg", *v5,
+        self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg", *v5,
                                   "demo/index.html", "hotel-concierge-program.html", "index.html",
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
                                   "joana/photos/valetta.webp", "joana/photos/venice.webp"])
+
+    def test_the_pages_load_google_analytics_once(self) -> None:
+        for page, src in (("index.html", "assets/ga.js"), ("hotel-concierge-program.html", "assets/ga.js"),
+                          ("demo/index.html", "../assets/ga.js")):
+            with open(os.path.join(REPO, "proposed", page), encoding="utf-8") as f:
+                self.assertEqual(f.read().count(f'<script src="{src}"></script>'), 1, page)
+        with urllib.request.urlopen(f"{BASE}/assets/ga.js", timeout=10) as res:
+            self.assertIn(b"window.bbTrack", res.read())
 
     def test_the_root_is_the_trip_request_page(self) -> None:
         with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
@@ -1126,10 +1134,14 @@ class TripRequestPage(unittest.TestCase):
     def test_the_hotel_page_no_longer_sends_travellers_away(self) -> None:
         self.assertNotIn('class="ribbon"', self.hotel)
 
-    def test_the_form_asks_for_a_name_and_a_number_only(self) -> None:
+    def test_the_form_asks_for_a_name_a_number_and_text_or_call(self) -> None:
         form = self.html.split('<form id="tf"', 1)[1].split("</form>", 1)[0]
         self.assertEqual(re.findall(r'<(?:input|select) id="([^"]+)"', form),
-                         ["vh-first", "vh-last", "vh-code", "vh-phone", "vh-trap"])
+                         ["vh-first", "vh-last", "vh-code", "vh-phone", "vh-trap", "vh-day", "vh-time"])
+        self.assertIn("Preferred mode of communication", form)
+        self.assertEqual(re.findall(r'name="vh-pref" value="(\w+)"', form), ["text", "call"])
+        # Text is the default, so the live flow is unchanged unless they pick Call.
+        self.assertIn('value="text" checked', form)
         self.assertNotIn('type="password"', self.html)
         self.assertNotIn("Sign in", self.html)
 
@@ -1142,12 +1154,24 @@ class TripRequestPage(unittest.TestCase):
         self.assertIn("'apikey': API.anon, 'Authorization': 'Bearer ' + API.anon", self.html)
 
     def test_the_request_carries_what_the_api_reads(self) -> None:
-        sent = self.html.split("call('message-us', {", 1)[1].split("}", 1)[0]
+        sent = next(part.split("}", 1)[0] for part in self.html.split("call('message-us', {")[1:]
+                    if part.lstrip().startswith("phone:"))
         self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
-                                                       "phone_verification", "first_name", "last_name"])
+                                                       "phone_verification", "first_name", "last_name", "device_token", "client_timezone",
+                                                       "preferred_contact", "call_at", "call_timezone"])
+
+    def test_call_times_and_the_email_box_use_the_same_api(self) -> None:
+        self.assertIn("call('message-us', { action: 'call_slots' }", self.html)
+        self.assertIn("call('message-us', { action: 'add_email', reference: s.reference, lead_key: s.leadKey, email: address }", self.html)
+
+    def test_the_code_step_offers_a_different_number(self) -> None:
+        code = self.html.split('<div id="tc"', 1)[1].split('<div id="ts"', 1)[0]
+        self.assertIn("WhatsApp on a different number?", code)
+        self.assertIn('id="cr-chg-b">Change number</button>', code)
 
     def test_the_text_consent_is_the_wording_the_api_records(self) -> None:
-        text = re.sub(r"\s+", " ", self.html)
+        text = re.sub(r"\s+", " ", re.sub(r'<span id="vh-consent-btn">([^<]*)</span>', r"\1", self.html))
+        self.assertIn("if (cb) cb.textContent = v.pref === 'call' ? 'Book my call' : 'Text me';", self.html)
         self.assertIn('By tapping "Text me", you agree to receive text messages, including automated messages, '
                       "from VELTM Inc. about your request. Consent is not a condition of purchase. "
                       "Message frequency varies. Msg &amp; data rates may apply. "
