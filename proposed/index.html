@@ -471,7 +471,7 @@ footer p{margin:0 0 1em}
           <p id="vh-codeerr" role="alert" class="err" hidden></p>
           <p id="vh-err" role="alert" class="err" hidden><span></span> <a href="tel:+18555031555">+1 855 503 1555</a></p>
           <button type="submit" class="gs" id="vh-go"><span>Text me</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <p class="legal" id="vh-legal">New numbers get a text code to confirm it’s yours. No card, no charge.</p>
+          <p class="legal" id="vh-legal">The first time on this device, a text code confirms it’s yours. No card, no charge.</p>
         </form>
 
         <!-- 2. the code -->
@@ -965,6 +965,19 @@ footer p{margin:0 0 1em}
     });
   }
 
+  /* Same device only: once a number is confirmed with a code, the server
+     gives this browser a device token for it. Sent back from here, the number
+     needs no new code for 3 months. Another browser or phone gets a code. */
+  var DEVICE_KEY = 'bb_known_devices';
+  function phoneKey(p) { return String(p || '').replace(/[^\d+]/g, ''); }
+  function readDevices() {
+    try { return JSON.parse(localStorage.getItem(DEVICE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function rememberDevice(phone, t) {
+    if (typeof t !== 'string' || !t) return;
+    try { var all = readDevices(); all[phoneKey(phone)] = t; localStorage.setItem(DEVICE_KEY, JSON.stringify(all)); } catch (e) { /* a code next time */ }
+  }
+
   function sendRequest(token) {
     var v = read();
     status = 'sending';
@@ -972,12 +985,14 @@ footer p{margin:0 0 1em}
     call('message-us', {
       phone: v.full, sms_consent: v.isSms, source_url: location.href, website: el.trap.value,
       phone_verification: token || undefined, first_name: v.first, last_name: v.last,
+      device_token: token ? undefined : readDevices()[phoneKey(v.full)],
       preferred_contact: v.pref,
       call_at: v.callAt !== null ? new Date(v.callAt).toISOString() : undefined,
       call_timezone: v.pref === 'call' ? TZ : undefined
     }, 20000).then(function (r) {
       var b = r ? r.body : {};
       if (r && r.ok && b.ok) {
+        rememberDevice(v.full, b.device_token);
         sentInfo = {
           first: v.first, phone: v.full, via: b.channel === 'sms' ? 'text' : 'WhatsApp',
           already: !!b.already, reference: typeof b.reference === 'string' ? b.reference : '',
@@ -990,7 +1005,7 @@ footer p{margin:0 0 1em}
         $('ts-h').focus();
         return;
       }
-      // No code yet and the number isn't one confirmed in the last 3 months:
+      // No code yet and this browser hasn't confirmed the number in the last 3 months:
       // send a code now, quietly, as before.
       if (!token && b.error === 'unverified') {
         status = 'idle';
@@ -1121,7 +1136,7 @@ footer p{margin:0 0 1em}
     el.go.firstElementChild.textContent = busy ? 'Sending…' : v.proof ? 'Plan my trip, free' : v.isSms ? 'Text me' : 'WhatsApp me';
     el.go.lastElementChild.classList.toggle('spin', busy);
     el.go.lastElementChild.firstElementChild.setAttribute('href', busy ? '#i-load' : '#i-arrow');
-    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'New numbers get a ' + (v.isSms ? 'text' : 'WhatsApp') + " code to confirm it's yours. ")
+    el.legal.textContent = (v.proof ? 'Number confirmed. ' : 'The first time on this device, a ' + (v.isSms ? 'text' : 'WhatsApp') + " code confirms it's yours. ")
       + 'No card, no charge.';
   }
 
