@@ -1015,6 +1015,7 @@ footer p{margin:0 0 1em}
           surface: SURFACE, channel: b.channel === 'sms' ? 'sms' : 'whatsapp', already: !!b.already,
           preferred_contact: v.pref, call_booked: sentInfo.callAt !== null
         });
+        if (sentInfo.callAt !== null) track('message_us_call_booked', { surface: SURFACE, channel: b.channel === 'sms' ? 'sms' : 'whatsapp' });
         render();
         $('ts-h').focus();
         return;
