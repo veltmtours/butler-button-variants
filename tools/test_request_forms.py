@@ -1162,7 +1162,8 @@ class TripRequestPage(unittest.TestCase):
         self.assertIn('id="cr-chg-b">Change number</button>', code)
 
     def test_the_text_consent_is_the_wording_the_api_records(self) -> None:
-        text = re.sub(r"\s+", " ", self.html)
+        text = re.sub(r"\s+", " ", re.sub(r'<span id="vh-consent-btn">([^<]*)</span>', r"\1", self.html))
+        self.assertIn("if (cb) cb.textContent = v.pref === 'call' ? 'Book my call' : 'Text me';", self.html)
         self.assertIn('By tapping "Text me", you agree to receive text messages, including automated messages, '
                       "from VELTM Inc. about your request. Consent is not a condition of purchase. "
                       "Message frequency varies. Msg &amp; data rates may apply. "
