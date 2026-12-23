@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="assets/ga.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ButlerButton | Your personal trip planner, free</title>
@@ -698,6 +699,10 @@ footer p{margin:0 0 1em}
   })();
   var LINE = '+1 855 503 1555';
   var $ = function (id) { return document.getElementById(id); };
+  // Google Analytics steps (assets/ga.js). Same names as veltmtours.com.
+  var SURFACE = 'bb_home_form';
+  function track(name, params) { try { if (window.bbTrack) window.bbTrack(name, params); } catch (e) { /* analytics never blocks the form */ } }
+  var startedForm = false;
   var root = $('vh');
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -932,6 +937,7 @@ footer p{margin:0 0 1em}
         vc.channel = b.channel === 'sms' ? 'sms' : 'whatsapp';
         vc.ttl = ttl; vc.codeExpiresAt = Date.now() + ttl * 60000;
         vc.resendAt = Date.now() + (Number(b.resend_after) || 30) * 1000;
+        track('message_us_code_requested', { surface: SURFACE, channel: vc.channel });
         render();
         return true;
       }
@@ -955,6 +961,7 @@ footer p{margin:0 0 1em}
           vc.error = null; vc.token = b.token;
           vc.tokenExpiresAt = Date.now() + (Number(b.expires_in_minutes) || 60) * 60000;
         }
+        track('message_us_phone_verified', { surface: SURFACE, channel: vc.channel });
         render();
         // The right code is in: send the request straight away.
         var v = read();
@@ -1004,6 +1011,10 @@ footer p{margin:0 0 1em}
           email: { state: 'idle', error: '', address: '' }
         };
         status = 'sent';
+        track('message_us_sent', {
+          surface: SURFACE, channel: b.channel === 'sms' ? 'sms' : 'whatsapp', already: !!b.already,
+          preferred_contact: v.pref, call_booked: sentInfo.callAt !== null
+        });
         render();
         $('ts-h').focus();
         return;
@@ -1021,6 +1032,7 @@ footer p{margin:0 0 1em}
       // The call time went (taken, or now under 24 hours): fresh times, pick again.
       if (b.error === 'slot_taken' || b.error === 'bad_slot') { slots.at = null; slots.state = 'idle'; loadSlots(); }
       status = 'error';
+      track('message_us_failed', { surface: SURFACE, error: r ? String(b.error || 'failed') : 'no_server' });
       errorText = String(b.message || FAILED);
       render();
     });
@@ -1147,6 +1159,7 @@ footer p{margin:0 0 1em}
   /* ── Events ──────────────────────────────────────────────────────────── */
   [el.first, el.last, el.cc, el.phone].forEach(function (input) {
     input.addEventListener(input === el.cc ? 'change' : 'input', function () {
+      if (!startedForm) { startedForm = true; track('message_us_opened', { surface: SURFACE }); }
       if (status === 'error') status = 'idle';
       render();
     });
@@ -1158,10 +1171,12 @@ footer p{margin:0 0 1em}
     var v = read();
     render();
     if (v.problem) {
+      track('message_us_form_problem', { surface: SURFACE, field: v.nameIssue ? 'name' : v.phoneIssue ? 'phone' : 'call_time' });
       (v.nameIssue ? (!v.first ? el.first : el.last) : v.phoneIssue ? el.phone : el.time).focus();
       return;
     }
     if (status === 'sending' || vc.busy) return;
+    track('message_us_submitted', { surface: SURFACE, channel: v.channel, verified: !!v.proof, preferred_contact: v.pref });
     if (v.proof) { sendRequest(v.proof); return; }
     // A code that just went to this number is still good, so go straight back to it.
     if (hasLiveCode(v.full)) { status = 'code'; render(); el.crIn.focus(); return; }
@@ -1179,6 +1194,7 @@ footer p{margin:0 0 1em}
   Array.prototype.forEach.call(el.prefs, function (r) {
     r.addEventListener('change', function () {
       if (status === 'error') status = 'idle';
+      track('message_us_contact_picked', { surface: SURFACE, preferred_contact: prefValue() });
       if (prefValue() === 'call' && slots.state !== 'ready') loadSlots();
       render();
     });
@@ -1200,7 +1216,7 @@ footer p{margin:0 0 1em}
     render();
     call('message-us', { action: 'add_email', reference: s.reference, lead_key: s.leadKey, email: address }, 20000).then(function (r) {
       var b = r ? r.body : {};
-      if (r && r.ok && b.ok) { s.email.state = 'done'; s.email.address = address.toLowerCase(); }
+      if (r && r.ok && b.ok) { s.email.state = 'done'; s.email.address = address.toLowerCase(); track('message_us_email_added', { surface: SURFACE }); }
       else { s.email.state = 'idle'; s.email.error = r ? String(b.message || FAILED) : NO_SERVER; }
       render();
     });

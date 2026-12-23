@@ -1023,11 +1023,19 @@ class SitePages(unittest.TestCase):
               "assets/v5-guest-portal.webp", "assets/v5-guest-watch.webp",
               "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
               "assets/v5-hero-guest.mp4"]
-        self.assertEqual(served, ["assets/ansh-dixit.jpg", *guest, "assets/logo.svg", *v5,
+        self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg", *v5,
                                   "demo/index.html", "hotel-concierge-program.html", "index.html",
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
                                   "joana/photos/valetta.webp", "joana/photos/venice.webp"])
+
+    def test_the_pages_load_google_analytics_once(self) -> None:
+        for page, src in (("index.html", "assets/ga.js"), ("hotel-concierge-program.html", "assets/ga.js"),
+                          ("demo/index.html", "../assets/ga.js")):
+            with open(os.path.join(REPO, "proposed", page), encoding="utf-8") as f:
+                self.assertEqual(f.read().count(f'<script src="{src}"></script>'), 1, page)
+        with urllib.request.urlopen(f"{BASE}/assets/ga.js", timeout=10) as res:
+            self.assertIn(b"window.bbTrack", res.read())
 
     def test_the_root_is_the_trip_request_page(self) -> None:
         with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
