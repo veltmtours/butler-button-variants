@@ -1149,7 +1149,7 @@ class TripRequestPage(unittest.TestCase):
         sent = next(part.split("}", 1)[0] for part in self.html.split("call('message-us', {")[1:]
                     if part.lstrip().startswith("phone:"))
         self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
-                                                       "phone_verification", "first_name", "last_name", "device_token",
+                                                       "phone_verification", "first_name", "last_name", "device_token", "client_timezone",
                                                        "preferred_contact", "call_at", "call_timezone"])
 
     def test_call_times_and_the_email_box_use_the_same_api(self) -> None:
