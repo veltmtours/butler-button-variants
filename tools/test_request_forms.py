@@ -1158,7 +1158,14 @@ class TripRequestPage(unittest.TestCase):
                     if part.lstrip().startswith("phone:"))
         self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
                                                        "phone_verification", "first_name", "last_name", "device_token", "client_timezone",
-                                                       "preferred_contact", "call_at", "call_timezone"])
+                                                       "ad_source", "preferred_contact", "call_at", "call_timezone"])
+
+    def test_the_request_says_where_the_visitor_came_from(self) -> None:
+        self.assertIn("ad_source: window.bbAdSource ? window.bbAdSource() : undefined", self.html)
+        with open(os.path.join(REPO, "proposed", "assets", "ga.js"), encoding="utf-8") as f:
+            ga = f.read()
+        self.assertIn("window.bbAdSource = function", ga)
+        self.assertIn("'gclid', 'gbraid', 'wbraid', 'fbclid'", ga)
 
     def test_call_times_and_the_email_box_use_the_same_api(self) -> None:
         self.assertIn("call('message-us', { action: 'call_slots' }", self.html)
