@@ -1027,11 +1027,17 @@ class SitePages(unittest.TestCase):
                                   "demo/index.html", "hotel-concierge-program.html", "index.html",
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
-                                  "joana/photos/valetta.webp", "joana/photos/venice.webp"])
+                                  "joana/photos/valetta.webp", "joana/photos/venice.webp",
+                                  "trips/hawaii/ButlerButton-Hawaii-Itinerary.pdf", "trips/hawaii/index.html",
+                                  "trips/iceland/ButlerButton-Iceland-Itinerary.pdf", "trips/iceland/index.html",
+                                  "trips/italy/ButlerButton-Italy-Itinerary.pdf", "trips/italy/index.html",
+                                  "trips/trips.css",
+                                  "trips/vietnam/ButlerButton-Vietnam-Itinerary.pdf", "trips/vietnam/index.html"])
 
     def test_the_pages_load_google_analytics_once(self) -> None:
         for page, src in (("index.html", "assets/ga.js"), ("hotel-concierge-program.html", "assets/ga.js"),
-                          ("demo/index.html", "../assets/ga.js")):
+                          ("demo/index.html", "../assets/ga.js"),
+                          *((f"trips/{trip}/index.html", "/assets/ga.js") for trip in ("vietnam", "italy", "hawaii", "iceland"))):
             with open(os.path.join(REPO, "proposed", page), encoding="utf-8") as f:
                 self.assertEqual(f.read().count(f'<script src="{src}"></script>'), 1, page)
         with urllib.request.urlopen(f"{BASE}/assets/ga.js", timeout=10) as res:
@@ -1102,6 +1108,56 @@ class SitePages(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as caught:
             urllib.request.urlopen(f"{BASE}/no-such-page.html", timeout=10)
         self.assertEqual(caught.exception.code, 404)
+
+
+class SampleItineraries(unittest.TestCase):
+    """Each sample trip on the home page has a page and a PDF under /trips/,
+    built by tools/build_trips.py from the plans in that file and the prices
+    on the home page."""
+
+    TRIPS = {"vietnam": "Vietnam", "italy": "Italy", "hawaii": "Hawaii", "iceland": "Iceland"}
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.pages = {}
+        for trip in cls.TRIPS:
+            with urllib.request.urlopen(f"{BASE}/trips/{trip}/", timeout=10) as res:
+                cls.pages[trip] = res.read().decode()
+        with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
+            cls.home = res.read().decode()
+
+    def test_the_pages_match_the_plans_and_the_home_page_prices(self) -> None:
+        """Fails when a price or a plan changed and the pages weren't rebuilt."""
+        import build_trips
+        for trip in build_trips.TRIPS:
+            self.assertEqual(self.pages[trip["slug"]], build_trips.page_html(trip, self.home), trip["slug"])
+
+    def test_the_home_page_links_each_page_and_pdf(self) -> None:
+        for trip, name in self.TRIPS.items():
+            pdf = f"/trips/{trip}/ButlerButton-{name}-Itinerary.pdf"
+            self.assertEqual(self.home.count(f'href="/trips/{trip}/"'), 1, trip)
+            self.assertEqual(self.home.count(f'href="{pdf}" download'), 1, trip)
+            with urllib.request.urlopen(f"{BASE}{pdf}", timeout=10) as res:
+                self.assertEqual(res.headers.get("Content-Type"), "application/pdf", trip)
+                self.assertTrue(res.read(5) == b"%PDF-", trip)
+
+    def test_ideas_are_labeled_as_ideas(self) -> None:
+        for trip, page in self.pages.items():
+            if trip == "vietnam":
+                self.assertIn("A real trip we planned", page)
+            else:
+                self.assertIn("Trip idea", page.split("<h1>", 1)[0], trip)
+                self.assertIn("An idea, not a past trip.", page, trip)
+
+    def test_prices_are_in_dollars_only(self) -> None:
+        for trip, page in self.pages.items():
+            self.assertIsNone(re.search(r"[₹€£₫]|\b(INR|EUR|ISK|VND)\b", page), trip)
+
+    def test_trips_leads_to_the_list_on_the_home_page(self) -> None:
+        for path in ("/trips", "/trips/", "/trips?utm_source=instagram"):
+            with urllib.request.urlopen(f"{BASE}{path}", timeout=10) as res:
+                self.assertEqual(res.geturl().split("#")[0], f"{BASE}/", path)
+        self.assertIn('id="sample-trip"', self.home)
 
 
 class TripRequestPage(unittest.TestCase):
