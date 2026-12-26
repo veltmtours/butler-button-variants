@@ -1141,6 +1141,13 @@ class SampleItineraries(unittest.TestCase):
                 self.assertEqual(res.headers.get("Content-Type"), "application/pdf", trip)
                 self.assertTrue(res.read(5) == b"%PDF-", trip)
 
+    def test_every_day_has_its_own_labeled_drawing(self) -> None:
+        for trip, page in self.pages.items():
+            plan = page.split('<ol class="days">', 1)[1].split("</ol>", 1)[0]
+            labels = re.findall(r'<svg [^>]*role="img" aria-label="([^"]+)"', plan)
+            self.assertEqual(len(labels), plan.count('<li class="day'), trip)
+            self.assertEqual(len(set(labels)), len(labels), trip)
+
     def test_ideas_are_labeled_as_ideas(self) -> None:
         for trip, page in self.pages.items():
             if trip == "vietnam":
