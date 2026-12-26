@@ -247,8 +247,49 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .proof b{display:block;font-size:1.06rem;font-weight:600;color:var(--head);line-height:1.2}
 .vh .proof span{display:block;margin-top:2px;font-size:.9rem;line-height:1.3;color:var(--mute)}
 
+/* sample trips: one real past trip with its price, then three ideas. The Vietnam
+   facts and price come from our own trip file and carry nothing that points to the
+   travelers. The ideas are examples and must stay labeled as ideas. */
+.vh .trip{background:var(--bg)}
+.vh .trip-c{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);margin-top:40px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.1),0 0 0 1px rgba(10,9,8,.04)}
+.vh .trip-a{background:var(--brand);display:flex;flex-direction:column;justify-content:space-between}
+.vh .trip-a svg{width:100%;height:auto}
+.vh .route{list-style:none;margin:0;padding:22px 28px 26px;display:flex;flex-wrap:wrap;gap:16px 0;background:var(--head);color:#f5f1ea}
+.vh .route li{flex:0 0 25%}
+.vh .route b{display:block;font:400 1.3rem/1.1 var(--serif)}
+.vh .route span{display:block;margin-top:5px;font:500 .66rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#ffb59d}
+.vh .trip-b{padding:34px 36px 32px;display:flex;flex-direction:column}
+.vh .trip-b .gs{text-decoration:none}
+.vh .inc{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:11px}
+.vh .inc li{display:flex;gap:12px;align-items:flex-start;font-size:1.02rem;line-height:1.35;color:var(--head)}
+.vh .inc .ic{width:18px;height:18px;margin-top:2px;color:var(--mark)}
+.vh .cost{margin-top:auto;padding-top:22px;border-top:1px solid var(--line)}
+.vh .cost-n{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;color:var(--head)}
+.vh .cost-n b{font:400 2.9rem/1 var(--serif);letter-spacing:-.01em}
+.vh .cost-n span{font-size:1.05rem}
+.vh .cost-s{margin:10px 0 0;font-size:.86rem;line-height:1.45;color:var(--mute)}
+.vh .ideas-h{margin-top:64px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px}
+.vh .ideas-h>div{flex:1 1 20em}
+.vh .ideas-h h3{font-size:clamp(1.9rem,3vw,2.6rem);line-height:1.05;letter-spacing:-.01em}
+.vh .ideas-h .eb{margin-bottom:8px}
+.vh .ideas-h>p{margin:0;max-width:25em;font-size:.92rem;color:var(--mute)}
+.vh .ideas{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vh .idea{display:flex;flex-direction:column;background:#fff;border-radius:22px;padding:22px 24px 22px;box-shadow:0 0 0 1px rgba(80,50,140,.1),0 10px 24px rgba(60,40,20,.06)}
+.vh .idea-t{display:flex;justify-content:space-between;align-items:flex-start}
+.vh .idea-t em{font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:var(--accent);background:var(--lav);border-radius:999px;padding:5px 11px}
+.vh .idea .pc-i{width:64px;height:64px}
+.vh .idea:nth-child(2) .pc-i{background:var(--lav)}
+.vh .idea:nth-child(3) .pc-i{background:#fbe3d8}
+.vh .idea h4{font:400 1.9rem/1.05 var(--serif);color:var(--head);letter-spacing:-.01em;margin:16px 0 0}
+.vh .idea small{display:block;margin-top:7px;font:500 .68rem/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mark)}
+.vh .idea p{flex:1 0 auto;margin:12px 0 20px;font-size:.95rem;line-height:1.5;color:var(--ink)}
+.vh .idea div:last-child{padding-top:16px;border-top:1px solid var(--line);font-size:.84rem;color:var(--mute)}
+.vh .idea div:last-child b{display:block;font:400 1.75rem/1.1 var(--serif);color:var(--head);margin-bottom:3px}
+.vh .ideas-go{display:flex;margin:28px 0 0}
+
 /* reviews: copied word for word from the VELTM Tours Google page, the same
-   three shown on veltmtours.com (src/data/googleReviews.ts there). */
+   three shown on veltmtours.com (src/data/googleReviews.ts there). Reviewers are
+   shown by initials; "…" marks where a review is shortened, by whole sentences. */
 .vh .rev{background:var(--bg)}
 .vh .rev-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px}
 .vh .rev-sum{margin:0;display:flex;align-items:center;gap:12px;font-size:.92rem;color:var(--mute)}
@@ -262,9 +303,7 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .rc-by i{grid-row:1/3;width:42px;height:42px;border-radius:50%;background:var(--lav);display:grid;place-items:center;font:600 .86rem Inter,system-ui,sans-serif;font-style:normal;color:var(--accent)}
 .vh .rc-by b{font-size:.98rem;font-weight:600;color:var(--head);line-height:1.2}
 .vh .rc-by span{font-size:.82rem;color:var(--mute)}
-.vh .rev-more{display:inline-flex;align-items:center;gap:8px;margin-top:32px;font-weight:500;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(107,70,193,.35);padding-bottom:2px}
-.vh .rev-more:hover{border-bottom-color:var(--accent)}
-.vh .rev-more .ic{width:16px;height:16px}
+.vh .rc-by i .ic{width:19px;height:19px}
 
 /* sign-off: one giant line */
 .vh .bye{background:var(--bg);padding:48px 0 64px;border-top:1px solid var(--line)}
@@ -289,6 +328,9 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
   .vh section{padding:64px 0}
   .vh .how-g,.vh .why-g{grid-template-columns:minmax(0,1fr);gap:28px}
   .vh .rev-g{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
+  .vh .trip-c{grid-template-columns:minmax(0,1fr);margin-top:28px}
+  .vh .ideas{grid-template-columns:minmax(0,1fr);gap:16px}
+  .vh .ideas-h{margin-top:48px}
   .vh .how-t{position:static}
   .vh .how-n{display:none}
   .vh .stack{display:flex;flex-direction:column;gap:16px}
@@ -318,6 +360,11 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
   .vh .pc-t b{font-size:1.4rem}
   .vh .pl-h p:last-child{font-size:1.2rem}
   .vh .hc h3{font-size:2rem}
+  .vh .route{padding:18px 20px 20px}
+  .vh .route li{flex-basis:50%}
+  .vh .trip-b{padding:24px 20px 22px}
+  .vh .cost-n b{font-size:2.6rem}
+  .vh .trip-b .gs,.vh .ideas-go .pill{width:100%}
   .vh .why blockquote{font-size:1.25rem}
 }
 /* too short a window to hold the whole stack: let the cards scroll normally */
@@ -580,6 +627,90 @@ footer p{margin:0 0 1em}
     </div>
   </section>
 
+  <!-- SAMPLE TRIPS -->
+  <section class="trip" id="sample-trip" aria-label="A sample trip with its price, and trip ideas">
+    <div class="wrap">
+      <p class="eb">A real trip we planned · December 2026</p>
+      <h2>A week in Vietnam, <span class="a">for two.</span></h2>
+      <div class="trip-c">
+        <div class="trip-a">
+          <svg viewBox="0 0 540 330" aria-hidden="true">
+            <rect width="540" height="330" fill="#e6dcf7"/>
+            <circle cx="418" cy="82" r="34" fill="#f0501e"/>
+            <path d="M0 214V150c14-30 30-44 46-40 14 4 20 26 30 34 8-34 22-64 42-62 22 2 28 44 40 62 8 12 20 14 28 70z" fill="#cdbcec"/>
+            <path d="M540 214V128c-14-26-34-30-46-8-8 16-14 30-24 34-10-24-24-40-40-34-20 8-22 50-40 94z" fill="#cdbcec"/>
+            <path d="M210 214c4-40 14-84 36-86 20-2 26 26 36 40 8 10 20 10 26 46z" fill="#d9ccf2"/>
+            <path d="M0 212h540v118H0z" fill="#5046e5"/>
+            <g fill="none" stroke="#0a0908" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 150c14-30 30-44 46-40 14 4 20 26 30 34 8-34 22-64 42-62 22 2 28 44 40 62 8 12 20 14 28 68M540 128c-14-26-34-30-46-8-8 16-14 30-24 34-10-24-24-40-40-34-20 8-22 50-40 92M0 212h540"/>
+              <path d="M40 132c6 6 6 14 4 22M112 104c8 8 8 20 4 30M486 142c6 6 6 14 2 22M426 142c6 8 6 18 2 26"/>
+            </g>
+            <path d="M176 250h196c-10 30-36 46-98 46s-88-16-98-46z" fill="#1a1714" stroke="#0a0908" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M206 232h128v18H206z" fill="#fff" stroke="#0a0908" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M266 226V120c44 10 66 50 66 106zM254 226V142c-30 10-46 42-46 84z" fill="#f0501e" stroke="#0a0908" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M266 156c22 2 40 8 54 18M266 190c26 0 46 4 62 10M254 170c-14 3-26 8-34 14M254 198c-18 2-32 6-42 10M260 232V108" fill="none" stroke="#0a0908" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M224 241h8M246 241h8M268 241h8M290 241h8M312 241h8" stroke="#0a0908" stroke-width="3" stroke-linecap="round"/>
+            <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"><path d="M40 246c12-6 22 6 34 0s22 6 34 0M410 262c12-6 22 6 34 0s22 6 34 0M96 304c12-6 22 6 34 0s22 6 34 0M392 312c12-6 22 6 34 0s22 6 34 0"/></g>
+          </svg>
+          <ul class="route">
+            <li><b>Hanoi</b><span>3 nights</span></li>
+            <li><b>Ha Long Bay</b><span>1 night</span></li>
+            <li><b>Cat Ba Island</b><span>1 night</span></li>
+            <li><b>Hanoi</b><span>2 nights</span></li>
+          </ul>
+        </div>
+        <div class="trip-b">
+          <p class="mono">What was included</p>
+          <ul class="inc">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>5-star hotels in Hanoi and on Cat Ba Island</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Overnight cruise on Ha Long Bay, all meals</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Private car every day</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Hanoi sightseeing and a day in Ninh Binh</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>4-hour photo shoot</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Breakfast every day</li>
+          </ul>
+          <div class="cost">
+            <p class="cost-n"><b>₹2,50,000</b><span>about $2,690, for 2 people</span></p>
+            <p class="cost-s">Flights and visas not included. This is a past trip, shown as an example, so your price will depend on your dates. Dollar figure at the December 24, 2026 rate.</p>
+            <a class="gs" href="#plan" data-plan><span>Plan a trip like this, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="ideas-h">
+        <div>
+          <p class="eb">Trip ideas</p>
+          <h3>Three more <span class="a">we could plan.</span></h3>
+        </div>
+        <p>These are ideas, not past trips. Example prices are for April 2027, checked December 26, 2026.</p>
+      </div>
+      <ul class="ideas">
+        <li class="idea">
+          <div class="idea-t"><span class="pc-i"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="38" cy="10" r="4"/><path d="M6 40h36M9 40V20c0-7 7-11 15-11s15 4 15 11v20M9 24h30M15 40v-6a3 3 0 0 1 6 0v6M27 40v-6a3 3 0 0 1 6 0v6M15 24v-3a3 3 0 0 1 6 0v3M27 24v-3a3 3 0 0 1 6 0v3"/></svg></span><em>Trip idea</em></div>
+          <h4>Italy</h4>
+          <small>Rome 3 nights · Florence 2 · Venice 2</small>
+          <p>Hotels, fast trains between cities, Colosseum and Uffizi tours, airport transfers.</p>
+          <div><b>from about $3,300</b>for 2 people, flights not included</div>
+        </li>
+        <li class="idea">
+          <div class="idea-t"><span class="pc-i"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="37" cy="11" r="4.5"/><path class="v" d="M4 37c5-3 9 3 14 0s9 3 14 0 8 2 12 0v5H4z"/><path d="M4 37c5-3 9 3 14 0s9 3 14 0 8 2 12 0M20 35c-1-7 0-14 3-20M23 15c-4-4-9-4-13-1M23 15c-6-1-10 2-11 7M23 15c1-5 5-8 9-7M23 15c5-1 9 2 10 7M23 15c2 2 3 5 2 9"/></svg></span><em>Trip idea</em></div>
+          <h4>Hawaii</h4>
+          <small>Oahu · 6 nights</small>
+          <p>Waikiki hotel, a luau, a car for two days, airport transfers.</p>
+          <div><b>from about $3,100</b>for 2 people, flights not included</div>
+        </li>
+        <li class="idea">
+          <div class="idea-t"><span class="pc-i"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="v" d="M6 14c6-7 12 5 18-2s12-4 18-1v4c-6-3-12-5-18 1S12 11 6 18z"/><path d="M4 40l12-17 6 8 6-10 16 19zM13 27l3 3 3-3M25 26l3 3 3-4"/></svg></span><em>Trip idea</em></div>
+          <h4>Iceland</h4>
+          <small>Reykjavik 3 nights · Vik 2</small>
+          <p>Hotels, a 4x4 for the whole trip, the Blue Lagoon, a glacier hike.</p>
+          <div><b>from about $2,300</b>for 2 people, flights not included</div>
+        </li>
+      </ul>
+      <p class="ideas-go"><a class="pill" href="#plan" data-plan>Plan one of these, free</a></p>
+    </div>
+  </section>
+
   <!-- WHY -->
   <section class="why" aria-label="Why ButlerButton">
     <div class="wrap why-g">
@@ -609,21 +740,20 @@ footer p{margin:0 0 1em}
       <ul class="rev-g">
         <li class="rc">
           <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></div>
-          <blockquote lang="en">“We had an incredible week-long trip to Azerbaijan. From meticulous planning to seamless execution and on-trip support, every aspect of the journey was handled with care and professionalism. The team went above and beyond to ensure our experience was smooth and memorable. Truly grateful to the amazing team for making our trip well worth the investment.”</blockquote>
-          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true">SA</i><b>Shashwat Agrawal</b><span>Google review</span></p>
+          <blockquote lang="en">“… From meticulous planning to seamless execution and on-trip support, every aspect of the journey was handled with care and professionalism. The team went above and beyond to ensure our experience was smooth and memorable. Truly grateful to the amazing team for making our trip well worth the investment.”</blockquote>
+          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></i><b>S.A.</b><span>Google review</span></p>
         </li>
         <li class="rc">
           <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></div>
-          <blockquote lang="en">“I recently booked a trip to Rishikesh with Veltm Tours, and it was a fantastic experience from start to finish! The itinerary was well-planned, covering all the must-visit spots like Triveni Ghat, Laxman Jhula, and the iconic Ganga Aarti. The highlight for me was the adventure activities – river rafting was thrilling, and the guides ensured our safety while making it super fun. The accommodation provided was comfortable, and the transportation was smooth.”</blockquote>
-          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true">SD</i><b>Srishti Dixit</b><span>Google review</span></p>
+          <blockquote lang="en">“… The highlight for me was the adventure activities – river rafting was thrilling, and the guides ensured our safety while making it super fun. The accommodation provided was comfortable, and the transportation was smooth.”</blockquote>
+          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></i><b>S.D.</b><span>Google review</span></p>
         </li>
         <li class="rc">
           <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></div>
-          <blockquote lang="en">“We recently booked our hotel in Goa through VELTM TOURS and the experience was seamless from start to finish. The team was professional, responsive, and ensured we got a fantastic stay. The hotel they arranged for us was excellent—great location, comfortable rooms, and top-notch service. Highly recommend their services for anyone looking for a stress-free travel experience.”</blockquote>
-          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true">MP</i><b>Manisha Pathak</b><span>Google review</span></p>
+          <blockquote lang="en">“… The team was professional, responsive, and ensured we got a fantastic stay. The hotel they arranged for us was excellent—great location, comfortable rooms, and top-notch service. Highly recommend their services for anyone looking for a stress-free travel experience.”</blockquote>
+          <p class="rc-by" style="margin-bottom:0"><i aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></i><b>M.P.</b><span>Google review</span></p>
         </li>
       </ul>
-      <a class="rev-more" href="https://g.co/kgs/LtHmHkZ" target="_blank" rel="noopener noreferrer">View all reviews on Google<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
 
