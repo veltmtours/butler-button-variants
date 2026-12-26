@@ -28,6 +28,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import day_scenes  # noqa: E402
 import trip_scenes  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -355,61 +356,85 @@ def page_html(trip: dict, source: str) -> str:
 
 SKY = {"vietnam": "#e6dcf7", "italy": "#fbe3d8", "hawaii": "#e6dcf7", "iceland": "#e6dcf7"}
 
+# The PDF is a run of half-page panels, 8.5 x 5.5 inches, two to a page.
 PDF_CSS = """
-@page{size:8.5in 11in;margin:.62in .7in .78in;background:#f5f1ea;
-  @bottom-left{content:"ButlerButton";font:400 8pt "DM Mono";letter-spacing:.06em;color:#6b645b;padding-bottom:.2in}
-  @bottom-right{content:counter(page) " / " counter(pages);font:400 8pt "DM Mono";color:#6b645b;padding-bottom:.2in}}
-@page cover{margin:0;background:#0a0908;@bottom-left{content:none}@bottom-right{content:none}}
+@page{size:8.5in 11in;margin:0;background:#f5f1ea}
 *{box-sizing:border-box}
-body{margin:0;font:400 10.5pt/1.45 Inter;color:#1a1714}
+body{margin:0;font:400 11pt/1.45 Inter;color:#1a1714}
 h1,h2,h3{font-family:"Instrument Serif";font-weight:400;color:#0a0908;margin:0;letter-spacing:-.01em}
 em{font-style:italic;color:#6b46c1}
 ul,ol{list-style:none;margin:0;padding:0}p{margin:0}
-.eb{font:400 9pt "DM Mono";letter-spacing:.07em;text-transform:uppercase;color:#c93c0f}
-.cover{page:cover;position:relative;height:11in}
-.sky{height:3.62in;padding:.7in .7in 0}
-.logo{display:flex;align-items:center;gap:7pt;font:600 13pt Inter;color:#0a0908;margin-bottom:.5in}
+.eb{font:400 9.6pt "DM Mono";letter-spacing:.07em;text-transform:uppercase;color:#b5350c}
+.cover{height:11in;background:#0a0908;break-after:page;overflow:hidden}
+.sky{height:3.72in;padding:.55in .65in 0}
+.logo{display:flex;align-items:center;gap:7pt;font:600 13pt Inter;color:#0a0908;margin-bottom:.42in}
 .logo img{width:20pt;height:20pt}
-.cover h1{font-size:50pt;line-height:1;margin-top:9pt}
+.cover h1{font-size:60pt;line-height:.96;margin-top:9pt;white-space:nowrap}
 .cover svg.art{display:block;width:8.5in;height:5.195in}
-.foot{color:#f5f1ea;padding:.32in .7in 0}
+.foot{color:#f5f1ea;padding:.27in .65in 0}
 .foot table{width:100%;border-collapse:collapse}
 .foot td{vertical-align:top;padding:0}
 .foot td:last-child{text-align:right}
-.foot b{display:block;font:400 24pt/1.1 "Instrument Serif"}
-.foot span{font:400 8.6pt "DM Mono";letter-spacing:.05em;text-transform:uppercase;color:#ffb59d}
-.foot .rt{margin-top:.26in;font:400 13pt "Instrument Serif";color:#f5f1ea}
-.foot .rt i{font:400 8.6pt "DM Mono";color:#ffb59d;margin:0 3pt 0 4pt}
-.hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14pt}
-.hd h2{font-size:32pt;line-height:1;white-space:nowrap}
-.hd p{font-size:9.5pt;color:#6b645b;width:3in;text-align:right}
-.day{display:flex;background:#fff;border-radius:14pt;padding:13pt 18pt 11pt 14pt;margin-bottom:9pt;break-inside:avoid}
-.day:nth-child(5){break-before:page}
-.day-n{flex:none;width:52pt;font:400 32pt/1 "Instrument Serif";color:#f0501e}
-.day-n span{display:block;font:400 7.4pt/1 "DM Mono";letter-spacing:.08em;text-transform:uppercase;color:#6b645b;margin-bottom:3pt}
-.day-b{flex:1}
-.day h3{font-size:18pt;line-height:1.1}
-.day-p{font:400 7.8pt "DM Mono";letter-spacing:.06em;text-transform:uppercase;color:#6b46c1;margin:3pt 0 6pt}
-.day li{display:flex;padding:4pt 0;border-top:.6pt solid #e2dbcf}
-.day li b{flex:none;width:94pt;font-weight:600;font-size:9.4pt;padding-top:.6pt}
-.day li p{flex:1;font-size:10pt}
-i.t-in,i.t-ex{font:400 6.8pt "DM Mono";letter-spacing:.04em;text-transform:uppercase;border-radius:8pt;padding:1.6pt 5pt;white-space:nowrap}
-i.t-in{background:#e6dcf7;color:#52309f}i.t-ex{background:#eae4da;color:#5d564d}
-.two{display:flex;gap:12pt;margin-top:4pt}
-.box{flex:1;background:#fff;border-radius:14pt;padding:16pt 18pt 14pt;break-inside:avoid}
-.box h2{font-size:20pt;margin-bottom:7pt}
-.box li{padding:3.4pt 0 3.4pt 15pt;position:relative;font-size:10.2pt}
-.box li::before{content:"";position:absolute;left:1pt;top:8.4pt;width:5pt;height:5pt;border-radius:3pt;background:#f0501e}
-.box .no li::before{background:#b8b0a4}.know{margin-top:12pt}.know li::before{background:#6b46c1}
-.note{margin-top:14pt;font-size:9.6pt;color:#6b645b;break-inside:avoid}.note b{font:400 17pt "Instrument Serif";color:#0a0908}
-.end{break-before:page}
-.cta{margin-top:16pt;background:#0a0908;border-radius:18pt;padding:32pt 24pt 30pt;text-align:center;color:#f5f1ea;break-inside:avoid}
-.cta h2{color:#f5f1ea;font-size:36pt;line-height:1}.cta em{color:#c9b2f5}
-.cta p{font-size:11.5pt;margin:11pt auto 0;width:4.3in}
+.foot b{display:block;font:400 27pt/1.1 "Instrument Serif"}
+.foot span{font:400 9pt "DM Mono";letter-spacing:.05em;text-transform:uppercase;color:#ffb59d}
+.foot .rt{margin-top:.17in;font:400 14pt "Instrument Serif";color:#f5f1ea}
+.foot .rt i{font:400 9pt "DM Mono";color:#ffb59d;margin:0 3pt 0 4pt}
+.foot .pn{margin-top:.09in;font-size:9.6pt;color:#cfc6b8}
+.half{display:flex;width:8.5in;height:5.5in;overflow:hidden;break-inside:avoid}
+.half svg{display:block;flex:none;width:4.25in;height:5.5in}
+.half.flip{flex-direction:row-reverse}
+.txt{flex:none;width:4.25in;height:5.5in;padding:.4in .38in 0 .42in}
+.n{display:flex;align-items:flex-end;gap:8pt;margin-bottom:9pt}
+.n b{font:400 58pt/.78 "Instrument Serif";color:#f0501e;white-space:nowrap}.n b i{font-size:38pt}
+.n span{font:400 10.5pt/1 "DM Mono";letter-spacing:.07em;text-transform:uppercase;color:#52309f}
+.txt h3{font-size:33pt;line-height:.98;margin-bottom:12pt}
+.txt li{padding:7pt 0;border-top:.8pt solid rgba(10,9,8,.18)}
+.txt li b{display:block;font-weight:600;font-size:10.8pt;color:#0a0908}
+.txt li p{font-size:12.6pt;line-height:1.36}
+i.t-in,i.t-ex{font:400 8pt "DM Mono";letter-spacing:.04em;text-transform:uppercase;border-radius:8pt;padding:1.6pt 5pt;white-space:nowrap}
+i.t-in{background:#6b46c1;color:#fff}i.t-ex{background:#0a0908;color:#ffc25c}
+.dark{color:#f5f1ea}.dark h3,.dark li b{color:#fff}.dark .n span{color:#c9b2f5}.dark li{border-color:rgba(255,255,255,.28)}.dark i.t-in{background:#c9b2f5;color:#1a1714}
+.facts{flex-direction:column;padding:.5in .65in 0}
+.cols{display:flex;gap:.34in}.cols>div{flex:1}
+.facts h2{font-size:25pt;line-height:1;margin-bottom:8pt}
+.facts li{padding:3.2pt 0 3.2pt 14pt;position:relative;font-size:10.8pt;line-height:1.36}
+.wide li{font-size:13pt;padding:4.4pt 0 4.4pt 16pt}.wide h2{font-size:31pt}.wide li::before{top:11pt}
+.facts li::before{content:"";position:absolute;left:0;top:8.2pt;width:6pt;height:6pt;border-radius:3pt;background:#f0501e}
+.facts .no li::before{background:#b8b0a4}.facts .kn li::before{background:#6b46c1}
+.note{margin-top:14pt;font-size:9.8pt;color:#5d564d}.note b{font:400 19pt "Instrument Serif";color:#0a0908}
+.know .txt li{font-size:13pt;line-height:1.36;padding:9pt 0;border-top:.8pt solid rgba(10,9,8,.18)}.know .txt li::before{content:none}.know .txt li b{font-size:11pt}.know h2{font-size:33pt;margin-bottom:12pt}
+.cta{background:#0a0908;color:#f5f1ea;position:relative}
+.cta .l{width:4.7in;padding:.72in 0 0 .65in}
+.cta h2{color:#f5f1ea;font-size:52pt;line-height:.94}.cta em{color:#c9b2f5}
+.cta p{font-size:13pt;margin-top:15pt;width:3.85in}
 .cta a{color:inherit;text-decoration:none}
-.cta .b{display:inline-block;margin-top:17pt;background:#f0501e;color:#0a0908;font:600 13pt Inter;padding:10pt 24pt;border-radius:30pt}
-.cta .tel{font:400 10.5pt "DM Mono";color:#ffb59d;margin-top:14pt}
+.cta .b{display:inline-block;margin-top:20pt;background:#f0501e;color:#0a0908;font:600 15pt Inter;padding:12pt 26pt;border-radius:30pt}
+.cta .tel{font:400 11pt "DM Mono";color:#ffb59d;margin-top:14pt}
+.card{position:absolute;width:1.95in;height:2.62in;background:#fff;padding:.09in;border-radius:4pt}
+.card svg{width:1.77in;height:2.44in}
 """
+
+# The color behind each day's words, by what sits next to it. Night scenes get a night panel.
+PANELS = ["#f5f1ea", "#fbe3d8", "#e6dcf7", "#ffe3b3"]
+NIGHT = {("vietnam", 3), ("hawaii", 5)}
+
+
+def art(slug: str, day: int) -> str:
+    return f'<svg viewBox="0 0 340 440" preserveAspectRatio="xMidYMid slice">{day_scenes.scene(slug, day)}</svg>'
+
+
+def day_panel(trip: dict, n: int) -> str:
+    title, place, items = trip["days"][n - 1]
+    rows = "".join(f"<li><b>{esc(when)}</b><p>{esc(what)} {tag(trip, kind)}</p></li>" for when, what, kind in items)
+    night = (trip["slug"], n) in NIGHT
+    color = "#2b2190" if night else PANELS[(n - 1) % len(PANELS)]
+    return (f'<div class="half{"" if n % 2 else " flip"}">{art(trip["slug"], n)}<div class="txt{" dark" if night else ""}" style="background:{color}">'
+            f'<div class="n"><b><i>Day</i> {n}</b><span>{esc(place)}</span></div><h3>{esc(title)}</h3><ul>{rows}</ul></div></div>')
+
+
+# Three of the trip's own pictures, as postcards beside the last ask.
+EXTRA = {"vietnam": 8, "hawaii": 8}  # one more picture, for the "Good to know" panel
+POSTCARDS = {"vietnam": (6, 3, 2), "italy": (7, 2, 6), "hawaii": (6, 1, 5), "iceland": (6, 1, 4)}
 
 
 def pdf_html(trip: dict, source: str) -> str:
@@ -420,19 +445,27 @@ def pdf_html(trip: dict, source: str) -> str:
                  else "One way to do it. We change anything you like.")
     logo = "file://" + os.path.join(WEB, "assets", "logo.svg")
     link = f"{SITE}/?utm_source=sample-pdf&amp;utm_medium=pdf&amp;utm_campaign={trip['slug']}#plan"
+    count = len(trip["days"])
+    panels = "".join(day_panel(trip, n) for n in range(1, count + 1))
+    know_panel = "".join(f"<li><b>{esc(a)}</b><p>{esc(b[0].upper() + b[1:])}</p></li>" for a, b in trip["know"])
+    know_col = f'<div class="kn"><h2>Good to know</h2><ul>{know}</ul></div>'
+    if count % 2:  # an odd day out shares its page with "Good to know"
+        panels += (f'<div class="half flip know">{art(trip["slug"], EXTRA[trip["slug"]])}<div class="txt facts" style="background:#f5f1ea;padding:.45in .38in 0 .42in"><h2>Good to know</h2><ul>{know_panel}</ul></div></div>')
+        know_col = ""
+    cards = "".join(f'<div class="card" style="left:{x}in;top:{y}in;transform:rotate({r}deg)">{art(trip["slug"], d)}</div>'
+                    for d, (x, y, r) in zip(POSTCARDS[trip["slug"]], ((4.75, .5, -8), (6.15, 1.0, 7), (5.2, 2.55, 3))))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{trip['name']} itinerary, {trip['length']}</title>
 <meta name="author" content="ButlerButton"><style>{PDF_CSS}</style></head><body>
 <div class="cover"><div class="sky" style="background:{SKY[trip['slug']]}"><p class="logo"><img src="{logo}" alt="">ButlerButton</p>
 <p class="eb">{esc(trip['kicker'])}</p><h1>{esc(trip['title'])}<br><em>{esc(trip['accent'])}</em></h1></div>
 <svg class="art" viewBox="0 0 540 330">{scene(trip, source)}</svg>
 <div class="foot"><table><tr><td><b>{trip['length']}</b><span>{esc(trip['name'])}</span></td>
-<td><b>{esc(cost)}</b><span>{esc(who)}</span></td></tr></table><p class="rt">{route}</p></div></div>
-<section><div class="hd"><h2>Day <em>by day.</em></h2><p>{plan_note}</p></div><ol>{days(trip)}</ol></section>
-<div class="end"><div class="two"><div class="box"><h2>In the price</h2><ul>{inc}</ul></div><div class="box"><h2>Not in the price</h2><ul class="no">{out}</ul></div></div>
-<div class="box know"><h2>Good to know</h2><ul>{know}</ul></div>
-<p class="note"><b>{esc(cost)}</b> {esc(who)}. {esc(note)}</p>
-<div class="cta"><h2>Want one <em>like this?</em></h2><p>Leave your name and number. A real planner texts you and makes your plan, free.</p>
-<a class="b" href="{link}">butlerbutton.co</a><p class="tel"><a href="tel:+18555031555">+1 855 503 1555</a></p></div></div>
+<td><b>{esc(cost)}</b><span>{esc(who)}</span></td></tr></table><p class="rt">{route}</p><p class="pn">{plan_note}</p></div></div>
+{panels}
+<div class="half facts{" wide" if count % 2 else ""}"><div class="cols"><div><h2>In the price</h2><ul>{inc}</ul></div><div class="no"><h2>Not in the price</h2><ul>{out}</ul></div>{know_col}</div>
+<p class="note"><b>{esc(cost)}</b> {esc(who)}. {esc(note)}</p></div>
+<div class="half cta"><div class="l"><h2>Want one<br><em>like this?</em></h2><p>Leave your name and number. A real planner texts you and makes your plan, free.</p>
+<a class="b" href="{link}">butlerbutton.co</a><p class="tel"><a href="tel:+18555031555">+1 855 503 1555</a></p></div>{cards}</div>
 </body></html>"""
 
 
