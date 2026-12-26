@@ -249,7 +249,8 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 
 /* sample trips: one real past trip with its price, then three ideas. The Vietnam
    facts and price come from our own trip file and carry nothing that points to the
-   travelers. The ideas are examples and must stay labeled as ideas. */
+   travelers. After a price change here, run tools/build_trips.py: the trip pages and
+   PDFs take their prices from this section. The ideas are examples and must stay labeled as ideas. */
 .vh .trip{background:var(--bg)}
 .vh .trip-c{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);margin-top:40px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.1),0 0 0 1px rgba(10,9,8,.04)}
 .vh .trip-a{background:var(--brand);display:flex;flex-direction:column;justify-content:space-between}
@@ -285,6 +286,11 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .idea p{flex:1 0 auto;margin:12px 0 20px;font-size:.95rem;line-height:1.5;color:var(--ink)}
 .vh .idea div:last-child{padding-top:16px;border-top:1px solid var(--line);font-size:.84rem;color:var(--mute)}
 .vh .idea div:last-child b{display:block;font:400 1.75rem/1.1 var(--serif);color:var(--head);margin-bottom:3px}
+/* the buttons to each trip's own page and PDF (/trips/..., built by tools/build_trips.py) */
+.vh .see{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.vh .see .pill{flex:1 1 auto;padding:0 18px}
+.vh .idea div:last-child .see{margin:16px 0 0;flex:none}
+.vh .idea .see .pill{height:42px;font-size:.9rem;padding:0 15px}
 .vh .ideas-go{display:flex;margin:28px 0 0}
 
 /* reviews: copied word for word from the VELTM Tours Google page, the same
@@ -439,6 +445,7 @@ footer p{margin:0 0 1em}
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
   <symbol id="i-again" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5"/></symbol>
 </svg>
 
@@ -673,6 +680,7 @@ footer p{margin:0 0 1em}
             <p class="cost-n"><b>about $2,690</b><span>for 2 people</span></p>
             <p class="cost-s">Flights and visas not included. This is a past trip, shown as an example, so your price will depend on your dates. Converted to dollars at the December 24, 2026 rate.</p>
             <a class="gs" href="#plan" data-plan><span>Plan a trip like this, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <p class="see"><a class="pill" href="/trips/vietnam/">See the full itinerary</a><a class="pill" href="/trips/vietnam/ButlerButton-Vietnam-Itinerary.pdf" download aria-label="Download the Vietnam itinerary as a PDF"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</a></p>
           </div>
         </div>
       </div>
@@ -690,21 +698,24 @@ footer p{margin:0 0 1em}
           <h4>Italy</h4>
           <small>Rome 3 nights · Florence 2 · Venice 2</small>
           <p>Hotels, fast trains between cities, Colosseum and Uffizi tours, airport transfers.</p>
-          <div><b>from about $3,300</b>for 2 people, flights not included</div>
+          <div><b>from about $3,300</b>for 2 people, flights not included
+            <p class="see"><a class="pill" href="/trips/italy/" aria-label="See the full Italy itinerary">Full itinerary</a><a class="pill" href="/trips/italy/ButlerButton-Italy-Itinerary.pdf" download aria-label="Download the Italy itinerary as a PDF"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</a></p></div>
         </li>
         <li class="idea">
           <div class="idea-t"><span class="pc-i"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="37" cy="11" r="4.5"/><path class="v" d="M4 37c5-3 9 3 14 0s9 3 14 0 8 2 12 0v5H4z"/><path d="M4 37c5-3 9 3 14 0s9 3 14 0 8 2 12 0M20 35c-1-7 0-14 3-20M23 15c-4-4-9-4-13-1M23 15c-6-1-10 2-11 7M23 15c1-5 5-8 9-7M23 15c5-1 9 2 10 7M23 15c2 2 3 5 2 9"/></svg></span><em>Trip idea</em></div>
           <h4>Hawaii</h4>
           <small>Oahu · 6 nights</small>
           <p>Waikiki hotel, a luau, a car for two days, airport transfers.</p>
-          <div><b>from about $3,100</b>for 2 people, flights not included</div>
+          <div><b>from about $3,100</b>for 2 people, flights not included
+            <p class="see"><a class="pill" href="/trips/hawaii/" aria-label="See the full Hawaii itinerary">Full itinerary</a><a class="pill" href="/trips/hawaii/ButlerButton-Hawaii-Itinerary.pdf" download aria-label="Download the Hawaii itinerary as a PDF"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</a></p></div>
         </li>
         <li class="idea">
           <div class="idea-t"><span class="pc-i"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="v" d="M6 14c6-7 12 5 18-2s12-4 18-1v4c-6-3-12-5-18 1S12 11 6 18z"/><path d="M4 40l12-17 6 8 6-10 16 19zM13 27l3 3 3-3M25 26l3 3 3-4"/></svg></span><em>Trip idea</em></div>
           <h4>Iceland</h4>
           <small>Reykjavik 3 nights · Vik 2</small>
           <p>Hotels, a 4x4 for the whole trip, the Blue Lagoon, a glacier hike.</p>
-          <div><b>from about $2,300</b>for 2 people, flights not included</div>
+          <div><b>from about $2,300</b>for 2 people, flights not included
+            <p class="see"><a class="pill" href="/trips/iceland/" aria-label="See the full Iceland itinerary">Full itinerary</a><a class="pill" href="/trips/iceland/ButlerButton-Iceland-Itinerary.pdf" download aria-label="Download the Iceland itinerary as a PDF"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</a></p></div>
         </li>
       </ul>
       <p class="ideas-go"><a class="pill" href="#plan" data-plan>Plan one of these, free</a></p>
