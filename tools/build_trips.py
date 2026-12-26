@@ -240,12 +240,23 @@ def tag(trip: dict, kind: str) -> str:
     return "" if trip["real"] else TAGS[kind]
 
 
+# Days whose drawing is a night scene get a night panel, on the page and in the PDF.
+NIGHT = {("vietnam", 3), ("hawaii", 5)}
+
+
+def art(slug: str, day: int, alt: str = "") -> str:
+    label = f' role="img" aria-label="{html.escape(alt)}"' if alt else ""
+    return f'<svg viewBox="0 0 340 440" preserveAspectRatio="xMidYMid slice"{label}>{day_scenes.scene(slug, day)}</svg>'
+
+
 def days(trip: dict) -> str:
     out = []
     for n, (title, place, items) in enumerate(trip["days"], 1):
         rows = "".join(f"<li><b>{esc(when)}</b><p>{esc(what)} {tag(trip, kind)}</p></li>" for when, what, kind in items)
-        out.append(f'<li class="day"><div class="day-n"><span>Day</span>{n}</div><div class="day-b"><h3>{esc(title)}</h3>'
-                   f'<p class="day-p">{esc(place)}</p><ul>{rows}</ul></div></li>')
+        night = " night" if (trip["slug"], n) in NIGHT else ""
+        out.append(f'<li class="day{night}">{art(trip["slug"], n, day_scenes.ALT[trip["slug"]][n - 1])}'
+                   f'<div class="day-b"><p class="day-n"><b><i>Day</i> {n}</b><span>{esc(place)}</span></p><h3>{esc(title)}</h3>'
+                   f'<ul>{rows}</ul></div></li>')
     return "\n        ".join(out)
 
 
@@ -414,13 +425,8 @@ i.t-in{background:#6b46c1;color:#fff}i.t-ex{background:#0a0908;color:#ffc25c}
 .card svg{width:1.77in;height:2.44in}
 """
 
-# The color behind each day's words, by what sits next to it. Night scenes get a night panel.
+# The color behind each day's words, by what sits next to it. trips.css has the same four.
 PANELS = ["#f5f1ea", "#fbe3d8", "#e6dcf7", "#ffe3b3"]
-NIGHT = {("vietnam", 3), ("hawaii", 5)}
-
-
-def art(slug: str, day: int) -> str:
-    return f'<svg viewBox="0 0 340 440" preserveAspectRatio="xMidYMid slice">{day_scenes.scene(slug, day)}</svg>'
 
 
 def day_panel(trip: dict, n: int) -> str:

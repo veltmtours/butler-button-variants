@@ -1,5 +1,5 @@
-"""One drawing for each day of the sample itineraries, for the PDFs. A trip with an
-odd number of days has one more, beside its "Good to know" list.
+"""One drawing for each day of the sample itineraries, on the pages and in the PDFs. A trip
+with an odd number of days has one more, beside the "Good to know" list in its PDF.
 Same hand as trip_scenes.py: ink lines, flat brand colors. All 340x440.
 
 They show places, never a client, a hotel we booked or a named ship."""
@@ -556,6 +556,19 @@ def iceland_6() -> str:
         o += f'<g transform="translate({x} {y}) scale({s})">' + stroke("M-10 14v-10M10 14v-10", INK, 4) + p("M-20 0c-6-16 8-20 14-14 6-8 20-4 20 4 10 2 8 14-2 14h-26z", WHITE) + dot(-20, -6, 6, COAL) + "</g>"
     o += '<g transform="translate(170 366)">' + rect(-52, 26, 22, 24, INK, True, 4) + rect(30, 26, 22, 24, INK, True, 4) + p("M-46-20l12-38h68l12 38z", ORANGE) + p("M-36-22l8-28h56l8 28z", ICE) + rect(-60, -22, 120, 52, ORANGE, True, 8) + rect(-36, -64, 72, 8, PURPLE) + rect(-30, -78, 26, 14, GOLD) + rect(0, -76, 28, 12, INDIGO) + rect(-54, -8, 16, 14, GOLD) + rect(38, -8, 16, 14, GOLD) + rect(-24, 6, 48, 14, WHITE) + stroke("M-60 30h120", INK, 5) + "</g>"
     return o
+
+
+# What each day's drawing shows, for people who can't see it.
+ALT = {
+    "vietnam": ["Temple of Literature pavilion", "Turtle Tower and lanterns", "Sailboat on Ha Long Bay at night",
+                "Beach on Cat Ba Island", "Bowl of pho in Hanoi", "Mua Caves steps above a rowboat", "Plane over limestone hills"],
+    "italy": ["The Pantheon", "The Colosseum", "St. Peter’s Basilica", "Florence at sunset", "Shell painting at the Uffizi",
+              "Gondola on a Venice canal", "Painted houses in Burano", "Coffee cup and a plane over Venice"],
+    "hawaii": ["Sunset at Waikiki", "Hikers on the Diamond Head trail", "USS Arizona Memorial", "Makapuu Lighthouse and a car",
+               "Waimea waterfall and luau torches", "Sea turtle and fish", "Plane and rainbow over Oahu"],
+    "iceland": ["Bathers in the Blue Lagoon", "Geyser erupting", "Hallgrimskirkja church", "Skogafoss waterfall and rainbow",
+                "Hikers on a glacier", "Car on the road to the airport"],
+}
 
 
 def scene(slug: str, day: int) -> str:
