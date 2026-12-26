@@ -58,3 +58,40 @@
     if (kind) window.bbTrack('contact_click', { method: kind, page: location.pathname });
   }, true);
 })();
+
+/* Where this visitor came from, for the lead (same rules as veltmtours.com's
+   src/services/adSource.ts): the latest visit that arrived with campaign tags
+   or ad click ids, or from another site, kept 30 days in this browser. A plain
+   visit keeps the earlier one. The trip form sends window.bbAdSource() as
+   ad_source; the server checks it again and shows it in the trip file.
+   Nothing personal: tags and ids, the referring site's host, the page's path. */
+(function () {
+  var KEY = 'bb_ad_source', DAYS = 30;
+  var TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+    'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid', 'li_fat_id'];
+  var current = null;
+  try {
+    if (!/^\/(cc-auth|pay|settle|contribute|itinerary-view|offer-view|voucher|trip|demo|alerts\/help|concierge)(\/|$)/i.test(location.pathname)) {
+      var v = {}, n = 0, q = new URLSearchParams(location.search);
+      TAGS.forEach(function (k) { var val = (q.get(k) || '').trim(); if (val) { v[k] = val.slice(0, 200); n++; } });
+      var host = '';
+      try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, '') : ''; } catch (e) { host = ''; }
+      if (host && !/(^|\.)(butlerbutton\.co|veltmtours\.com|butler-button\.com)$/i.test(host)) { v.referrer = host; n++; }
+      if (n) {
+        v.landing_page = (location.pathname || '/').slice(0, 200);
+        v.seen_at = new Date().toISOString();
+        current = v;
+        try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* this page view only */ }
+      }
+    }
+  } catch (e) { /* old browser: nothing sent */ }
+  window.bbAdSource = function () {
+    if (current) return current;
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var at = saved && Date.parse(saved.seen_at);
+      if (saved && at && Date.now() - at <= DAYS * 864e5) return saved;
+    } catch (e) { /* nothing saved */ }
+    return undefined;
+  };
+})();

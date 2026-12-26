@@ -996,6 +996,7 @@ footer p{margin:0 0 1em}
       phone_verification: token || undefined, first_name: v.first, last_name: v.last,
       device_token: token ? undefined : readDevices()[phoneKey(v.full)],
       client_timezone: TZ || undefined,
+      ad_source: window.bbAdSource ? window.bbAdSource() : undefined,
       preferred_contact: v.pref,
       call_at: v.callAt !== null ? new Date(v.callAt).toISOString() : undefined,
       call_timezone: v.pref === 'call' ? TZ : undefined
