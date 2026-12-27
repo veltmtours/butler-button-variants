@@ -168,9 +168,9 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
    right. On a laptop the whole planner fits one screen, and the two sides
    scroll inside it. On a phone it is one column that scrolls with the page. */
 .vh .play{background:var(--bg);padding:40px 0 0;scroll-margin-top:32px}
-.vh .pl-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;margin-bottom:18px}
+.vh .pl-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-bottom:16px}
 .vh .pl-h h2{font-size:clamp(2rem,3.4vw,2.5rem)}
-.vh .pl-h p{margin:0;font-size:.98rem;color:var(--ink)}
+.vh .pl-h p{margin:0;font-size:.95rem;color:var(--ink)}
 .vh .pl{display:grid;grid-template:auto minmax(0,1fr)/372px minmax(0,1fr);height:clamp(490px,calc(100svh - 156px),740px);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.12),0 0 0 1px rgba(80,50,140,.1)}
 .vh .pts{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:2px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .vh .pt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 2px 7px;border:0;border-radius:14px;background:none;color:var(--head);font:500 .76rem/1.15 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,opacity .2s}
@@ -280,7 +280,7 @@ html{overflow-anchor:none}
 .vh .tw b{display:block;font-size:.98rem;font-weight:600;color:var(--head)}
 .vh .tw button{flex:none;border:0;background:none;padding:12px 4px;font:500 .84rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
 .vh .toplay{display:inline-flex;margin-top:26px}
-@media(max-width:1000px){.vh .pl{grid-template-columns:318px minmax(0,1fr)}.vh .pl-d{padding:18px 20px 24px}.vh .pl-f:not(.solo){grid-template-columns:minmax(0,1fr)}.vh .pl-f:not(.solo) .pl-q{width:100%}}
+@media(max-width:1000px){.vh .pl{grid-template-columns:318px minmax(0,1fr)}.vh .pl-d{padding:18px 20px 24px}.vh .pl-f:not(.solo){grid-template-columns:minmax(0,1fr)}.vh .pl .pl-q{width:100%}}
 @media(max-width:860px){
   .vh .play{padding:52px 0 0;scroll-margin-top:62px}
   .vh .pl{display:block;height:auto;overflow:visible}
@@ -298,10 +298,11 @@ html{overflow-anchor:none}
   .vh .pl-d{padding:20px 18px 18px}
   .vh .days li{grid-template-columns:minmax(0,1fr);scroll-margin:110px 0 100px}
   .vh .pl-f,.vh .pl-f.solo{display:contents}
+  .vh .has .pl-d h3{font-size:2.1rem}
   .vh .pl-w{padding:14px 18px;border-top:1px solid var(--line);background:#fff}
   .vh .pl-c{display:block;margin:0;padding:16px 18px 0;border-top:1px solid var(--line);background:#fff}
   .vh .pl-c .chips{margin:0 -18px 11px;padding:0 18px}
-  .vh .pl .pl-q{position:sticky;bottom:12px;z-index:5;width:auto;height:56px;margin:14px 14px 14px;box-shadow:0 14px 30px rgba(10,9,8,.28)}
+  .vh .pl .pl-f .pl-q{position:sticky;bottom:12px;z-index:5;width:auto;height:56px;margin:14px 14px 14px;box-shadow:0 14px 30px rgba(10,9,8,.28)}
 }
 @media(prefers-reduced-motion:reduce){.vh .days li.new,.vh .days li.hit{animation:none}.vh .bbtn i{transition:none}}
 
@@ -1294,7 +1295,7 @@ window.__ask = async function (body, online, signal) {
       w: ['Beach days', 'Food and wine', 'Nature and hikes', 'Museums and history', 'City breaks', 'Rest and spa'] }
   ];
   var STYLES = ['Good value', 'Comfortable', 'Something special'];
-  var QUICK = ['Slower pace', 'More food', 'More nature', 'Fewer crowds', 'Kid friendly', 'One more night'];
+  var QUICK = ['Slower pace', 'More food', 'Fewer crowds', 'Kid friendly', 'One more night'];
   var KEY = 'bb_trip_idea';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var listeners = [], spinning = false, started = false;
@@ -1491,7 +1492,7 @@ window.__ask = async function (body, online, signal) {
     $('tp-stop').hidden = !work;
     $('tp-undo').hidden = !!work || !before;
     $('tp-status').hidden = !$('tp-say').textContent;
-    $('tp-ask').placeholder = day ? 'What should be different on day ' + day + '?' : 'Change anything, in your words';
+    $('tp-ask').placeholder = day ? 'What should change?' : 'Change anything, in your words';
     $('tp-askgo').textContent = day ? 'Change day ' + day : 'Change';
   }
   function done() { save(); listeners.forEach(function (f) { f(); }); }
