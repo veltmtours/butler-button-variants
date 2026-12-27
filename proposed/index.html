@@ -323,15 +323,38 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .mailb h4{margin:0;font:400 1.7rem/1.1 var(--serif)}
 .vh .mailb h4:focus{outline:0}
 .vh .mailb p{margin:6px 0 0;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
-.vh .mailb .pl-ci{margin-top:13px;max-width:460px}
-.vh .mailb .pl-ci button{border-color:var(--head);background:var(--head);color:#fff}
-.vh .mailb .pl-ci button:hover:not(:disabled){background:#2a2622}
+.vh .mailb-w{list-style:none;margin:16px 0 0;padding:0;max-width:520px}
+.vh .mailb-w>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px}
+.vh .mailb-w>li[hidden]{display:none}
+.vh .mailb-w>li+li{margin-top:16px}
+.vh .mailb-w>li>*{grid-column:2;min-width:0}
+.vh .mailb-w>li>.mailb-n{grid-area:1/1/9/2;font:italic 400 1.7rem/1 var(--serif);color:var(--accent)}
+.vh .mailb-w label.mailb-l{font-size:.92rem;font-weight:600;line-height:1.7rem}
+.vh .mailb-w .tel{display:flex;gap:8px;margin:5px 0 0}
+.vh .mailb-w .fi{height:50px}
+.vh .mailb-w .tel select.fi{width:7.4rem}
+.vh .mailb-w>li>.fi{margin-top:5px}
+.vh .mailb-w .mailb-c{justify-self:start}
+.vh .mailb .mailb-h{margin:7px 0 0;font-size:.86rem;color:var(--ink)}
+.vh .mailb .mailb-e{margin:7px 0 0}
+.vh .mailb-go{display:flex;align-items:center;justify-content:center;width:100%;max-width:520px;height:54px;margin:18px 0 0;padding:0 24px;border:0;border-radius:99px;background:var(--head);color:#fff;font:600 1rem Inter,system-ui,sans-serif;cursor:pointer}
+.vh .mailb-go:hover:not(:disabled){background:#2a2622}
+.vh .mailb-go:disabled{opacity:.6;cursor:default}
+.vh .mailb .mailb-s+.mailb-s{margin-top:8px}
+@media (max-width:560px){
+  .vh .mailb{padding:20px 16px 18px}
+  .vh .mailb-w>li{grid-template-columns:20px minmax(0,1fr);gap:0 8px}
+  .vh .mailb-w>li>*{grid-column:1/-1}
+  .vh .mailb-w>li>.mailb-n{grid-area:1/1}
+  .vh .mailb-w>li>.mailb-l{grid-area:1/2}
+  .vh .mailb-w .tel select.fi{width:5.9rem;padding:0 6px}
+}
 .vh .mailb .mailb-e{color:var(--bad)}
 .vh .mailb .mailb-e:empty{display:none}
 .vh .mailb-e button,.vh .mailb p button{border:0;background:none;padding:8px 2px;margin:-8px 0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
 .vh .mailb-c{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font-size:.92rem;cursor:pointer}
 .vh .mailb-c input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
-.vh .mailb .mailb-s{margin:0;font-size:.82rem;color:var(--ink)}
+.vh .mailb .mailb-s{margin:12px 0 0;max-width:520px;font-size:.82rem;color:var(--ink)}
 .vh .mailb-s a{color:inherit}
 .vh .pl-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:end;padding:12px 20px 14px;border-top:1px solid var(--line);background:#fff}
 .vh .pl-w{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:0;font-size:.92rem;line-height:1.4;color:var(--ink)}
@@ -833,7 +856,7 @@ footer p{margin:0 0 1em}
               <svg class="art tix-s" id="tp-art" viewBox="0 0 420 220" aria-hidden="true"></svg>
               <h3 id="tp-name"></h3>
               <p class="tix-m" id="tp-meta"></p>
-              <button type="button" class="chip getpdf" id="tp-pdf" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Email me the PDF</button>
+              <button type="button" class="chip getpdf" id="tp-pdf" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download itinerary</button>
               <ul class="heard" id="tp-heard"></ul>
               <p class="tix-n" id="tp-season"></p>
               <ol class="rt" id="tp-route" aria-label="Stops"></ol>
@@ -842,17 +865,35 @@ footer p{margin:0 0 1em}
               <ol class="days" id="tp-days"></ol>
               <dl class="pl-x" id="tp-extra"></dl>
               <form class="mailb" id="tp-mail" novalidate hidden>
-                <h4 id="tp-mailh" tabindex="-1">Keep this plan</h4>
+                <h4 id="tp-mailh" tabindex="-1">Download itinerary</h4>
                 <p id="tp-mailp" role="status"></p>
                 <div class="mailb-f">
-                  <div class="pl-ci">
-                    <label class="sr" for="tp-email">Your email</label>
-                    <input id="tp-email" class="fi" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="Your email" aria-describedby="tp-maile">
-                    <button type="submit" id="tp-mailgo">Send it</button>
-                  </div>
-                  <p class="mailb-e" id="tp-maile" role="alert"></p>
-                  <label class="mailb-c"><input type="checkbox" id="tp-ideasok"><span>Also email me trip ideas now and then</span></label>
-                  <p class="mailb-s">A planner may write to you about this plan. <a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+                  <ol class="mailb-w">
+                    <li id="tp-byphone">
+                      <span class="mailb-n" aria-hidden="true">1</span>
+                      <label class="mailb-l" for="tp-phone">On your phone</label>
+                      <div class="tel">
+                        <select id="tp-cc" class="fi" aria-label="Country code"></select>
+                        <input id="tp-phone" class="fi" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="Mobile number" aria-describedby="tp-phonee tp-phoneh">
+                      </div>
+                      <p class="mailb-e" id="tp-phonee" role="alert"></p>
+                      <p class="mailb-h" id="tp-phoneh"></p>
+                      <label class="mailb-c" id="tp-ideasphl" hidden><input type="checkbox" id="tp-ideasph"><span></span></label>
+                    </li>
+                    <li id="tp-bymail">
+                      <span class="mailb-n" aria-hidden="true">2</span>
+                      <label class="mailb-l" for="tp-email">By email</label>
+                      <input id="tp-email" class="fi" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="Your email" aria-describedby="tp-maile tp-mailhint">
+                      <p class="mailb-e" id="tp-maile" role="alert"></p>
+                      <p class="mailb-h" id="tp-mailhint">You get the PDF and your private link.</p>
+                      <label class="mailb-c" id="tp-ideasokl" hidden><input type="checkbox" id="tp-ideasok"><span>Also email me trip ideas now and then</span></label>
+                    </li>
+                  </ol>
+                  <p class="mailb-e" id="tp-senderr" role="alert"></p>
+                  <button type="submit" class="mailb-go" id="tp-mailgo">Send my itinerary</button>
+                  <!-- Shown for +1 numbers. The server saves the same words with the number (PLAN_SMS_CONSENT in planEmail.ts). -->
+                  <p class="mailb-s" id="tp-smsok" hidden>By tapping "Send my itinerary", you agree to receive text messages, including automated messages, from VELTM Inc. about your trip plan. If you tick the box for trip ideas, that includes recurring marketing texts. Consent is not a condition of purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</p>
+                  <p class="mailb-s"><span id="tp-planner">A planner may write to you about this plan.</span> <a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
                 </div>
               </form>
               <p class="tix-n" id="tp-tip"></p>
@@ -1498,61 +1539,105 @@ footer p{margin:0 0 1em}
     $('tp-ask').placeholder = day ? 'What should change?' : 'Change anything, in your words';
     $('tp-askgo').textContent = day ? 'Change day ' + day : 'Change';
   }
-  /* The plan as a PDF, by email: the address is asked for once there is a plan
-     to send. The server (trip-plan-email) sends only plans it drafted itself,
-     and the link in the email confirms the address when it is opened. */
-  var post = { busy: false, to: '', sig: '', error: '', fix: '' };
+  /* "Download itinerary": the plan goes to a phone, an email address or both.
+     US and Canada numbers get a text with the private link (texts can't carry
+     files yet), other numbers a WhatsApp with the link and the PDF. The server
+     (trip-plan-email) sends only plans it drafted itself, and each link
+     confirms its own number or address when it is opened. */
+  var post = { busy: false, sig: '', got: [], by: {}, error: {}, fix: '', unsure: false };
   var TYPOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com', 'icoud.com': 'icloud.com' };
+  var GO = 'Send my itinerary';
+  function typedPhone() {
+    var P = window.bbPhone, raw = $('tp-phone').value.trim();
+    if (!raw || !P || $('tp-byphone').hidden) return null;
+    var n = P.parse($('tp-cc').value, raw);
+    return { full: n.full, us: n.cc === '1', problem: P.problem($('tp-cc').value, raw) };
+  }
   function mail(g) {
-    var box = $('tp-mail'), sent = !!g && !!post.to && post.sig === g.sig, p = $('tp-mailp');
+    var box = $('tp-mail'), same = !!g && post.sig === g.sig, sent = same && post.got.length > 0, p = $('tp-mailp');
     box.hidden = !g || !!work;
     if (box.hidden) return;
-    $('tp-pdf').lastChild.textContent = sent ? 'Sent to your email' : 'Email me the PDF';
-    $('tp-mailh').textContent = sent ? 'It’s on its way' : 'Keep this plan';
-    box.querySelector('.mailb-f').hidden = sent;
-    p.textContent = sent ? 'We sent the PDF and your private link to ' + post.to + '. Not there in a minute? Look in spam. '
-      : post.to ? 'You changed the plan since we emailed it. Want the new one too?' : 'We’ll email you the PDF, and a private link to open it any time.';
-    if (sent) { var b = el('button', '', 'Use another email'); b.type = 'button'; b.onclick = function () { post.to = ''; post.sig = ''; mail(plan()); $('tp-email').focus(); }; p.appendChild(b); }
-    $('tp-mailgo').disabled = post.busy; $('tp-mailgo').textContent = post.busy ? 'Sending…' : 'Send it';
-    var e = $('tp-maile'); e.textContent = post.error;
+    var left = sent && (post.error.phone || post.error.email || post.error.all || post.busy || post.fix || post.unsure && !post.by.email);
+    $('tp-pdf').lastChild.textContent = sent ? 'Itinerary sent' : 'Download itinerary';
+    $('tp-mailh').textContent = sent ? 'It’s on its way' : 'Download itinerary';
+    box.querySelector('.mailb-f').hidden = sent && !left;
+    // What already went stays out of the way while the other one is put right.
+    $('tp-byphone').hidden = sent && !!post.by.phone;
+    $('tp-bymail').hidden = sent && !!post.by.email;
+    p.textContent = sent ? post.got.join(' ') + ' '
+      : post.got.length ? 'You changed the plan since we sent it. Want the new one too?' : 'Add your phone, your email, or both. We’ll send it right away.';
+    if (sent && !left) { var b = el('button', '', 'Send it somewhere else'); b.type = 'button'; b.onclick = function () { post.got = []; post.by = {}; post.sig = ''; post.unsure = false; $('tp-phone').value = $('tp-email').value = ''; $('tp-ideasph').checked = $('tp-ideasok').checked = false; mail(plan()); $('tp-phone').focus(); }; p.appendChild(b); }
+    hints();
+    $('tp-mailgo').disabled = post.busy; $('tp-mailgo').textContent = post.busy ? 'Sending…' : GO;
+    $('tp-phonee').textContent = post.error.phone || ''; $('tp-senderr').textContent = post.error.all || '';
+    var e = $('tp-maile'); e.textContent = post.error.email || '';
     if (post.fix) {
       e.textContent = 'Did you mean ';
       var y = el('button', '', post.fix); y.type = 'button'; y.onclick = function () { $('tp-email').value = post.fix; post.fix = ''; sendMail(true); };
       var n = el('button', '', 'No, send it'); n.type = 'button'; n.onclick = function () { post.fix = ''; sendMail(true); };
       e.appendChild(y); e.appendChild(document.createTextNode('? ')); e.appendChild(n);
     }
-    if (post.error || post.fix) e.scrollIntoView({ block: 'nearest' });
-    $('tp-email').setAttribute('aria-invalid', post.error ? 'true' : 'false');
+    var bad = post.error.phone ? $('tp-phonee') : post.error.email || post.fix ? e : post.error.all ? $('tp-senderr') : null;
+    if (bad) bad.scrollIntoView({ block: 'nearest' });
+    $('tp-phone').setAttribute('aria-invalid', post.error.phone ? 'true' : 'false');
+    $('tp-email').setAttribute('aria-invalid', post.error.email ? 'true' : 'false');
+  }
+  /** The lines that depend on what is typed: how it will arrive, and what they agree to. */
+  function hints() {
+    var ph = typedPhone(), us = ph ? ph.us : $('tp-cc').value === '+1';
+    $('tp-phoneh').textContent = us ? 'You get a text with your private link. The PDF is one tap away.' : 'You get a WhatsApp with the PDF and your private link.';
+    $('tp-ideasphl').hidden = !ph;
+    $('tp-ideasphl').lastChild.textContent = us ? 'Also text me trip ideas now and then' : 'Also WhatsApp me trip ideas now and then';
+    $('tp-ideasokl').hidden = !$('tp-email').value.trim();
+    $('tp-smsok').hidden = !(ph && us);
+    $('tp-planner').textContent = 'A planner may write to you about this plan.' + (ph && !us ? ' Reply STOP and we won’t message you again.' : '');
   }
   function sendMail(sure) {
-    var g = plan(), at = t.place, input = $('tp-email'), to = input.value.trim(), host = to.split('@')[1], sig = g && g.sig;
+    var g = plan(), at = t.place, ph = typedPhone(), input = $('tp-email'), to = $('tp-bymail').hidden ? '' : input.value.trim(), host = to.split('@')[1], sig = g && g.sig, er = {};
     if (!g || work || post.busy) return;
-    post.error = ''; post.fix = '';
-    if (!/^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,24}$/.test(to)) post.error = 'That email doesn’t look right. Please check it.';
+    post.fix = '';
+    if (ph && ph.problem) er.phone = ph.problem;
+    if (to && !/^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,24}$/.test(to)) er.email = 'That email doesn’t look right. Please check it.';
     else if (!sure && host && TYPOS[host.toLowerCase()]) post.fix = to.split('@')[0] + '@' + TYPOS[host.toLowerCase()];
-    else if (!sig) post.error = 'This plan is from an earlier visit. Press “Plan it again” first, then email it.';
-    if (post.error || post.fix) { mail(g); if (post.error) input.focus(); return; }
+    if (!ph && !to) er.all = 'Add a mobile number or an email, and we’ll send it there.';
+    else if (!sig) er.all = 'This plan is from an earlier visit. Press “Plan it again” first, then send it.';
+    post.error = er;
+    if (er.phone || er.email || er.all || post.fix) { mail(g); (er.phone || (er.all && !$('tp-byphone').hidden) ? $('tp-phone') : er.email || er.all ? input : $('tp-maile').querySelector('button')).focus(); return; }
+    if (post.sig !== sig) { post.got = []; post.by = {}; post.unsure = false; }
     post.busy = true; mail(g);
-    var api = window.bbApi, ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 30000), ideasOk = $('tp-ideasok').checked;
+    var api = window.bbApi, ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
+    var ideasPh = !!ph && $('tp-ideasph').checked, ideasOk = !!to && $('tp-ideasok').checked;
     fetch(api.base + '/trip-plan-email', {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', 'apikey': api.anon, 'Authorization': 'Bearer ' + api.anon },
-      body: JSON.stringify({ email: to, ideas_ok: ideasOk, trip_idea: gather(), sig: sig, ad_source: window.bbAdSource ? window.bbAdSource() : undefined, source_url: location.href })
+      body: JSON.stringify({ phone: ph ? ph.full : undefined, ideas_phone: ideasPh, email: to || undefined, ideas_ok: ideasOk, trip_idea: gather(), sig: sig, ad_source: window.bbAdSource ? window.bbAdSource() : undefined, source_url: location.href })
     }).then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { return { ok: res.ok && b.ok, body: b }; }); }, function () { return { ok: false, body: {} }; }).then(function (r) {
       clearTimeout(timer); post.busy = false;
-      if (r.ok) { post.to = to; post.sig = sig; t.ref = r.body.ref || ''; save(); track('plan_pdf_sent', { place: at, nights: nights(), ideas: ideasOk }); }
-      else { post.error = r.body.message || 'That didn’t send. Check your connection and try again.'; track('plan_pdf_failed', { reason: r.body.error || 'offline' }); }
+      var b = r.body, went = r.ok ? b.sent || [] : [];
+      post.error = b.problems ? { phone: b.problems.phone, email: b.problems.email } : r.ok ? {} : { all: b.message || 'That didn’t send. Check your connection and try again.' };
+      if (r.ok) {
+        post.sig = sig; t.ref = b.ref || ''; save();
+        // A text can still be stopped by the phone company, so it is only called sent once it arrived.
+        if (went[0] && went[0] !== 'email') {
+          var how = went[0] === 'sms' ? (b.pending ? 'We’re texting' : 'We texted') + ' your private link to ' + ph.full : (b.pending ? 'We’re sending' : 'We sent') + ' the PDF and your private link to ' + ph.full + ' on WhatsApp';
+          post.by.phone = 1; post.unsure = !!b.pending;
+          post.got.push(how + '.' + (b.pending && went.length < 2 ? ' Not there in a minute? Use your email instead.' : ''));
+        }
+        if (went.indexOf('email') !== -1) { post.by.email = 1; post.got.push('We emailed the PDF and your private link to ' + to + '. Not there in a minute? Look in spam.'); }
+        track('plan_pdf_sent', { place: at, nights: nights(), by: went.join('+'), ideas: ideasPh || ideasOk });
+      } else track('plan_pdf_failed', { reason: b.error || 'offline' });
       mail(plan());
       if (r.ok && plan() && plan().sig === sig) $('tp-mailh').focus({ preventScroll: true });
     });
   }
   $('tp-mail').onsubmit = function (e) { e.preventDefault(); sendMail(); };
+  ['tp-cc', 'tp-phone', 'tp-email'].forEach(function (id) { $(id).addEventListener(id === 'tp-cc' ? 'change' : 'input', hints); });
   $('tp-pdf').onclick = function () {
     var box = $('tp-mail'), s = $('tp-scroll');
     track('plan_pdf_opened', { place: t.place });
     if (narrow()) box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     else s.scrollTo({ top: box.offsetTop - 20, behavior: calm ? 'auto' : 'smooth' });
-    (post.to && plan() && post.sig === plan().sig ? $('tp-mailh') : $('tp-email')).focus({ preventScroll: true });
+    (box.querySelector('.mailb-f').hidden ? $('tp-mailh') : $('tp-byphone').hidden ? $('tp-email') : $('tp-phone')).focus({ preventScroll: true });
   };
   function done() { save(); listeners.forEach(function (f) { f(); }); }
 
@@ -1769,7 +1854,7 @@ footer p{margin:0 0 1em}
   window.bbTrip = {
     /** What goes with the request, or undefined when there is no trip (or it was taken off the form). */
     payload: function () { return (!t.place && !t.who && t.mode !== 'book') || t.off ? undefined : gather(); },
-    /** The plan they had emailed to them, so the request and that email are tied together. */
+    /** The itinerary they had sent to them, so the request and that number or address are tied together. */
     ref: function () { return t.ref || undefined; },
     line: function () { return { name: t.place || t.other.trim() || !WHO[t.who] ? name() : WHO[t.who].t, meta: meta() + (plan() ? ' · day by day' : ''), art: (place(t.place) || place(ELSE)).d }; },
     remove: function () { t.off = true; done(); },
@@ -1878,6 +1963,8 @@ footer p{margin:0 0 1em}
     return null;
   }
 
+  window.bbPhone = { parse: parsePhone, problem: numberProblem }; // the planner above checks numbers the same way
+
   function cleanNamePart(raw) {
     return String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
   }
@@ -1924,6 +2011,7 @@ footer p{margin:0 0 1em}
     var o = document.createElement('option');
     o.value = c[0]; o.textContent = c[1] + ' ' + c[0];
     el.cc.appendChild(o);
+    $('tp-cc').appendChild(o.cloneNode(true));
   });
 
   // idle | code (waiting for the code) | sending | sent | error
