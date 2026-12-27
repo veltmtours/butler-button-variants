@@ -183,9 +183,9 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .play{background:var(--bg);padding:84px 0 0;scroll-margin-top:52px}
 .vh .play-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 56px;align-items:center;margin-bottom:34px}
 .vh .play-h p:last-child{margin:16px 0 0;font-size:1.08rem;max-width:31em}
-.vh .bbtn{display:flex;flex-direction:column;align-items:center;gap:12px;border:0;background:none;padding:0;cursor:pointer;color:var(--head);font:500 1rem Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.vh .bbtn{display:flex;flex-direction:column;align-items:center;gap:22px;border:0;background:none;padding:0;cursor:pointer;color:var(--head);font:500 1rem Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .vh .bbtn i{position:relative;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:#2b1b52;box-shadow:0 10px 0 #17092f,0 24px 40px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585;transition:transform .12s,box-shadow .12s}
-.vh .bbtn img{width:84px;height:84px;border-radius:50%}
+.vh .bbtn img{width:92px;height:92px;clip-path:inset(5% round 26%)}
 .vh .bbtn:hover i{transform:translateY(2px);box-shadow:0 8px 0 #17092f,0 20px 34px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585}
 .vh .bbtn:active i,.vh .bbtn.on i{transform:translateY(9px);box-shadow:0 1px 0 #17092f,0 8px 16px rgba(43,27,82,.3),inset 0 0 0 7px #6b46c1}
 .vh .bbtn:focus-visible{outline:0}
@@ -208,6 +208,7 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .pts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .vh .pt{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:16px 6px 13px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--head);font:400 1.22rem/1.05 var(--serif);cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,opacity .2s}
 .vh .pt svg{width:46px;height:46px}
+.vh .pt:last-child{grid-column:span 3;flex-direction:row;justify-content:center;gap:14px}
 .vh .pt[aria-pressed=true]{background:var(--lav);border-color:var(--head);box-shadow:0 0 0 2px rgba(107,70,193,.18)}
 .vh .pt.off{opacity:.5}
 .vh .pt.off[aria-pressed=true],.vh .pt.off:hover,.vh .pt.off:focus-visible{opacity:1}
@@ -250,19 +251,22 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .tix-0 p{margin:12px auto 0;max-width:22em;color:var(--mute)}
 .vh .again{display:block;margin:14px auto 0;border:0;background:none;padding:10px;font:500 .92rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
 .vh .tbar{display:none}
-/* the trip, shown on the form it will be sent with */
+/* the trip, shown on the form it will be sent with. The form sits above the
+   board, so the script holds the page still when this box comes or goes. */
+html{overflow-anchor:none}
 .vh .tw{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;border-radius:16px;background:var(--lav)}
 .vh .tw .art{flex:none;width:44px;height:44px;padding:5px;border-radius:12px;background:#fff}
 .vh .tw p{margin:0;flex:1;min-width:0;font-size:.86rem;line-height:1.35;color:var(--ink)}
 .vh .tw b{display:block;font-size:.98rem;font-weight:600;color:var(--head)}
 .vh .tw button{flex:none;border:0;background:none;padding:12px 4px;font:500 .84rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
 .vh .toplay{display:inline-flex;margin-top:26px}
-@media(max-width:1000px){.vh .play-g{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}.vh .pts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.vh .play-g{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}.vh .pts{grid-template-columns:repeat(3,minmax(0,1fr))}.vh .pt:last-child{grid-column:span 2}}
 @media(max-width:860px){
   .vh .play{padding:56px 0 0;scroll-margin-top:100px}
   .vh .play-g{grid-template-columns:minmax(0,1fr)}
   .vh .tix{position:static;scroll-margin-top:116px}
   .vh .pts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vh .pt:last-child{grid-column:span 3}
   .vh .tbar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:8px 8px 8px 20px;border-radius:999px;background:var(--head);color:#fff;font-size:.95rem;text-decoration:none;box-shadow:0 14px 30px rgba(10,9,8,.28)}
   .vh .tbar[hidden]{display:none}
   .vh .tbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -272,10 +276,11 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
   .vh .play-h{grid-template-columns:minmax(0,1fr);justify-items:start}
   .vh .bbtn{flex-direction:row;gap:18px;text-align:left;font-size:1.1rem}
   .vh .bbtn i{width:96px;height:96px}
-  .vh .bbtn img{width:62px;height:62px}
+  .vh .bbtn img{width:67px;height:67px}
   .vh .board{padding:22px 18px}
   .vh .months{grid-template-columns:repeat(4,minmax(0,1fr))}
   .vh .pts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .vh .pt:last-child{grid-column:span 2}
   .vh .tix-b{padding:20px 18px 22px}
 }
 @media(prefers-reduced-motion:reduce){.vh .rt li.new{animation:none}.vh .bbtn i{transition:none}}
@@ -1056,7 +1061,9 @@ footer p{margin:0 0 1em}
     if (!p) return BACK.none;
     var night = p.n === 'Iceland' && t.month && (t.month >= 9 || t.month <= 3); // aurora season
     // The drawings stand on y = 41 of 48; scaled to stand on the landscape's ground.
-    return BACK[night ? 'night' : p.b] + '<g transform="translate(130 ' + (p.b === 'sea' ? 40 : 46) + ') scale(3.3)" stroke-width="1.1"'
+    var back = BACK[night ? 'night' : p.b];
+    if (/<circle class="f"/.test(p.d)) back = back.replace(/^<circle class="f"[^>]*>/, ''); // one sun is enough
+    return back + '<g transform="translate(130 ' + (p.b === 'sea' ? 40 : 46) + ') scale(3.3)" stroke-width="1.1"'
       + (night ? ' stroke="#fff"' : '') + '>' + p.d + '</g>';
   }
 
@@ -1723,7 +1730,11 @@ footer p{margin:0 0 1em}
   if (window.bbTrip) {
     window.bbTrip.onchange(function () {
       var box = $('vh-trip'), on = !!window.bbTrip.payload(), l = window.bbTrip.line();
-      show(box, on);
+      if (box.hidden === on) {
+        var board = $('build'), was = board.getBoundingClientRect().top;
+        show(box, on);
+        if (was < window.innerHeight / 2) window.scrollBy({ top: board.getBoundingClientRect().top - was, behavior: 'instant' });
+      }
       if (!on) return;
       box.querySelector('svg').innerHTML = l.art;
       box.querySelector('b').textContent = 'With your trip: ' + l.name;

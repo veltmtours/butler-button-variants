@@ -1244,7 +1244,7 @@ class TripRequestPage(unittest.TestCase):
     def test_the_board_opens_from_the_samples_it_knows(self) -> None:
         places = set(re.findall(r"\{ n: '([^']+)', best: '", self.html))
         self.assertEqual(len(places), 13)
-        for name in re.findall(r'data-(?:build|sample)="([^"'+]+)"', self.html):
+        for name in re.findall(r'data-(?:build|sample)="(\w[^"]*)"', self.html):
             self.assertIn(name, places)
 
     def test_call_times_and_the_email_box_use_the_same_api(self) -> None:
