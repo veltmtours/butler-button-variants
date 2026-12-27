@@ -28,6 +28,7 @@ const REAL = [
   ['Mexico', 'mexico_2', /chichen itza/i], ['Mexico', 'mexico_3', /tulum|akumal/i], ['Mexico', 'mexico_4', /isla mujeres|catamaran/i], ['Mexico', 'mexico_1', /cancun.*beach|beach.*cancun/i],
 ];
 const ANY = [
+  ['any_fun', /\b(disney\w*|universal studios|theme park\w*|amusement park\w*|legoland|roller ?coaster\w*|coasters?|ferris wheel|fun ?fair|water ?park|fuji-q)\b/gi], ['any_snow', /\b(snow\w*|ski|skiing|alpine|sledding|ice hotel)\b/gi],
   ['any_boat', /\b(boat|cruise|sail\w*|ferry|kayak\w*|catamaran|island hop\w*)\b/gi], ['any_beach', /\b(beach\w*|swim\w*|snorkel\w*|surf\w*|pool|lagoon)\b/gi], ['any_hike', /\b(hike\w*|hiking|trail\w*|gorge|footpath|mountain\w*|volcano|glacier|summit|waterfall\w*|national park|canyon|safari)\b/gi],
   ['any_park', /\b(garden\w*|park|zoo|farm|picnic|forest|vineyard\w*|winery)\b/gi], ['any_museum', /\b(museum\w*|galler\w*|cathedral\w*|church\w*|temple\w*|palace\w*|castle|mosque|ruins|monument\w*)\b/gi], ['any_market', /\b(market\w*|food tour|street food|shop\w*|souk\w*|bazaar)\b/gi],
   ['any_train', /\b(train|rail\w*|tram)\b/gi], ['any_drive', /\b(drive|driving|road trip|road|rental car)\b/gi], ['any_dinner', /\b(dinner|supper|celebrat\w*|toast|wine tasting)\b/gi], ['any_rest', /\b(rest|slow|free day|easy|spa|coffee|breakfast|quiet)\b/gi], ['any_town', /\b(old town|town|village\w*|square|quarter|streets)\b/gi], ['any_city', /\b(city|downtown|skyline|neighborhood)\b/gi],
@@ -40,7 +41,7 @@ export function pickArt(days, country = '') {
   const used = {}, here = REAL.filter(([c]) => new RegExp(c, 'i').test(country)), order = days.map((_, i) => i), out = [];
   for (const i of order) { const d = days[i], all = `${d.place} ${d.title} ${d.text}`, real = here.find(([, id, re]) => !used[id] && re.test(`${d.place} ${d.title}`)) ?? here.find(([, id, re]) => !used[id] && re.test(all)); if (real) { used[real[1]] = 1; out[i] = real[1]; } }
   for (const i of order) { if (out[i]) continue; const d = days[i]; let best = i === 0 ? 'any_arrive' : i === days.length - 1 && days.length > 1 ? 'any_leave' : null, top = -1e9;
-    if (!best) ANY.forEach(([id, re], k) => { const inland = id === 'any_beach' && /\b(lake|river)\b/i.test(`${d.place} ${d.title} ${d.text}`), n = inland ? 0 : count(d.title, re) * 4 + count(d.text, re), s = n - (used[id] ?? 0) * 6 - k * 0.01 - (n || PLAIN.includes(id) ? 0 : 20); if (s > top) { top = s; best = id; } });
+    if (!best) ANY.forEach(([id, re], k) => { const inland = id === 'any_beach' && /\b(lake|river)\b/i.test(`${d.place} ${d.title} ${d.text}`), n = inland ? 0 : count(d.title, re) * 4 + count(d.text, re), s = n - (used[id] ?? 0) * 6 - (id === out[i - 1] || id === out[i - 2] ? 8 : 0) - k * 0.01 - (n || PLAIN.includes(id) ? 0 : 20); if (s > top) { top = s; best = id; } });
     used[best] = (used[best] ?? 0) + 1; out[i] = best; }
   return out;
 }
