@@ -249,7 +249,9 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .tix-0{padding:34px 26px 38px;text-align:center}
 .vh .tix-0 h3{font-size:2.1rem}
 .vh .tix-0 p{margin:12px auto 0;max-width:22em;color:var(--mute)}
-.vh .again{display:block;margin:14px auto 0;border:0;background:none;padding:10px;font:500 .92rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
+.vh .again{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:12px 0 0}
+.vh .again button{border:0;background:none;padding:12px 6px;font:500 .92rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
+.vh #tp-edit{display:none}
 .vh .tbar{display:none}
 /* the trip, shown on the form it will be sent with. The form sits above the
    board, so the script holds the page still when this box comes or goes. */
@@ -269,6 +271,8 @@ html{overflow-anchor:none}
   .vh .pt:last-child{grid-column:span 3}
   .vh .tbar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:8px 8px 8px 20px;border-radius:999px;background:var(--head);color:#fff;font-size:.95rem;text-decoration:none;box-shadow:0 14px 30px rgba(10,9,8,.28)}
   .vh .tbar[hidden]{display:none}
+  .vh #tp-edit{display:block}
+  .vh #tp-mine{scroll-margin-top:100px}
   .vh .tbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vh .tbar b{flex:none;padding:10px 16px;border-radius:999px;background:var(--mark);font-weight:500}
 }
@@ -706,7 +710,7 @@ footer p{margin:0 0 1em}
             <ul class="ws" id="tp-list"></ul>
             <p class="tix-n" id="tp-tip"></p>
             <a class="gs" href="#plan" data-plan id="tp-send" style="text-decoration:none"><span>Send it to my planner, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <button type="button" class="again" id="tp-clear">Start again</button>
+            <p class="again"><button type="button" id="tp-edit">Change it</button><button type="button" id="tp-more">Another idea</button><button type="button" id="tp-clear">Start again</button></p>
           </div>
         </div>
       </div>
@@ -1203,7 +1207,8 @@ footer p{margin:0 0 1em}
   button($('tp-months'), 'chip any', 0, 'Not sure yet', function () { t.month = 0; touch(); });
   PLACES.forEach(function (p) { button($('tp-places'), 'pt', p.n, icon(p) + '<span>' + p.n + '</span>', function () { if (spinning) return; pick(p.n, 'visitor'); touch(); if (p.n === ELSE) $('tp-else').focus(); }); });
   STYLES.forEach(function (s) { button($('tp-style'), 'chip', s, s, function () { t.style = t.style === s ? '' : s; touch(); }).setAttribute('data-k', s); });
-  $('tp-go').onclick = surprise;
+  $('tp-go').onclick = $('tp-more').onclick = surprise;
+  $('tp-edit').onclick = function () { show($('tp-mine')); };
   $('tp-else').oninput = function () { t.other = this.value; t.off = false; begin('board'); card(place(t.place)); done(); };
   $('tp-note').oninput = function () { t.note = this.value; t.off = false; begin('board'); done(); };
   $('tp-clear').onclick = function () { t = blank(); $('tp-got').textContent = 'Press for an idea'; draw(); show($('build')); };
