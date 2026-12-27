@@ -206,6 +206,9 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .pl-go{display:flex;align-items:center;gap:14px;padding:12px 20px 14px;border-top:1px solid var(--line)}
 .vh .pl .gs{height:50px;margin:0;text-decoration:none}
 .vh .pl .gs .arr{width:36px;height:36px;padding:10px}
+.vh .pl .gs.alt{background:#fff;color:var(--head);box-shadow:inset 0 0 0 1px rgba(10,9,8,.28)}
+.vh .pl .gs.alt:hover{background:var(--lav)}
+.vh .pl .gs.alt .arr{background:var(--lav);color:var(--head)}
 .vh .bbtn{display:flex;flex-direction:column;align-items:center;gap:20px;border:0;background:none;padding:0;cursor:pointer;color:var(--head);font:500 1.05rem Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .vh .bbtn i{display:grid;place-items:center;width:124px;height:124px;border-radius:50%;background:#2b1b52;box-shadow:0 10px 0 #17092f,0 24px 40px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585;transition:transform .12s,box-shadow .12s}
 .vh .bbtn img{width:86px;height:86px;clip-path:inset(5% round 26%)}
@@ -257,10 +260,10 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .pl-w{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:0;font-size:.92rem;line-height:1.4;color:var(--ink)}
 .vh .pl-w .ic{flex:none;width:18px;height:18px;color:var(--mark)}
 .vh .pl-w.bad{color:var(--bad)}
-.vh .pl-c{min-width:0;margin:0}
-.vh .pl-c .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 9px}
+.vh .pl-c{display:contents}
+.vh .pl-c .chips{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .vh .pl-c .chip{flex:none}
-.vh .pl-ci{display:flex;gap:8px}
+.vh .pl-ci{display:flex;gap:8px;min-width:0}
 .vh .pl-ci .fi{flex:1;height:50px}
 .vh .pl-ci button{flex:none;height:50px;padding:0 18px;border:1px solid rgba(10,9,8,.28);border-radius:12px;background:#fff;color:var(--head);font:500 .95rem Inter,system-ui,sans-serif;cursor:pointer}
 .vh .pl-ci button:hover:not(:disabled){background:var(--lav)}
@@ -296,7 +299,8 @@ html{overflow-anchor:none}
   .vh .days li{grid-template-columns:minmax(0,1fr);scroll-margin:110px 0 100px}
   .vh .pl-f,.vh .pl-f.solo{display:contents}
   .vh .pl-w{padding:14px 18px;border-top:1px solid var(--line);background:#fff}
-  .vh .pl-c{padding:16px 18px 0;border-top:1px solid var(--line);background:#fff}
+  .vh .pl-c{display:block;margin:0;padding:16px 18px 0;border-top:1px solid var(--line);background:#fff}
+  .vh .pl-c .chips{margin:0 -18px 11px;padding:0 18px}
   .vh .pl .pl-q{position:sticky;bottom:12px;z-index:5;width:auto;height:56px;margin:14px 14px 14px;box-shadow:0 14px 30px rgba(10,9,8,.28)}
 }
 @media(prefers-reduced-motion:reduce){.vh .days li.new,.vh .days li.hit{animation:none}.vh .bbtn i{transition:none}}
@@ -763,7 +767,7 @@ footer p{margin:0 0 1em}
               <div class="chips" id="tp-quick" role="group" aria-label="Quick changes"></div>
               <div class="pl-ci">
                 <label class="sr" for="tp-ask">What would you change?</label>
-                <input id="tp-ask" class="fi" type="text" maxlength="200" autocomplete="off" placeholder="Change anything: a beach day, one more night">
+                <input id="tp-ask" class="fi" type="text" maxlength="200" autocomplete="off" placeholder="Change anything, in your words">
                 <button type="submit" id="tp-askgo">Change</button>
               </div>
             </form>
@@ -1408,6 +1412,7 @@ window.__ask = async function (body, online, signal) {
     each(wishes, function (b) { press(b, t.wishes.indexOf(b.value) !== -1); });
     each($('tp-style'), function (b) { press(b, b.value === t.style); });
     $('tp-maket').textContent = plan() && !work ? 'Plan it again' : 'Plan my days';
+    $('tp-make').className = plan() && !work ? 'gs alt' : 'gs';
     $('tp-make').disabled = $('tp-more').disabled = !!work;
     card(p);
     done();
@@ -1486,7 +1491,7 @@ window.__ask = async function (body, online, signal) {
     $('tp-stop').hidden = !work;
     $('tp-undo').hidden = !!work || !before;
     $('tp-status').hidden = !$('tp-say').textContent;
-    $('tp-ask').placeholder = day ? 'What should be different on day ' + day + '?' : 'Change anything: a beach day, one more night';
+    $('tp-ask').placeholder = day ? 'What should be different on day ' + day + '?' : 'Change anything, in your words';
     $('tp-askgo').textContent = day ? 'Change day ' + day : 'Change';
   }
   function done() { save(); listeners.forEach(function (f) { f(); }); }
@@ -1550,6 +1555,7 @@ window.__ask = async function (body, online, signal) {
         track('trip_plan_failed', { kind: kind, place: at, reason: me.stopped ? 'stopped' : code || 'failed' });
       }
       work = null; draw();
+      if (ok && kind === 'plan' && !narrow()) $('tp-scroll').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     }
     ask(body, function (l) {
       if (work !== me) return;
