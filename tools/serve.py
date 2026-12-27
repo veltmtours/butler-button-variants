@@ -43,6 +43,7 @@ INDEX_FILE = os.environ.get("INDEX_FILE", "index.html")
 # other folders are unaffected.
 PAGE_ROUTES = {
     "/hotels": "hotel-concierge-program.html",
+    "/my-trip": "my-trip.html",
 }
 
 # Pages the site used to have. An old link or bookmark lands on the home page

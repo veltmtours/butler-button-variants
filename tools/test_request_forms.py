@@ -1010,6 +1010,15 @@ class SitePages(unittest.TestCase):
     RETIRED = ("/home.html", "/concierge.html", "/trip-planning.html",
                "/travel-advisor.html", "/supplier-code.html")
 
+    def test_the_plan_link_page(self) -> None:
+        """/my-trip opens the plan behind an emailed link. The address holds a
+        private token, so the page has no analytics and stays out of search."""
+        with urllib.request.urlopen(f"{BASE}/my-trip", timeout=10) as res:
+            page = res.read().decode("utf-8")
+        self.assertIn('content="noindex,nofollow"', page)
+        for tracker in ("ga.js", "googletagmanager", "bbTrack"):
+            self.assertNotIn(tracker, page)
+
     def test_the_web_root_holds_its_pages_and_their_assets(self) -> None:
         root = os.path.join(REPO, "proposed")
         served = sorted(
@@ -1028,6 +1037,7 @@ class SitePages(unittest.TestCase):
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
                                   "joana/photos/valetta.webp", "joana/photos/venice.webp",
+                                  "my-trip.html", "plan-check.html",
                                   "trips/hawaii/ButlerButton-Hawaii-Itinerary.pdf", "trips/hawaii/index.html",
                                   "trips/iceland/ButlerButton-Iceland-Itinerary.pdf", "trips/iceland/index.html",
                                   "trips/italy/ButlerButton-Italy-Itinerary.pdf", "trips/italy/index.html",
