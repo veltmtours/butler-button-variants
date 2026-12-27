@@ -8,6 +8,25 @@
    kind only, never the number), and team browsers: open any page once with
    ?team=1 and that browser is sent as traffic_type=internal, which GA's
    Internal traffic filter leaves out (?team=0 undoes it). */
+/* Daily page-view count in our own database (Supabase function page-count ->
+   table site_page_views), read by the morning report. One empty POST per page
+   view, nothing about the visitor. Skips team browsers (?team=1), automated
+   browsers and any host other than butlerbutton.co. */
+(function () {
+  try {
+    var flag = new URLSearchParams(location.search).get('team');
+    if (flag === '1') localStorage.setItem('bb_team_browser', '1');
+    if (flag === '0') localStorage.removeItem('bb_team_browser');
+    var team = localStorage.getItem('bb_team_browser') === '1';
+    var host = location.hostname.toLowerCase();
+    if (team || navigator.webdriver || (host !== 'butlerbutton.co' && host !== 'www.butlerbutton.co')) return;
+    var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsaGJ3cGZreWt5Y2V4eXlnd2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM5NDYzMTcsImV4cCI6MjA1OTUyMjMxN30.k1acAq6Khe47kwZThROWypCfj-S4-zTVIBFOxy86DFU';
+    fetch('https://glhbwpfkykycexyygwjj.supabase.co/functions/v1/page-count', {
+      method: 'POST', keepalive: true, headers: { apikey: ANON, Authorization: 'Bearer ' + ANON }
+    }).catch(function () {});
+  } catch (e) { /* never break the page for a count */ }
+})();
+
 (function () {
   var ID = 'G-F92JKG7FDC'; // Google Analytics Measurement ID (property VELTM Tours, stream VELTM Tours)
   window.bbTrack = function () {};
