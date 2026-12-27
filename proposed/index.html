@@ -322,6 +322,8 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .mailb{clear:both;margin:22px 0 0;padding:20px 22px 18px;border-radius:18px;background:var(--lav);color:var(--head);scroll-margin:120px 0}
 .vh .mailb h4{margin:0;font:400 1.7rem/1.1 var(--serif)}
 .vh .mailb h4:focus{outline:0}
+.vh .mailb-o{font-weight:400;opacity:.75}
+.vh .mailb a.mailb-q{display:block;width:max-content;max-width:100%;margin:14px 0 12px;padding:13px 24px;border-radius:28px;background:#f0501e;color:#0a0908;font-weight:600;line-height:1.3;text-decoration:none}
 .vh .mailb p{margin:6px 0 0;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
 .vh .mailb-w{list-style:none;margin:16px 0 0;padding:0;max-width:520px}
 .vh .mailb-w>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px}
@@ -871,10 +873,10 @@ footer p{margin:0 0 1em}
                   <ol class="mailb-w">
                     <li id="tp-byphone">
                       <span class="mailb-n" aria-hidden="true">1</span>
-                      <label class="mailb-l" for="tp-phone">On your phone</label>
+                      <label class="mailb-l" for="tp-phone">Your mobile number</label>
                       <div class="tel">
                         <select id="tp-cc" class="fi" aria-label="Country code"></select>
-                        <input id="tp-phone" class="fi" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="Mobile number" aria-describedby="tp-phonee tp-phoneh">
+                        <input id="tp-phone" class="fi" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="Mobile number" aria-required="true" aria-describedby="tp-phonee tp-phoneh">
                       </div>
                       <p class="mailb-e" id="tp-phonee" role="alert"></p>
                       <p class="mailb-h" id="tp-phoneh"></p>
@@ -882,7 +884,7 @@ footer p{margin:0 0 1em}
                     </li>
                     <li id="tp-bymail">
                       <span class="mailb-n" aria-hidden="true">2</span>
-                      <label class="mailb-l" for="tp-email">By email</label>
+                      <label class="mailb-l" for="tp-email">By email too <span class="mailb-o">(optional)</span></label>
                       <input id="tp-email" class="fi" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="Your email" aria-describedby="tp-maile tp-mailhint">
                       <p class="mailb-e" id="tp-maile" role="alert"></p>
                       <p class="mailb-h" id="tp-mailhint">You get the PDF and your private link.</p>
@@ -1539,12 +1541,15 @@ footer p{margin:0 0 1em}
     $('tp-ask').placeholder = day ? 'What should change?' : 'Change anything, in your words';
     $('tp-askgo').textContent = day ? 'Change day ' + day : 'Change';
   }
-  /* "Download itinerary": the plan goes to a phone, an email address or both.
+  /* "Download itinerary": the plan goes to a phone, and to an email too if they
+     like. The number is needed: it says which chat they use, and a quote starts
+     in that chat (chatHref). If the number can't be reached, the email alone
+     will do.
      US and Canada numbers get a text with the private link (texts can't carry
      files yet), other numbers a WhatsApp with the link and the PDF. The server
      (trip-plan-email) sends only plans it drafted itself, and each link
      confirms its own number or address when it is opened. */
-  var post = { busy: false, sig: '', got: [], by: {}, error: {}, fix: '', unsure: false };
+  var post = { busy: false, sig: '', got: [], by: {}, error: {}, fix: '', unsure: false, dead: '', chat: null };
   var TYPOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com', 'icoud.com': 'icloud.com' };
   var GO = 'Send my itinerary';
   function typedPhone() {
@@ -1552,6 +1557,13 @@ footer p{margin:0 0 1em}
     if (!raw || !P || $('tp-byphone').hidden) return null;
     var n = P.parse($('tp-cc').value, raw);
     return { full: n.full, us: n.cc === '1', problem: P.problem($('tp-cc').value, raw) };
+  }
+  /** Opens the chat with the plan's code typed in. A computer without texts gets /chat, which offers both ways. Same words as planChatText in planEmail.ts. */
+  function chatHref(c, at) {
+    var where = at === 'Somewhere else' ? '' : at, text = encodeURIComponent('Hi! I\'d like a quote for my ' + (where ? where + ' ' : '') + 'trip. My plan: ' + c.code), n = '18555031555', ua = navigator.userAgent;
+    if (c.via === 'whatsapp') return 'https://wa.me/' + n + '?text=' + text;
+    if (c.via === 'sms' && /iPhone|iPad|iPod|Android/.test(ua)) return 'sms:+' + n + (/Android/.test(ua) ? '?' : '&') + 'body=' + text;
+    return '/chat#' + [c.code, encodeURIComponent(where), c.via || ''].join('/');
   }
   function mail(g) {
     var box = $('tp-mail'), same = !!g && post.sig === g.sig, sent = same && post.got.length > 0, p = $('tp-mailp');
@@ -1565,8 +1577,9 @@ footer p{margin:0 0 1em}
     $('tp-byphone').hidden = sent && !!post.by.phone;
     $('tp-bymail').hidden = sent && !!post.by.email;
     p.textContent = sent ? post.got.join(' ') + ' '
-      : post.got.length ? 'You changed the plan since we sent it. Want the new one too?' : 'Add your phone, your email, or both. We’ll send it right away.';
-    if (sent && !left) { var b = el('button', '', 'Send it somewhere else'); b.type = 'button'; b.onclick = function () { post.got = []; post.by = {}; post.sig = ''; post.unsure = false; $('tp-phone').value = $('tp-email').value = ''; $('tp-ideasph').checked = $('tp-ideasok').checked = false; mail(plan()); $('tp-phone').focus(); }; p.appendChild(b); }
+      : post.got.length ? 'You changed the plan since we sent it. Want the new one too?' : 'Add your mobile number and we’ll send it right away. By email too, if you like.';
+    if (sent && post.chat) { var q = el('a', 'mailb-q', 'Get my price, free'); q.href = chatHref(post.chat, t.place); q.onclick = function () { track('plan_quote_chat', { place: t.place, from: 'planner', by: post.chat.via || 'none' }); }; p.appendChild(q); }
+    if (sent && !left) { var b = el('button', '', 'Send it somewhere else'); b.type = 'button'; b.onclick = function () { post.got = []; post.by = {}; post.sig = ''; post.unsure = false; post.dead = ''; post.chat = null; $('tp-phone').value = $('tp-email').value = ''; $('tp-ideasph').checked = $('tp-ideasok').checked = false; mail(plan()); $('tp-phone').focus(); }; p.appendChild(b); }
     hints();
     $('tp-mailgo').disabled = post.busy; $('tp-mailgo').textContent = post.busy ? 'Sending…' : GO;
     $('tp-phonee').textContent = post.error.phone || ''; $('tp-senderr').textContent = post.error.all || '';
@@ -1585,7 +1598,7 @@ footer p{margin:0 0 1em}
   /** The lines that depend on what is typed: how it will arrive, and what they agree to. */
   function hints() {
     var ph = typedPhone(), us = ph ? ph.us : /^(\+1)?$/.test($('tp-cc').value); // the list of countries is filled a moment later
-    $('tp-phoneh').textContent = us ? 'You get a text with your private link. The PDF is one tap away.' : 'You get a WhatsApp with the PDF and your private link.';
+    $('tp-phoneh').textContent = us ? 'You get a text with your private link. Reply there when you want a price.' : 'You get a WhatsApp with the PDF and your link. Reply there when you want a price.';
     $('tp-ideasphl').hidden = !ph;
     $('tp-ideasphl').lastChild.textContent = us ? 'Also text me trip ideas now and then' : 'Also WhatsApp me trip ideas now and then';
     $('tp-ideasokl').hidden = !$('tp-email').value.trim();
@@ -1599,11 +1612,14 @@ footer p{margin:0 0 1em}
     if (ph && ph.problem) er.phone = ph.problem;
     if (to && !/^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,24}$/.test(to)) er.email = 'That email doesn’t look right. Please check it.';
     else if (!sure && host && TYPOS[host.toLowerCase()]) post.fix = to.split('@')[0] + '@' + TYPOS[host.toLowerCase()];
-    if (!ph && !to) er.all = 'Add a mobile number or an email, and we’ll send it there.';
+    // A number we couldn't reach isn't tried again: their email alone is fine then.
+    if (ph && to && ph.full === post.dead) ph = null;
+    else if (!ph && !$('tp-byphone').hidden) er.phone = 'Add your mobile number, so we know where to send it.';
+    if (!ph && !to && !er.phone) er.all = 'Add your email, and we’ll send it there.';
     else if (!sig) er.all = 'This plan is from an earlier visit. Press “Plan it again” first, then send it.';
     post.error = er;
     if (er.phone || er.email || er.all || post.fix) { mail(g); (er.phone || (er.all && !$('tp-byphone').hidden) ? $('tp-phone') : er.email || er.all ? input : $('tp-maile').querySelector('button')).focus(); return; }
-    if (post.sig !== sig) { post.got = []; post.by = {}; post.unsure = false; }
+    if (post.sig !== sig) { post.got = []; post.by = {}; post.unsure = false; post.chat = null; }
     post.busy = true; mail(g);
     var api = window.bbApi, ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
     var ideasPh = !!ph && $('tp-ideasph').checked, ideasOk = !!to && $('tp-ideasok').checked;
@@ -1615,7 +1631,9 @@ footer p{margin:0 0 1em}
       clearTimeout(timer); post.busy = false;
       var b = r.body, went = r.ok ? b.sent || [] : [];
       post.error = b.problems ? { phone: b.problems.phone, email: b.problems.email } : r.ok ? {} : { all: b.message || 'That didn’t send. Check your connection and try again.' };
+      if (ph && post.error.phone) post.dead = ph.full;
       if (r.ok) {
+        if (b.chat && (!post.chat || b.chat.via)) post.chat = b.chat;
         post.sig = sig; t.ref = b.ref || ''; save();
         // A text can still be stopped by the phone company, so it is only called sent once it arrived.
         if (went[0] && went[0] !== 'email') {
@@ -1837,7 +1855,10 @@ footer p{margin:0 0 1em}
   $('tp-stop').onclick = function () { if (work) work.stop(); };
   $('tp-undo').onclick = function () { t.plans[t.place] = before; t.nights = sum(before.stops); before = null; say = 'Your earlier plan is back.'; draw(); };
   $('tp-clear').onclick = function () { if (work) work.stop(); work = null; before = null; ideas = null; back = false; say = ''; bad = false; day = 0; t = blank(); draw(); show($('build')); };
-  $('tp-send').addEventListener('click', function () { t.off = false; track('trip_idea_to_form', { place: t.place, nights: nights(), who: t.who, details: details().length, plan: !!plan() }); done(); });
+  $('tp-send').addEventListener('click', function (e) {
+    // Their plan is on their phone already: the quote starts in that chat, with nothing to type again.
+    if (post.chat && plan() && post.sig === plan().sig && post.by.phone) { e.preventDefault(); e.stopImmediatePropagation(); track('plan_quote_chat', { place: t.place, from: 'planner', by: post.chat.via || 'none' }); location.href = chatHref(post.chat, t.place); return; }
+    t.off = false; track('trip_idea_to_form', { place: t.place, nights: nights(), who: t.who, details: details().length, plan: !!plan() }); done(); });
   // "Change it to suit you" on the sample trips opens that place here.
   Array.prototype.forEach.call(document.querySelectorAll('[data-build]'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); if (!work) { begin('sample'); pick(a.getAttribute('data-build'), 'visitor'); draw(); } show($('build')); });

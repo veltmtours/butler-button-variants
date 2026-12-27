@@ -1011,13 +1011,15 @@ class SitePages(unittest.TestCase):
                "/travel-advisor.html", "/supplier-code.html")
 
     def test_the_plan_link_page(self) -> None:
-        """/my-trip opens the plan behind an emailed link. The address holds a
-        private token, so the page has no analytics and stays out of search."""
-        with urllib.request.urlopen(f"{BASE}/my-trip", timeout=10) as res:
-            page = res.read().decode("utf-8")
-        self.assertIn('content="noindex,nofollow"', page)
-        for tracker in ("ga.js", "googletagmanager", "bbTrack"):
-            self.assertNotIn(tracker, page)
+        """/my-trip opens the plan behind an emailed link and /chat starts its
+        quote. The addresses hold a private token and the plan's code, so the
+        pages have no analytics and stay out of search."""
+        for path in ("/my-trip", "/chat"):
+            with urllib.request.urlopen(f"{BASE}{path}", timeout=10) as res:
+                page = res.read().decode("utf-8")
+            self.assertIn('content="noindex,nofollow"', page)
+            for tracker in ("ga.js", "googletagmanager", "bbTrack"):
+                self.assertNotIn(tracker, page)
 
     def test_the_web_root_holds_its_pages_and_their_assets(self) -> None:
         root = os.path.join(REPO, "proposed")
@@ -1033,7 +1035,7 @@ class SitePages(unittest.TestCase):
               "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
               "assets/v5-hero-guest.mp4"]
         self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg", *v5,
-                                  "demo/index.html", "hotel-concierge-program.html", "index.html",
+                                  "chat.html", "demo/index.html", "hotel-concierge-program.html", "index.html",
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
                                   "joana/photos/valetta.webp", "joana/photos/venice.webp",

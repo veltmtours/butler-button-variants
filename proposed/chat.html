@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your quote | ButlerButton</title>
+<meta name="description" content="Start your quote in a chat with ButlerButton.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/trips/trips.css">
+<style>
+/* The quote button in a plan email or PDF for US and Canada numbers
+   (/chat#<plan code>/<place>/<sms|whatsapp>). Mail apps remove links that open
+   Messages, so this page does it: by itself on a phone, and it stays as the way
+   through when a phone asks for a tap. On a computer it offers both ways.
+   No analytics: the address holds the plan's code. */
+.msg{min-height:62vh;display:grid;align-content:center;justify-items:start;gap:20px}
+.msg h1{margin:0;max-width:11em}
+.msg .btns{margin:4px 0 0}
+.msg .btn{background:#f0501e;color:#0a0908;font-weight:600}
+.code{padding:14px 18px;border-radius:14px;background:#fff;font-size:1rem;line-height:1.5;max-width:34em;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/"><img src="/assets/logo.svg" alt="">ButlerButton</a>
+  <a class="go" href="/#build">Plan another trip</a>
+</div></header>
+<main><section class="top"><div class="wrap msg">
+  <h1 id="h">Your quote starts in a chat</h1>
+  <p class="lead" id="p">Your message is ready. Press send, and we’ll take it from your plan.</p>
+  <p class="btns"><a class="btn" id="a" href="sms:+18555031555">Text us</a><a class="pill" id="b" href="https://wa.me/18555031555">Use WhatsApp</a></p>
+  <p class="code" id="c" hidden></p>
+</div></section></main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, bits = location.hash.slice(1).split('/'), code = bits[0], place = '', ua = navigator.userAgent;
+  try { place = decodeURIComponent(bits[1] || ''); } catch (e) { /* the code is enough */ }
+  if (!/^[\p{L}][\p{L} .'-]{1,40}$/u.test(place)) place = '';
+  var ok = /^BB-[0-9A-F]{5}-[0-9A-F]{5}$/.test(code), phone = /iPhone|iPad|iPod|Android/.test(ua);
+  // Same words as planChatText in planEmail.ts.
+  var words = ok ? 'Hi! I\'d like a quote for my ' + (place ? place + ' ' : '') + 'trip. My plan: ' + code : 'Hi! I\'d like a quote for the trip I planned.';
+  var text = encodeURIComponent(words), sms = 'sms:+18555031555' + (/Android/.test(ua) ? '?' : '&') + 'body=' + text, wa = 'https://wa.me/18555031555?text=' + text;
+  if (phone && bits[2] === 'sms') { $('a').href = sms; $('b').href = wa; location.href = sms; return; }
+  if (phone) { $('p').textContent = 'Pick the one you use. Your message is ready: just press send.'; $('a').href = sms; $('b').href = wa; return; }
+  // A computer: WhatsApp opens in the browser; a text is sent from their own phone.
+  $('a').textContent = 'Open WhatsApp'; $('a').href = wa; $('b').hidden = true;
+  $('p').textContent = bits[2] === 'sms' ? 'We sent your plan to your phone too. Reply YES there, or use WhatsApp here.' : 'Open WhatsApp here, or text us from your phone.';
+  $('c').hidden = false; $('c').textContent = 'Or text +1 855 503 1555: “' + words + '”';
+})();
+</script>
+</body>
+</html>
