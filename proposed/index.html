@@ -317,6 +317,22 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .pl-x dt{font-size:.84rem;color:var(--mute)}
 .vh .pl-x dd{margin:2px 0 0;font-size:.95rem;line-height:1.5}
 .vh .again{margin:18px 0 0}
+.vh .getpdf{display:inline-flex;align-items:center;gap:9px;margin:13px 0 0}
+.vh .getpdf .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vh .mailb{clear:both;margin:22px 0 0;padding:20px 22px 18px;border-radius:18px;background:var(--lav);color:var(--head);scroll-margin:120px 0}
+.vh .mailb h4{margin:0;font:400 1.7rem/1.1 var(--serif)}
+.vh .mailb h4:focus{outline:0}
+.vh .mailb p{margin:6px 0 0;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.vh .mailb .pl-ci{margin-top:13px;max-width:460px}
+.vh .mailb .pl-ci button{border-color:var(--head);background:var(--head);color:#fff}
+.vh .mailb .pl-ci button:hover:not(:disabled){background:#2a2622}
+.vh .mailb .mailb-e{color:var(--bad)}
+.vh .mailb .mailb-e:empty{display:none}
+.vh .mailb-e button,.vh .mailb p button{border:0;background:none;padding:8px 2px;margin:-8px 0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
+.vh .mailb-c{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font-size:.92rem;cursor:pointer}
+.vh .mailb-c input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.vh .mailb .mailb-s{margin:0;font-size:.82rem;color:var(--ink)}
+.vh .mailb-s a{color:inherit}
 .vh .pl-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:end;padding:12px 20px 14px;border-top:1px solid var(--line);background:#fff}
 .vh .pl-w{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:0;font-size:.92rem;line-height:1.4;color:var(--ink)}
 .vh .pl-w .ic{flex:none;width:18px;height:18px;color:var(--mark)}
@@ -817,6 +833,7 @@ footer p{margin:0 0 1em}
               <svg class="art tix-s" id="tp-art" viewBox="0 0 420 220" aria-hidden="true"></svg>
               <h3 id="tp-name"></h3>
               <p class="tix-m" id="tp-meta"></p>
+              <button type="button" class="chip getpdf" id="tp-pdf" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Email me the PDF</button>
               <ul class="heard" id="tp-heard"></ul>
               <p class="tix-n" id="tp-season"></p>
               <ol class="rt" id="tp-route" aria-label="Stops"></ol>
@@ -824,6 +841,20 @@ footer p{margin:0 0 1em}
               <div class="whyb" id="tp-whyb" hidden><p id="tp-whyt"></p><p id="tp-skipt"></p></div>
               <ol class="days" id="tp-days"></ol>
               <dl class="pl-x" id="tp-extra"></dl>
+              <form class="mailb" id="tp-mail" novalidate hidden>
+                <h4 id="tp-mailh" tabindex="-1">Keep this plan</h4>
+                <p id="tp-mailp" role="status"></p>
+                <div class="mailb-f">
+                  <div class="pl-ci">
+                    <label class="sr" for="tp-email">Your email</label>
+                    <input id="tp-email" class="fi" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="Your email" aria-describedby="tp-maile">
+                    <button type="submit" id="tp-mailgo">Send it</button>
+                  </div>
+                  <p class="mailb-e" id="tp-maile" role="alert"></p>
+                  <label class="mailb-c"><input type="checkbox" id="tp-ideasok"><span>Also email me trip ideas now and then</span></label>
+                  <p class="mailb-s">A planner may write to you about this plan. <a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+                </div>
+              </form>
               <p class="tix-n" id="tp-tip"></p>
               <p class="again"><button type="button" id="tp-clear">Start again</button></p>
             </div>
@@ -1181,7 +1212,7 @@ footer p{margin:0 0 1em}
   function blank() {
     return {
       place: '', other: '', month: 0, nights: 7, adults: 2, children: 0, note: '',
-      mode: 'plan', step: 'who', seen: false, who: '', why: [], pace: '', budget: '', ages: '', needs: [], room: [], car: '', drive: '', fly: [], land: [], from: '', by: 'visitor', off: false, plans: {}
+      mode: 'plan', step: 'who', seen: false, who: '', why: [], pace: '', budget: '', ages: '', needs: [], room: [], car: '', drive: '', fly: [], land: [], from: '', by: 'visitor', off: false, ref: '', plans: {}
     };
   }
   var t = blank();
@@ -1198,7 +1229,7 @@ footer p{margin:0 0 1em}
     var stops = v.stops.map(function (s) { return { name: str(s && s.name, 60), nights: int(s && s.nights, 1, MAX_NIGHTS, 0) }; }).filter(function (s) { return s.name && s.nights; });
     var days = v.days.map(function (d) { d = d || {}; return { day: int(d.day, 1, MAX_NIGHTS + 1, 0), place: str(d.place, 60), title: str(d.title, 80), am: str(d.am, 400), pm: str(d.pm, 400), eve: str(d.eve, 400) }; }).filter(function (d) { return d.day && d.title; });
     if (!stops.length || !days.length) return null;
-    return { title: str(v.title, 80), stops: stops, stay: str(v.stay, 300), around: str(v.around, 300), why: str(v.why, 400), skip: str(v.skip, 400), word: str(v.word, 500), instead: strs(v.instead, 3), days: days, check: str(v.check, 400), ask: str(v.ask, 160), answers: strs(v.answers, 3), changes: (Array.isArray(v.changes) ? v.changes : []).map(function (c) { return str(c, 200); }).filter(Boolean).slice(-8) };
+    return { title: str(v.title, 80), stops: stops, stay: str(v.stay, 300), around: str(v.around, 300), why: str(v.why, 400), skip: str(v.skip, 400), word: str(v.word, 500), instead: strs(v.instead, 3), days: days, check: str(v.check, 400), ask: str(v.ask, 160), answers: strs(v.answers, 3), sig: str(v.sig, 60), changes: (Array.isArray(v.changes) ? v.changes : []).map(function (c) { return str(c, 200); }).filter(Boolean).slice(-8) };
   }
   function load() {
     try {
@@ -1212,7 +1243,7 @@ footer p{margin:0 0 1em}
       t.mode = s.mode === 'book' ? 'book' : 'plan'; t.who = WHO[s.who] ? s.who : ''; t.why = t.who ? known(s.why, WHO[t.who].w) : [];
       t.pace = one(s.pace, PACE.map(function (x) { return x[0]; })); t.budget = one(s.budget, BUDGETS); t.ages = str(s.ages, 40);
       t.needs = known(s.needs, NEEDS); t.room = known(s.room, ROOM); t.car = one(s.car, CAR); t.drive = one(s.drive, DRIVE); t.fly = known(s.fly, FLY); t.land = known(s.land, LAND); t.from = str(s.from, 40);
-      t.seen = !!s.seen; t.step = steps().indexOf(s.step) === -1 ? steps()[0] : s.step;
+      t.seen = !!s.seen; t.ref = /^[0-9a-f-]{36}$/.test(s.ref) ? s.ref : ''; t.step = steps().indexOf(s.step) === -1 ? steps()[0] : s.step;
       PLACES.forEach(function (q) { var got = readPlan((s.plans || {})[q.n]); if (got) t.plans[q.n] = got; });
     } catch (e) { /* start fresh */ }
   }
@@ -1395,6 +1426,8 @@ footer p{margin:0 0 1em}
       var d = el('div'); d.appendChild(el('dt', '', k[0])); d.appendChild(el('dd', '', k[1])); x.appendChild(d);
     });
     x.hidden = !x.children.length;
+    $('tp-pdf').hidden = !g || !!work;
+    mail(g);
     // A place with a sample trip further down: its price, read from that card, and its page.
     var tip = $('tp-tip'), s = p && document.querySelector('#sample-trip [data-sample="' + p.n + '"]');
     tip.textContent = ''; tip.hidden = !s || fresh || t.mode === 'book';
@@ -1465,6 +1498,62 @@ footer p{margin:0 0 1em}
     $('tp-ask').placeholder = day ? 'What should change?' : 'Change anything, in your words';
     $('tp-askgo').textContent = day ? 'Change day ' + day : 'Change';
   }
+  /* The plan as a PDF, by email: the address is asked for once there is a plan
+     to send. The server (trip-plan-email) sends only plans it drafted itself,
+     and the link in the email confirms the address when it is opened. */
+  var post = { busy: false, to: '', sig: '', error: '', fix: '' };
+  var TYPOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com', 'icoud.com': 'icloud.com' };
+  function mail(g) {
+    var box = $('tp-mail'), sent = !!g && !!post.to && post.sig === g.sig, p = $('tp-mailp');
+    box.hidden = !g || !!work;
+    if (box.hidden) return;
+    $('tp-pdf').lastChild.textContent = sent ? 'Sent to your email' : 'Email me the PDF';
+    $('tp-mailh').textContent = sent ? 'It’s on its way' : 'Keep this plan';
+    box.querySelector('.mailb-f').hidden = sent;
+    p.textContent = sent ? 'We sent the PDF and your private link to ' + post.to + '. Not there in a minute? Look in spam. '
+      : post.to ? 'You changed the plan since we emailed it. Want the new one too?' : 'We’ll email you the PDF, and a private link to open it any time.';
+    if (sent) { var b = el('button', '', 'Use another email'); b.type = 'button'; b.onclick = function () { post.to = ''; post.sig = ''; mail(plan()); $('tp-email').focus(); }; p.appendChild(b); }
+    $('tp-mailgo').disabled = post.busy; $('tp-mailgo').textContent = post.busy ? 'Sending…' : 'Send it';
+    var e = $('tp-maile'); e.textContent = post.error;
+    if (post.fix) {
+      e.textContent = 'Did you mean ';
+      var y = el('button', '', post.fix); y.type = 'button'; y.onclick = function () { $('tp-email').value = post.fix; post.fix = ''; sendMail(true); };
+      var n = el('button', '', 'No, send it'); n.type = 'button'; n.onclick = function () { post.fix = ''; sendMail(true); };
+      e.appendChild(y); e.appendChild(document.createTextNode('? ')); e.appendChild(n);
+    }
+    if (post.error || post.fix) e.scrollIntoView({ block: 'nearest' });
+    $('tp-email').setAttribute('aria-invalid', post.error ? 'true' : 'false');
+  }
+  function sendMail(sure) {
+    var g = plan(), at = t.place, input = $('tp-email'), to = input.value.trim(), host = to.split('@')[1], sig = g && g.sig;
+    if (!g || work || post.busy) return;
+    post.error = ''; post.fix = '';
+    if (!/^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,24}$/.test(to)) post.error = 'That email doesn’t look right. Please check it.';
+    else if (!sure && host && TYPOS[host.toLowerCase()]) post.fix = to.split('@')[0] + '@' + TYPOS[host.toLowerCase()];
+    else if (!sig) post.error = 'This plan is from an earlier visit. Press “Plan it again” first, then email it.';
+    if (post.error || post.fix) { mail(g); if (post.error) input.focus(); return; }
+    post.busy = true; mail(g);
+    var api = window.bbApi, ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 30000), ideasOk = $('tp-ideasok').checked;
+    fetch(api.base + '/trip-plan-email', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', 'apikey': api.anon, 'Authorization': 'Bearer ' + api.anon },
+      body: JSON.stringify({ email: to, ideas_ok: ideasOk, trip_idea: gather(), sig: sig, ad_source: window.bbAdSource ? window.bbAdSource() : undefined, source_url: location.href })
+    }).then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { return { ok: res.ok && b.ok, body: b }; }); }, function () { return { ok: false, body: {} }; }).then(function (r) {
+      clearTimeout(timer); post.busy = false;
+      if (r.ok) { post.to = to; post.sig = sig; t.ref = r.body.ref || ''; save(); track('plan_pdf_sent', { place: at, nights: nights(), ideas: ideasOk }); }
+      else { post.error = r.body.message || 'That didn’t send. Check your connection and try again.'; track('plan_pdf_failed', { reason: r.body.error || 'offline' }); }
+      mail(plan());
+      if (r.ok && plan() && plan().sig === sig) $('tp-mailh').focus({ preventScroll: true });
+    });
+  }
+  $('tp-mail').onsubmit = function (e) { e.preventDefault(); sendMail(); };
+  $('tp-pdf').onclick = function () {
+    var box = $('tp-mail'), s = $('tp-scroll');
+    track('plan_pdf_opened', { place: t.place });
+    if (narrow()) box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    else s.scrollTo({ top: box.offsetTop - 20, behavior: calm ? 'auto' : 'smooth' });
+    (post.to && plan() && post.sig === plan().sig ? $('tp-mailh') : $('tp-email')).focus({ preventScroll: true });
+  };
   function done() { save(); listeners.forEach(function (f) { f(); }); }
 
   /* ── Asking the planner ──────────────────────────────────────────────── */
@@ -1509,7 +1598,7 @@ footer p{margin:0 0 1em}
     say = ''; bad = false; before = null;
     var body = { brief: { who: t.who, purpose: t.why, pace: t.pace, budget: t.budget, ages: t.ages.trim(), details: details(), place: name(), when: when() || 'Any month', nights: t.nights, adults: t.adults, children: t.children, note: t.note.trim() } };
     if (kind === 'ideas') { body.ideas = true; body.not = words || []; }
-    if (kind === 'change') { body.plan = was; body.change = words; if (on) body.day = on; }
+    if (kind === 'change') { body.plan = was; body.sig = was.sig; body.change = words; if (on) body.day = on; }
     track('trip_plan_asked', { kind: kind, place: at, nights: t.nights, who: t.who, pace: t.pace });
     draw();
     if (narrow()) show($('tp-card')); else if (kind === 'plan') $('tp-scroll').scrollTop = 0;
@@ -1536,7 +1625,7 @@ footer p{margin:0 0 1em}
       if (work !== me) return;
       if (l.no) { no = l.no; return; }
       if (l.error) throw { code: l.error, message: l.message };
-      if (l.done) { whole = true; return; }
+      if (l.done) { whole = true; if (last) last.sig = l.sig || ''; return; }
       if (kind === 'ideas') { if (l.say) me.got.say = l.say; if (l.idea) me.got.list.push(l.idea); last = me.got; card(place(t.place)); return; }
       last = add(last || (kind === 'change' ? was : null), l);
       if (kind === 'plan') {
@@ -1669,17 +1758,19 @@ footer p{margin:0 0 1em}
     a.addEventListener('click', function (e) { e.preventDefault(); if (!work) { begin('sample'); pick(a.getAttribute('data-build'), 'visitor'); draw(); } show($('build')); });
   });
 
-  window.bbTrip = {
-    /** What goes with the request, or undefined when there is no trip (or it was taken off the form). */
-    payload: function () {
-      if ((!t.place && !t.who && t.mode !== 'book') || t.off) return undefined;
+  function gather() {
       return {
         place: name().slice(0, 60), when: when() || 'Any month', nights: nights(), stops: plan() ? plan().stops : [], wishes: [],
         adults: t.adults, children: t.children, who: t.who || undefined, purpose: t.why.slice(), pace: t.pace || undefined,
         budget: t.mode === 'plan' && t.budget || undefined, ages: t.mode === 'plan' && t.ages.trim() || undefined, needs: booking() ? t.needs.slice() : [], details: details(), note: t.note.trim() || undefined, picked_by: t.by,
         plan: (work ? work.kind === 'plan' ? null : plan() : plan()) || undefined
       };
-    },
+  }
+  window.bbTrip = {
+    /** What goes with the request, or undefined when there is no trip (or it was taken off the form). */
+    payload: function () { return (!t.place && !t.who && t.mode !== 'book') || t.off ? undefined : gather(); },
+    /** The plan they had emailed to them, so the request and that email are tied together. */
+    ref: function () { return t.ref || undefined; },
     line: function () { return { name: t.place || t.other.trim() || !WHO[t.who] ? name() : WHO[t.who].t, meta: meta() + (plan() ? ' · day by day' : ''), art: (place(t.place) || place(ELSE)).d }; },
     remove: function () { t.off = true; done(); },
     onchange: function (f) { listeners.push(f); f(); }
@@ -2020,6 +2111,7 @@ footer p{margin:0 0 1em}
       client_timezone: TZ || undefined,
       ad_source: window.bbAdSource ? window.bbAdSource() : undefined,
       trip_idea: trip,
+      plan_email_ref: window.bbTrip ? window.bbTrip.ref() : undefined,
       preferred_contact: v.pref,
       call_at: v.callAt !== null ? new Date(v.callAt).toISOString() : undefined,
       call_timezone: v.pref === 'call' ? TZ : undefined

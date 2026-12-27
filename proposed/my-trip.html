@@ -33,6 +33,7 @@ button.btn,button.pill{font:500 1rem Inter,system-ui,sans-serif;cursor:pointer}
 button.btn{border:0}button.pill{background:none}
 button:disabled{opacity:.6;cursor:default}
 button:focus-visible{outline:3px solid #b58de3;outline-offset:3px}
+h1:focus{outline:0}
 .say{min-height:1.5em;margin-top:12px;font-size:.95rem;color:#a33a10}
 @media(max-width:760px){.boxes.n2{grid-template-columns:minmax(0,1fr)}.day>svg.art{min-height:0;height:260px;width:100%}}
 </style>
@@ -112,7 +113,7 @@ button:focus-visible{outline:3px solid #b58de3;outline-offset:3px}
       [['Morning', d.am], ['Afternoon', d.pm], ['Evening', d.eve]].forEach(function (k) { if (!k[1]) return; var li = el('li'); li.appendChild(el('b', '', k[0])); li.appendChild(el('p', '', k[1])); ul.appendChild(li); });
       body.appendChild(ul); day.appendChild(body); $('t-days').appendChild(day);
     });
-    [['Where to stay', p.stay], ['Getting around', p.around], ['What we left out', p.skip], ['Good to know', p.word], ['Your planner will check', p.check]].forEach(function (k) {
+    [['Where to stay', p.stay], ['Getting around', p.around], ['What we left out', p.skip], ['Good to know', [p.word, b.also].filter(Boolean).join(' ')], ['Your planner will check', p.check]].forEach(function (k) {
       if (!k[1]) return;
       var x = el('div', 'box'); x.appendChild(el('h3', '', k[0])); x.appendChild(el('p', '', k[1])); $('t-notes').appendChild(x);
     });
