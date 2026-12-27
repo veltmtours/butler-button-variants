@@ -177,84 +177,111 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .pc-i svg .f{fill:var(--mark);stroke:none}
 .vh .pc-i svg .v{fill:var(--accent);stroke:none}
 .vh .pc-i svg .w{fill:#fff}
-/* build your own trip: pick a month and a place (or press the button), then
-   change the stops, nights and wishes. The picture and the route on the right
-   follow along. What the visitor makes goes with the trip form. */
-.vh .play{background:var(--bg);padding:84px 0 0;scroll-margin-top:52px}
-.vh .play-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 56px;align-items:center;margin-bottom:34px}
-.vh .play-h p:last-child{margin:16px 0 0;font-size:1.08rem;max-width:31em}
-.vh .bbtn{display:flex;flex-direction:column;align-items:center;gap:22px;border:0;background:none;padding:0;cursor:pointer;color:var(--head);font:500 1rem Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-.vh .bbtn i{position:relative;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:#2b1b52;box-shadow:0 10px 0 #17092f,0 24px 40px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585;transition:transform .12s,box-shadow .12s}
-.vh .bbtn img{width:92px;height:92px;clip-path:inset(5% round 26%)}
-.vh .bbtn:hover i{transform:translateY(2px);box-shadow:0 8px 0 #17092f,0 20px 34px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585}
-.vh .bbtn:active i,.vh .bbtn.on i{transform:translateY(9px);box-shadow:0 1px 0 #17092f,0 8px 16px rgba(43,27,82,.3),inset 0 0 0 7px #6b46c1}
-.vh .bbtn:focus-visible{outline:0}
-.vh .bbtn:focus-visible i{outline:3px solid #b58de3;outline-offset:5px}
-.vh .play-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:24px;align-items:start}
-.vh .board{background:#fff;border-radius:24px;padding:28px;box-shadow:0 0 0 1px rgba(80,50,140,.1),0 10px 24px rgba(60,40,20,.06)}
-.vh .bq{border:0;margin:0;padding:0;min-width:0}
-.vh .bq+.bq,.vh #tp-mine .bq{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
-.vh .bq legend{float:left;width:100%;padding:0;margin:0 0 14px;font:400 1.6rem/1.1 var(--serif);color:var(--head)}
-.vh .bq legend+*{clear:both}
-.vh .bq-n{margin:12px 0 0;font-size:.86rem;line-height:1.45;color:var(--mute)}
-.vh .chips{display:flex;flex-wrap:wrap;gap:8px}
-.vh .chip{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--head);font:500 .92rem/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
-.vh .chip:hover,.vh .pt:hover{border-color:var(--head)}
-.vh .chip[aria-pressed=true]{background:var(--lav);border-color:var(--head);box-shadow:0 0 0 2px rgba(107,70,193,.18)}
-.vh .chip:focus-visible,.vh .pt:focus-visible,.vh .nt button:focus-visible{outline:3px solid #b58de3;outline-offset:2px}
-.vh .months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.vh .months .chip{padding:8px 4px}
-.vh .months .any{grid-column:1/-1}
-.vh .pts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.vh .pt{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:16px 6px 13px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--head);font:400 1.22rem/1.05 var(--serif);cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,opacity .2s}
-.vh .pt svg{width:46px;height:46px}
-.vh .pt:last-child{grid-column:span 3;flex-direction:row;justify-content:center;gap:14px}
-.vh .pt[aria-pressed=true]{background:var(--lav);border-color:var(--head);box-shadow:0 0 0 2px rgba(107,70,193,.18)}
+/* plan the trip here: places on top, the wishes on the left, the plan on the
+   right. On a laptop the whole planner fits one screen, and the two sides
+   scroll inside it. On a phone it is one column that scrolls with the page. */
+.vh .play{background:var(--bg);padding:40px 0 0;scroll-margin-top:32px}
+.vh .pl-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;margin-bottom:18px}
+.vh .pl-h h2{font-size:clamp(2rem,3.5vw,2.75rem)}
+.vh .pl-h p{margin:0;font-size:1rem;color:var(--ink)}
+.vh .pl{display:grid;grid-template:auto minmax(0,1fr)/372px minmax(0,1fr);height:clamp(500px,calc(100svh - 212px),720px);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.12),0 0 0 1px rgba(80,50,140,.1)}
+.vh .pts{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);gap:2px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.vh .pt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 2px 7px;border:0;border-radius:14px;background:none;color:var(--head);font:500 .76rem/1.15 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,opacity .2s}
+.vh .pt svg{width:36px;height:36px}
+.vh .pt:hover{background:var(--bg)}
+.vh .pt[aria-pressed=true]{background:var(--lav);box-shadow:inset 0 0 0 1.5px var(--head)}
 .vh .pt.off{opacity:.5}
 .vh .pt.off[aria-pressed=true],.vh .pt.off:hover,.vh .pt.off:focus-visible{opacity:1}
-.vh .pt.good::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--mark)}
-.vh .pt.spin{background:#fbe3d8;border-color:var(--mark);animation:none}
+.vh .pt.good::after{content:"";position:absolute;top:7px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--mark)}
+.vh .pt.spin{background:#fbe3d8;animation:none}
 .vh .art,.vh .pt svg{fill:none;stroke:var(--head);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vh .art .f,.vh .pt .f{fill:var(--mark);stroke:none}
 .vh .art .v,.vh .pt .v{fill:var(--accent);stroke:none}
 .vh .art .w,.vh .pt .w{fill:#fff}
-.vh .nts{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.vh .nts li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
-.vh .nts li:last-child{border-bottom:0}
-.vh .nts li b{font-weight:500;font-size:1.02rem;color:var(--head)}
-.vh .nts li.no b{color:var(--mute);font-weight:400}
-.vh .nt{display:flex;align-items:center;gap:4px;flex:none}
-.vh .nt span{min-width:5.4em;text-align:center;font-size:.92rem;color:var(--ink)}
-.vh .nt button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--head);font:400 1.4rem/1 Inter,system-ui,sans-serif;cursor:pointer}
-.vh .nt button:hover:not(:disabled){background:var(--head);color:#fff}
-.vh .nt button:disabled{opacity:.35;cursor:default}
-.vh .bq textarea.fi{height:auto;min-height:84px;padding:12px 16px;line-height:1.45;resize:vertical}
-.vh .tix{position:sticky;top:76px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.12),0 0 0 1px rgba(10,9,8,.04);scroll-margin-top:76px}
-.vh .tix-s{display:block;width:100%;height:auto;aspect-ratio:42/22;background:var(--lav)}
-.vh .tix-b{padding:24px 26px 26px}
-.vh .tix h3{font-size:2.7rem;line-height:1;letter-spacing:-.01em;overflow-wrap:anywhere}
-.vh .tix-m{margin:9px 0 0;font-size:1rem;color:var(--ink)}
-.vh .rt{list-style:none;margin:20px 0 0;padding:0}
-.vh .rt li{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 14px 24px;font-size:1.02rem;color:var(--head)}
-.vh .rt li::before{content:"";position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;border:2px solid var(--mark);background:#fff}
-.vh .rt li:not(:last-child)::after{content:"";position:absolute;left:5px;top:21px;bottom:-4px;border-left:2px dotted var(--mark)}
-.vh .rt span{flex:none;font-size:.88rem;color:var(--mute)}
-.vh .rt li.new{animation:vh-pop .35s cubic-bezier(.2,.9,.3,1.3)}
-@keyframes vh-pop{from{opacity:0;transform:translateX(-10px)}}
-.vh .ws{list-style:none;margin:6px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:.96rem;line-height:1.35}
-.vh .ws li{display:flex;gap:10px}
-.vh .ws .ic{width:17px;height:17px;margin-top:2px;color:var(--mark)}
-.vh .tix-n{margin:14px 0 0;font-size:.88rem;line-height:1.45;color:var(--mute)}
+.vh .pl-b{display:flex;flex-direction:column;min-height:0;margin:0;border-right:1px solid var(--line)}
+.vh .pl-i{flex:1;min-height:0;overflow-y:auto;display:grid;gap:15px;align-content:start;padding:16px 20px 18px;scrollbar-width:thin}
+.vh .pl-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.vh .pl .fl{display:block;margin:0;min-width:0}
+.vh .pl .fi{width:100%;height:44px;border-radius:12px;padding:0 12px}
+.vh .pl textarea.fi{height:auto;min-height:62px;padding:10px 12px;line-height:1.4;resize:none}
+.vh .chips{display:flex;flex-wrap:wrap;gap:7px}
+.vh .chip{min-height:36px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--head);font:500 .85rem/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.vh .chip:hover:not(:disabled){border-color:var(--head)}
+.vh .chip:disabled{opacity:.45;cursor:default}
+.vh .chip[aria-pressed=true]{background:var(--lav);border-color:var(--head)}
+.vh .pl button:focus-visible{outline:3px solid #b58de3;outline-offset:2px}
+.vh .pt:focus-visible{outline-offset:-3px!important}
+.vh .nt{display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid var(--line);border-radius:12px}
+.vh .nt span{margin:0;font:500 1rem Inter,system-ui,sans-serif;letter-spacing:0;color:var(--head)}
+.vh .nt button{width:44px;height:42px;border:0;border-radius:11px;background:none;color:var(--head);font:400 1.35rem/1 Inter,system-ui,sans-serif;cursor:pointer}
+.vh .nt button:hover:not(:disabled){background:var(--lav)}
+.vh .nt button:disabled{opacity:.3;cursor:default}
+.vh .pl-go{display:flex;align-items:center;gap:14px;padding:12px 20px 14px;border-top:1px solid var(--line)}
+.vh .pl .gs{height:50px;margin:0;text-decoration:none}
+.vh .pl .gs .arr{width:36px;height:36px;padding:10px}
+.vh .bbtn{display:flex;flex-direction:column;align-items:center;gap:20px;border:0;background:none;padding:0;cursor:pointer;color:var(--head);font:500 1.05rem Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.vh .bbtn i{display:grid;place-items:center;width:124px;height:124px;border-radius:50%;background:#2b1b52;box-shadow:0 10px 0 #17092f,0 24px 40px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585;transition:transform .12s,box-shadow .12s}
+.vh .bbtn img{width:86px;height:86px;clip-path:inset(5% round 26%)}
+.vh .bbtn:hover i{transform:translateY(2px);box-shadow:0 8px 0 #17092f,0 20px 34px rgba(43,27,82,.32),inset 0 0 0 7px #4b3585}
+.vh .bbtn:active i,.vh .bbtn.on i{transform:translateY(9px);box-shadow:0 1px 0 #17092f,0 8px 16px rgba(43,27,82,.3),inset 0 0 0 7px #6b46c1}
+.vh .bbtn:focus-visible{outline:0!important}
+.vh .bbtn:focus-visible i{outline:3px solid #b58de3;outline-offset:4px}
+.vh .bbtn.sm{flex:none;gap:5px;font-size:.72rem}
+.vh .bbtn.sm i{width:38px;height:38px;box-shadow:0 3px 0 #17092f,inset 0 0 0 2px #4b3585}
+.vh .bbtn.sm img{width:26px;height:26px}
+.vh .bbtn.sm:hover i{transform:translateY(1px);box-shadow:0 2px 0 #17092f,inset 0 0 0 2px #4b3585}
+.vh .bbtn.sm:active i,.vh .bbtn.sm.on i{transform:translateY(3px);box-shadow:0 0 0 #17092f,inset 0 0 0 2px #6b46c1}
+.vh .pl-t{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fcfaf7}
+.vh .pl-s{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.vh .pl-0{display:grid;align-content:center;justify-items:center;gap:26px;min-height:100%;padding:30px 24px 34px;text-align:center}
+.vh .pl-0 p{margin:0;color:var(--mute)}
+.vh .tix-s{display:block;width:100%;height:min(24svh,190px);background:var(--lav)}
+.vh .has .tix-s{height:104px}
+.vh .pl-d{padding:20px 28px 26px}
+.vh .pl-d h3{font-size:2.35rem;line-height:1.02;letter-spacing:-.01em;overflow-wrap:anywhere}
+.vh .tix-m{margin:7px 0 0;font-size:.98rem;color:var(--ink)}
+.vh .tix-n{margin:12px 0 0;font-size:.88rem;line-height:1.45;color:var(--mute)}
 .vh .tix-n a{color:var(--accent)}
-.vh .tix-0{padding:34px 26px 38px;text-align:center}
-.vh .tix-0 h3{font-size:2.1rem}
-.vh .tix-0 p{margin:12px auto 0;max-width:22em;color:var(--mute)}
-.vh .again{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:12px 0 0}
-.vh .again button{border:0;background:none;padding:12px 6px;font:500 .92rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
-.vh #tp-edit{display:none}
-.vh .tbar{display:none}
+.vh .rt{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;margin:16px 0 0;padding:0}
+.vh .rt li{display:flex;align-items:center;gap:7px;font-size:.95rem;font-weight:500;color:var(--head)}
+.vh .rt li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--mark);background:#fff}
+.vh .rt li:not(:last-child)::after{content:"";width:26px;margin:0 9px 0 3px;border-top:2px dotted var(--mark)}
+.vh .rt span{font-size:.85rem;font-weight:400;color:var(--mute)}
+.vh .days{list-style:none;margin:20px 0 0;padding:0}
+.vh .days li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 14px;padding:17px 0;border-top:1px solid var(--line);scroll-margin:12px}
+.vh .days li.new{animation:vh-day .4s ease-out}
+.vh .days li.hit{animation:vh-hit 2.4s ease-out}
+@keyframes vh-day{from{opacity:0;transform:translateY(8px)}}
+@keyframes vh-hit{0%,40%{background:var(--lav);box-shadow:0 0 0 10px var(--lav)}}
+.vh .days .dn{font:400 1.3rem/1.2 var(--serif);color:var(--mark)}
+.vh .days .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.vh .days h4{margin:0;font:600 1.02rem/1.35 Inter,system-ui,sans-serif;color:var(--head)}
+.vh .days h4 small{display:block;font-size:.84rem;font-weight:400;color:var(--mute)}
+.vh .days p{margin:7px 0 0;font-size:.95rem;line-height:1.5;color:var(--ink)}
+.vh .days p b{font-weight:600;color:var(--head)}
+.vh .days .dh button,.vh .again button,.vh .pl-w button{flex:none;border:0;background:none;padding:8px 4px;margin:-8px 0;font:500 .85rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
+.vh .days .dh button:disabled{visibility:hidden}
+.vh .pl-x{margin:4px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:12px}
+.vh .pl-x dt{font-size:.84rem;color:var(--mute)}
+.vh .pl-x dd{margin:2px 0 0;font-size:.95rem;line-height:1.5}
+.vh .again{margin:18px 0 0}
+.vh .pl-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:end;padding:12px 20px 14px;border-top:1px solid var(--line);background:#fff}
+.vh .pl-w{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:0;font-size:.92rem;line-height:1.4;color:var(--ink)}
+.vh .pl-w .ic{flex:none;width:18px;height:18px;color:var(--mark)}
+.vh .pl-w.bad{color:var(--bad)}
+.vh .pl-c{min-width:0;margin:0}
+.vh .pl-c .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 9px}
+.vh .pl-c .chip{flex:none}
+.vh .pl-ci{display:flex;gap:8px}
+.vh .pl-ci .fi{flex:1;height:50px}
+.vh .pl-ci button{flex:none;height:50px;padding:0 18px;border:1px solid rgba(10,9,8,.28);border-radius:12px;background:#fff;color:var(--head);font:500 .95rem Inter,system-ui,sans-serif;cursor:pointer}
+.vh .pl-ci button:hover:not(:disabled){background:var(--lav)}
+.vh .pl-ci button:disabled{opacity:.45;cursor:default}
+.vh .pl .pl-q{width:auto;white-space:nowrap}
+.vh .pl-f.solo{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.vh .pl-f.solo .pl-w{grid-column:1}
 /* the trip, shown on the form it will be sent with. The form sits above the
-   board, so the script holds the page still when this box comes or goes. */
+   planner, so the script holds the page still when this box comes or goes. */
 html{overflow-anchor:none}
 .vh .tw{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;border-radius:16px;background:var(--lav)}
 .vh .tw .art{flex:none;width:44px;height:44px;padding:5px;border-radius:12px;background:#fff}
@@ -262,32 +289,29 @@ html{overflow-anchor:none}
 .vh .tw b{display:block;font-size:.98rem;font-weight:600;color:var(--head)}
 .vh .tw button{flex:none;border:0;background:none;padding:12px 4px;font:500 .84rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
 .vh .toplay{display:inline-flex;margin-top:26px}
-@media(max-width:1000px){.vh .play-g{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}.vh .pts{grid-template-columns:repeat(3,minmax(0,1fr))}.vh .pt:last-child{grid-column:span 2}}
+@media(max-width:1000px){.vh .pl{grid-template-columns:318px minmax(0,1fr)}.vh .pl-d{padding:18px 20px 24px}.vh .pl-f:not(.solo){grid-template-columns:minmax(0,1fr)}.vh .pl-f:not(.solo) .pl-q{width:100%}}
 @media(max-width:860px){
-  .vh .play{padding:56px 0 0;scroll-margin-top:100px}
-  .vh .play-g{grid-template-columns:minmax(0,1fr)}
-  .vh .tix{position:static;scroll-margin-top:116px}
-  .vh .pts{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .vh .pt:last-child{grid-column:span 3}
-  .vh .tbar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:8px 8px 8px 20px;border-radius:999px;background:var(--head);color:#fff;font-size:.95rem;text-decoration:none;box-shadow:0 14px 30px rgba(10,9,8,.28)}
-  .vh .tbar[hidden]{display:none}
-  .vh #tp-edit{display:block}
-  .vh #tp-mine{scroll-margin-top:100px}
-  .vh .tbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .vh .tbar b{flex:none;padding:10px 16px;border-radius:999px;background:var(--mark);font-weight:500}
+  .vh .play{padding:52px 0 0;scroll-margin-top:62px}
+  .vh .pl{display:block;height:auto;overflow:visible}
+  .vh .pts{grid-auto-columns:80px;padding:10px;scroll-snap-type:x proximity;border-radius:24px 24px 0 0}
+  .vh .pt{scroll-snap-align:center}
+  .vh .pl-b{border:0}
+  .vh .pl-i{overflow:visible;padding:18px 18px 16px}
+  .vh .chip{min-height:42px;font-size:.92rem;padding:8px 15px}
+  .vh .pl .fi{font-size:16px}
+  .vh .pl-go{padding:0 18px 20px;border:0}
+  .vh .pl-t{border-top:1px solid var(--line);border-radius:0 0 24px 24px;scroll-margin-top:100px}
+  .vh .pl-s{overflow:visible}
+  .vh .pl-0{padding:34px 18px 44px}
+  .vh .tix-s,.vh .has .tix-s{height:150px}
+  .vh .pl-d{padding:20px 18px 18px}
+  .vh .days li{grid-template-columns:minmax(0,1fr);scroll-margin:110px 0 100px}
+  .vh .pl-f,.vh .pl-f.solo{display:contents}
+  .vh .pl-w{padding:14px 18px;border-top:1px solid var(--line);background:#fff}
+  .vh .pl-c{padding:16px 18px 0;border-top:1px solid var(--line);background:#fff}
+  .vh .pl .pl-q{position:sticky;bottom:12px;z-index:5;width:auto;height:56px;margin:14px 14px 14px;box-shadow:0 14px 30px rgba(10,9,8,.28)}
 }
-@media(max-width:700px){
-  .vh .play-h{grid-template-columns:minmax(0,1fr);justify-items:start}
-  .vh .bbtn{flex-direction:row;gap:18px;text-align:left;font-size:1.1rem}
-  .vh .bbtn i{width:96px;height:96px}
-  .vh .bbtn img{width:67px;height:67px}
-  .vh .board{padding:22px 18px}
-  .vh .months{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .vh .pts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .vh .pt:last-child{grid-column:span 2}
-  .vh .tix-b{padding:20px 18px 22px}
-}
-@media(prefers-reduced-motion:reduce){.vh .rt li.new{animation:none}.vh .bbtn i{transition:none}}
+@media(prefers-reduced-motion:reduce){.vh .days li.new,.vh .days li.hit{animation:none}.vh .bbtn i{transition:none}}
 
 /* how it works: rounded cards that stack as you scroll */
 .vh .how{background:var(--bg)}
@@ -567,7 +591,7 @@ footer p{margin:0 0 1em}
         </h1>
         <p class="lead">Leave your name and number. A ButlerButton planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
         <p class="notes"><span>Free planning</span><span>Replies in minutes</span><span>Just a text</span></p>
-        <a class="pill toplay" href="#build">Just dreaming? Play with a trip idea</a>
+        <a class="pill toplay" href="#build">Plan your trip here, day by day</a>
       </div>
 
       <div class="fcard" id="plan">
@@ -675,42 +699,64 @@ footer p{margin:0 0 1em}
     </div>
   </header>
 
-  <!-- BUILD YOUR OWN TRIP -->
-  <section class="play" id="build" aria-label="Build your own trip">
+  <!-- PLAN THE TRIP HERE -->
+  <section class="play" id="build" aria-label="Plan your trip">
     <div class="wrap">
-      <div class="play-h">
-        <div>
-          <p class="eb">Play with an idea</p>
-          <h2>Build your own trip, <span class="a">or let the butler pick.</span></h2>
-          <p>Choose a month, a place and what sounds good. Your planner gets it with your request and turns it into a real plan, free.</p>
-        </div>
-        <button type="button" class="bbtn" id="tp-go"><i><img src="assets/logo.svg" alt=""></i><span id="tp-got">Press for an idea</span></button>
+      <div class="pl-h">
+        <h2>Plan the whole trip here. <span class="a">Then ask us for a quote.</span></h2>
+        <p>AI drafts your days. A real planner checks them, prices the trip and books it.</p>
       </div>
-      <div class="play-g">
-        <div class="board">
-          <fieldset class="bq"><legend>When?</legend><div class="months" id="tp-months"></div></fieldset>
-          <fieldset class="bq"><legend>Where?</legend><div class="pts" id="tp-places"></div><p class="bq-n" id="tp-season" aria-live="polite"></p></fieldset>
-          <div id="tp-mine" hidden>
-            <fieldset class="bq" id="tp-elsef" hidden><legend>Which place?</legend><input id="tp-else" class="fi" type="text" maxlength="60" autocomplete="off" placeholder="Somewhere you’ve always wanted to see" aria-label="Which place?"></fieldset>
-            <fieldset class="bq"><legend id="tp-stopsh">Your stops</legend><ul class="nts" id="tp-stops"></ul></fieldset>
-            <fieldset class="bq"><legend>What sounds good?</legend><div class="chips" id="tp-wishes"></div></fieldset>
-            <fieldset class="bq"><legend>Who’s coming?</legend><ul class="nts" id="tp-who"></ul></fieldset>
-            <fieldset class="bq"><legend>How do you like to travel?</legend><div class="chips" id="tp-style"></div></fieldset>
-            <fieldset class="bq"><legend>Anything else?</legend><textarea id="tp-note" class="fi" maxlength="300" rows="2" placeholder="An anniversary, a must-see, a hotel you love" aria-label="Anything else?"></textarea></fieldset>
+      <div class="pl">
+        <div class="pts" id="tp-places" role="group" aria-label="Where to?"></div>
+        <form class="pl-b" id="tp-brief" novalidate>
+          <div class="pl-i">
+            <label class="fl" id="tp-elsef" hidden><span>Which place?</span><input id="tp-else" class="fi" type="text" maxlength="60" autocomplete="off" placeholder="Or tell us the feeling: quiet, by water"></label>
+            <div class="pl-r">
+              <label class="fl"><span>When</span><select id="tp-month" class="fi"></select></label>
+              <div class="fl"><span id="tp-l-nights">Nights</span><div class="nt" id="tp-nights" role="group" aria-labelledby="tp-l-nights"></div></div>
+              <div class="fl"><span id="tp-l-adults">Adults</span><div class="nt" id="tp-adults" role="group" aria-labelledby="tp-l-adults"></div></div>
+              <div class="fl"><span id="tp-l-children">Children</span><div class="nt" id="tp-children" role="group" aria-labelledby="tp-l-children"></div></div>
+            </div>
+            <div class="fl"><span id="tp-l-wishes">What sounds good?</span><div class="chips" id="tp-wishes" role="group" aria-labelledby="tp-l-wishes"></div></div>
+            <div class="fl"><span id="tp-l-style">Travel style</span><div class="chips" id="tp-style" role="group" aria-labelledby="tp-l-style"></div></div>
+            <label class="fl"><span>In your words</span><textarea id="tp-note" class="fi" maxlength="300" rows="2" placeholder="Our anniversary. We like slow mornings."></textarea></label>
           </div>
-          <a class="tbar" id="tp-bar" href="#tp-card" hidden><span id="tp-bart"></span><b>See my trip</b></a>
-        </div>
-        <div class="tix" id="tp-card">
-          <svg class="art tix-s" id="tp-art" viewBox="0 0 420 220" aria-hidden="true"></svg>
-          <div class="tix-0" id="tp-empty"><h3>Your trip shows up here.</h3><p>Pick a place, or press the button and change what the butler suggests.</p></div>
-          <div class="tix-b" id="tp-trip" hidden>
-            <h3 id="tp-name"></h3>
-            <p class="tix-m" id="tp-meta"></p>
-            <ol class="rt" id="tp-route"></ol>
-            <ul class="ws" id="tp-list"></ul>
-            <p class="tix-n" id="tp-tip"></p>
-            <a class="gs" href="#plan" data-plan id="tp-send" style="text-decoration:none"><span>Send it to my planner, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p class="again"><button type="button" id="tp-edit">Change it</button><button type="button" id="tp-more">Another idea</button><button type="button" id="tp-clear">Start again</button></p>
+          <div class="pl-go">
+            <button type="submit" class="gs" id="tp-make"><span id="tp-maket">Plan my days</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button type="button" class="bbtn sm" id="tp-more"><i><img src="assets/logo.svg" alt=""></i><span>Surprise me</span></button>
+          </div>
+        </form>
+        <div class="pl-t" id="tp-card">
+          <div class="pl-s" id="tp-scroll">
+            <div class="pl-0" id="tp-empty">
+              <button type="button" class="bbtn" id="tp-go"><i><img src="assets/logo.svg" alt=""></i><span>Press for an idea</span></button>
+              <p>Or pick a place, and your trip shows up here.</p>
+            </div>
+            <div id="tp-trip" hidden>
+              <svg class="art tix-s" id="tp-art" viewBox="0 0 420 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+              <div class="pl-d">
+                <h3 id="tp-name"></h3>
+                <p class="tix-m" id="tp-meta"></p>
+                <p class="tix-n" id="tp-season"></p>
+                <ol class="rt" id="tp-route" aria-label="Stops"></ol>
+                <ol class="days" id="tp-days"></ol>
+                <dl class="pl-x" id="tp-extra"></dl>
+                <p class="tix-n" id="tp-tip"></p>
+                <p class="again"><button type="button" id="tp-clear">Start again</button></p>
+              </div>
+            </div>
+          </div>
+          <div class="pl-f" id="tp-foot" hidden>
+            <p class="pl-w" id="tp-status" role="status"><svg class="ic spin" id="tp-spin" aria-hidden="true"><use href="#i-load"/></svg><span id="tp-say"></span><button type="button" id="tp-stop">Stop</button><button type="button" id="tp-undo">Undo</button></p>
+            <form class="pl-c" id="tp-change" novalidate>
+              <div class="chips" id="tp-quick" role="group" aria-label="Quick changes"></div>
+              <div class="pl-ci">
+                <label class="sr" for="tp-ask">What would you change?</label>
+                <input id="tp-ask" class="fi" type="text" maxlength="200" autocomplete="off" placeholder="Change anything: a beach day, one more night">
+                <button type="submit" id="tp-askgo">Change</button>
+              </div>
+            </form>
+            <a class="gs pl-q" href="#plan" data-plan id="tp-send"><span id="tp-sendt">Get my quote, free</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </div>
@@ -857,7 +903,7 @@ footer p{margin:0 0 1em}
         <blockquote>Tell us half an idea. We’ll come back with the whole trip.</blockquote>
       </div>
       <ul class="proof">
-        <li><i><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></i><b>A real person</b><span>Every plan is made by one of our planners.</span></li>
+        <li><i><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></i><b>A real person</b><span>A planner checks, prices and books every trip.</span></li>
         <li><i><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></i><b>Free to plan</b><span>No card and no charge for your plan.</span></li>
         <li><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i><b>Any hour</b><span>Text us whenever. We reply in minutes.</span></li>
       </ul>
@@ -936,18 +982,21 @@ footer p{margin:0 0 1em}
 })();
 </script>
 <script>
-/* Build your own trip (#build). A visitor picks a month and a place, or
-   presses the button for an idea, then changes stops, nights and wishes.
-   Nothing leaves the page until the trip form is sent: the form reads
-   window.bbTrip.payload() and sends it as trip_idea, and the server puts it
-   in the trip file (supabase/functions/_shared/tripIdea.ts). Kept in this
+/* Plan your trip (#build). A visitor picks a place, or presses the button for
+   an idea, sets the month, nights, people and wishes, and has the days drafted
+   by AI (the trip-planner function), line by line. They change it in their own
+   words, then ask for a quote.
+   Nothing about the visitor is kept until the trip form is sent: the form
+   reads window.bbTrip.payload() and sends it as trip_idea, and the server puts
+   it in the trip file (supabase/functions/_shared/tripIdea.ts). Kept in this
    browser, so a visitor who comes back finds their trip.
-   Stops and wishes are things people do there, not promises: no prices here. */
+   When the planner is off or busy, the place, stops and wishes still go to the
+   team. No prices here: a person sends the quote. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var ELSE = 'Somewhere else';
+  var ELSE = 'Somewhere else', MAX_NIGHTS = 14;
   // name, best months (words), best months (numbers), picture behind it, drawing, stops with nights (0 = offered, not picked), wishes
   var PLACES = [
     { n: 'Italy', best: 'Apr to Jun · Sep to Oct', m: [4, 5, 6, 9, 10], b: 'hills',
@@ -1008,35 +1057,52 @@ footer p{margin:0 0 1em}
       w: ['Beach days', 'Food and wine', 'Nature and hikes', 'Museums and history', 'City breaks', 'Rest and spa'] }
   ];
   var STYLES = ['Good value', 'Comfortable', 'Something special'];
+  var QUICK = ['Slower pace', 'More food', 'More nature', 'Fewer crowds', 'Kid friendly', 'One more night'];
   var KEY = 'bb_trip_idea';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var listeners = [], shown = {}, spinning = false, started = false;
+  var listeners = [], spinning = false, started = false;
   function track(name, p) { try { if (window.bbTrack) window.bbTrack(name, p); } catch (e) { /* never in the way */ } }
   function place(n) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i].n === n) return PLACES[i]; return null; }
-  function blank() { return { place: '', other: '', month: 0, stops: {}, wishes: [], adults: 2, children: 0, style: '', note: '', by: 'visitor', off: false }; }
+  function usual(p) { return p.s.reduce(function (n, x) { return n + x[1]; }, 0); }
+  // plans: the drafted plan of each place looked at, so going back to one finds it again.
+  function blank() { return { place: '', other: '', month: 0, nights: 7, wishes: [], adults: 2, children: 0, style: '', note: '', by: 'visitor', off: false, plans: {} }; }
   var t = blank();
+  var work = null, before = null, say = '', bad = false, day = 0;   // the draft under way, the plan to go back to, the line under the plan, the day being changed
 
   function int(v, lo, hi, d) { v = Math.round(Number(v)); return v >= lo && v <= hi ? v : d; }
-  // What was kept is checked against today's lists, so an older visit can't break the page.
+  function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+  // What was kept is checked, so an older visit can't break the page.
+  function readPlan(v) {
+    if (!v || !Array.isArray(v.stops) || !Array.isArray(v.days)) return null;
+    var stops = v.stops.map(function (s) { return { name: str(s && s.name, 60), nights: int(s && s.nights, 1, MAX_NIGHTS, 0) }; }).filter(function (s) { return s.name && s.nights; });
+    var days = v.days.map(function (d) { d = d || {}; return { day: int(d.day, 1, MAX_NIGHTS + 1, 0), place: str(d.place, 60), title: str(d.title, 80), am: str(d.am, 400), pm: str(d.pm, 400), eve: str(d.eve, 400) }; }).filter(function (d) { return d.day && d.title; });
+    if (!stops.length || !days.length) return null;
+    return { title: str(v.title, 80), stops: stops, stay: str(v.stay, 300), around: str(v.around, 300), days: days, check: str(v.check, 300), changes: (Array.isArray(v.changes) ? v.changes : []).map(function (c) { return str(c, 200); }).filter(Boolean).slice(-8) };
+  }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || 'null'), p = s && place(s.place);
       if (!p) return;
       t = blank();
-      t.place = p.n; t.other = String(s.other || '').slice(0, 60); t.month = int(s.month, 0, 12, 0);
-      p.s.forEach(function (x) { t.stops[x[0]] = int((s.stops || {})[x[0]], 0, 14, x[1]); });
+      t.place = p.n; t.other = str(s.other, 60); t.month = int(s.month, 0, 12, 0);
+      t.nights = int(s.nights, 1, MAX_NIGHTS, usual(p));
       t.wishes = p.w.filter(function (w) { return (s.wishes || []).indexOf(w) !== -1; });
       t.adults = int(s.adults, 1, 12, 2); t.children = int(s.children, 0, 8, 0);
       t.style = STYLES.indexOf(s.style) === -1 ? '' : s.style;
-      t.note = String(s.note || '').slice(0, 300); t.by = s.by === 'button' ? 'button' : 'visitor'; t.off = !!s.off;
+      t.note = str(s.note, 300); t.by = s.by === 'button' ? 'button' : 'visitor'; t.off = !!s.off;
+      PLACES.forEach(function (q) { var got = readPlan((s.plans || {})[q.n]); if (got) t.plans[q.n] = got; });
     } catch (e) { /* start fresh */ }
   }
-  function save() { try { if (t.place) localStorage.setItem(KEY, JSON.stringify(t)); else localStorage.removeItem(KEY); } catch (e) { /* this visit only */ } }
+  function save() {
+    if (work) return;
+    try { if (t.place) localStorage.setItem(KEY, JSON.stringify(t)); else localStorage.removeItem(KEY); } catch (e) { /* this visit only */ }
+  }
 
   /* ── Words ───────────────────────────────────────────────────────────── */
+  function plan() { return t.plans[t.place] || null; }
   function name() { return t.place === ELSE ? (t.other.trim() || ELSE) : t.place; }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more); }
-  function nights() { var n = 0; for (var k in t.stops) n += t.stops[k]; return n; }
+  function sum(stops) { return stops.reduce(function (n, s) { return n + s.nights; }, 0); }
   // The next time that month comes round.
   function when() {
     if (!t.month) return '';
@@ -1044,11 +1110,17 @@ footer p{margin:0 0 1em}
     return MONTHS[t.month - 1] + ' ' + (now.getFullYear() + (t.month - 1 > now.getMonth() ? 0 : 1));
   }
   function who() { return many(t.adults, 'adult', 'adults') + (t.children ? ', ' + many(t.children, 'child', 'children') : ''); }
+  // The plan's own stops, or the usual ones fitted to the nights.
   function route() {
-    var p = place(t.place);
-    return p ? p.s.filter(function (x) { return t.stops[x[0]] > 0; }).map(function (x) { return { name: x[0], nights: t.stops[x[0]] }; }) : [];
+    if (plan()) return plan().stops;
+    var p = place(t.place), left = t.nights, out = [];
+    if (!p || p.n === ELSE) return [];
+    p.s.forEach(function (x) { var n = Math.min(x[1], left); if (n) { out.push({ name: x[0], nights: n }); left -= n; } });
+    for (var i = 0; left > 0; i = (i + 1) % out.length, left--) out[i].nights++;
+    return out;
   }
-  function meta() { var n = nights(); return [when() || 'Any month', n ? many(n, 'night', 'nights') : '', who()].filter(Boolean).join(' · '); }
+  function nights() { return plan() ? sum(plan().stops) : t.nights; }
+  function meta() { return [when() || 'Any month', many(nights(), 'night', 'nights'), who()].join(' · '); }
 
   /* ── Pictures: the place's own small drawing, standing in its landscape ─ */
   var BACK = {
@@ -1074,120 +1146,230 @@ footer p{margin:0 0 1em}
   /* ── Drawing ─────────────────────────────────────────────────────────── */
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
   function press(b, on) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-  function stepper(box, label, value, lo, hi, words, onset, key) {
-    var li = el('li', value > 0 ? '' : 'no'), n = el('div', 'nt');
-    var less = el('button', '', '\u2212'), more = el('button', '', '+');
-    less.type = more.type = 'button';
-    less.setAttribute('aria-label', 'Less: ' + label); more.setAttribute('aria-label', 'More: ' + label);
-    less.setAttribute('data-k', key + '-'); more.setAttribute('data-k', key + '+');
-    less.disabled = value <= lo; more.disabled = value >= hi;
-    less.onclick = function () { onset(value - 1); }; more.onclick = function () { onset(value + 1); };
-    n.appendChild(less); n.appendChild(el('span', '', words)); n.appendChild(more);
-    li.appendChild(el('b', '', label)); li.appendChild(n); box.appendChild(li);
-  }
+  function each(box, f) { Array.prototype.forEach.call(box.children, f); }
   function season(p) {
-    if (!p || !p.m.length) return t.month ? 'Orange dot: at its best in ' + MONTHS[t.month - 1] + '.' : 'Pick a month to see which places are at their best.';
+    if (!p.m.length) return '';
     if (!t.month || p.m.indexOf(t.month) !== -1) return p.n + ' is best ' + p.best + '.';
     return p.n + ' is best ' + p.best + '. ' + MONTHS[t.month - 1] + ' can work too, and your planner will tell you what to expect.';
   }
   function draw() {
-    var p = place(t.place), had = document.activeElement && document.activeElement.getAttribute('data-k');
-    Array.prototype.forEach.call($('tp-months').children, function (b) { press(b, Number(b.value) === t.month && (!!t.month || started)); });
-    Array.prototype.forEach.call($('tp-places').children, function (b) {
+    var p = place(t.place);
+    $('tp-month').value = String(t.month);
+    each($('tp-places'), function (b) {
       var q = place(b.value), good = !!t.month && q.m.indexOf(t.month) !== -1;
-      press(b, q === p);
+      press(b, q === p); b.disabled = !!work;
       b.className = 'pt' + (good ? ' good' : t.month && q.m.length ? ' off' : '');
       b.setAttribute('aria-label', q.n + (good ? ', at its best in ' + MONTHS[t.month - 1] : ''));
     });
-    $('tp-season').textContent = season(p);
-    $('tp-art').innerHTML = scene();
-    $('tp-empty').hidden = !!p; $('tp-trip').hidden = !p; $('tp-mine').hidden = !p; $('tp-bar').hidden = !p;
-    if (!p) { shown = {}; done(); return; }
-
-    $('tp-elsef').hidden = p.n !== ELSE;
+    steppers.forEach(function (s) { s(); });
+    $('tp-elsef').hidden = !p || p.n !== ELSE;
     if ($('tp-else').value !== t.other) $('tp-else').value = t.other;
     if ($('tp-note').value !== t.note) $('tp-note').value = t.note;
-    $('tp-stopsh').textContent = p.n === ELSE ? 'How long?' : 'Your stops';
-    var stops = $('tp-stops'); stops.textContent = '';
-    p.s.forEach(function (x) {
-      var n = t.stops[x[0]];
-      stepper(stops, x[0], n, 0, 14, n ? many(n, 'night', 'nights') : 'not now', function (v) { t.stops[x[0]] = v; touch(); }, x[0]);
-    });
-    var wishes = $('tp-wishes'); wishes.textContent = '';
-    p.w.forEach(function (w) {
-      var b = el('button', 'chip', w); b.type = 'button'; b.setAttribute('data-k', w); press(b, t.wishes.indexOf(w) !== -1);
-      b.onclick = function () { var i = t.wishes.indexOf(w); if (i === -1) t.wishes.push(w); else t.wishes.splice(i, 1); touch(); };
-      wishes.appendChild(b);
-    });
-    var whoBox = $('tp-who'); whoBox.textContent = '';
-    stepper(whoBox, 'Adults', t.adults, 1, 12, String(t.adults), function (v) { t.adults = v; touch(); }, 'adults');
-    stepper(whoBox, 'Children', t.children, 0, 8, String(t.children), function (v) { t.children = v; touch(); }, 'children');
-    Array.prototype.forEach.call($('tp-style').children, function (b) { press(b, b.value === t.style); });
-
+    var wishes = $('tp-wishes'), list = (p || place(ELSE)).w;
+    if (wishes.getAttribute('data-of') !== t.place || !wishes.children.length) {
+      wishes.setAttribute('data-of', t.place); wishes.textContent = '';
+      list.forEach(function (w) {
+        button(wishes, 'chip', w, w, function () { var i = t.wishes.indexOf(w); if (i === -1) t.wishes.push(w); else t.wishes.splice(i, 1); touch(); });
+      });
+    }
+    each(wishes, function (b) { press(b, t.wishes.indexOf(b.value) !== -1); });
+    each($('tp-style'), function (b) { press(b, b.value === t.style); });
+    $('tp-maket').textContent = plan() && !work ? 'Plan it again' : 'Plan my days';
+    $('tp-make').disabled = $('tp-more').disabled = !!work;
     card(p);
-    if (had) { var f = document.querySelector('#build [data-k="' + had.replace(/["\\]/g, '\\$&') + '"]'); if (f) { if (f.disabled) f = f.parentNode.querySelector('button:not(:disabled)'); if (f) f.focus(); } }
     done();
   }
   function card(p) {
-    $('tp-name').textContent = name();
-    $('tp-meta').textContent = meta();
-    $('tp-bart').textContent = name() + ' · ' + many(nights(), 'night', 'nights');
-    var r = $('tp-route'), now = {}; r.textContent = '';
-    if (p.n !== ELSE) route().forEach(function (s) {
-      var li = el('li', shown[p.n + s.name] ? '' : 'new', s.name); li.appendChild(el('span', '', many(s.nights, 'night', 'nights')));
-      now[p.n + s.name] = 1; r.appendChild(li);
-    });
-    shown = now;
+    var had = !$('tp-trip').hidden;
+    $('tp-empty').hidden = !!p; $('tp-trip').hidden = !p; $('tp-foot').hidden = !p;
+    if (!p) return;
+    if (!had) $('tp-scroll').scrollTop = 0;
+    var g = work && work.kind === 'plan' ? work.got : plan(), fresh = !!work && work.kind === 'plan';
+    $('tp-trip').className = g ? 'has' : '';
+    $('tp-art').innerHTML = scene();
+    $('tp-name').textContent = g && g.title ? g.title : name();
+    $('tp-meta').textContent = (g && g.title ? name() + ' · ' : '') + meta();
+    $('tp-season').textContent = g ? '' : season(p); $('tp-season').hidden = !$('tp-season').textContent;
+    var r = $('tp-route'); r.textContent = '';
+    (g ? g.stops : route()).forEach(function (s) { var li = el('li', '', s.name); li.appendChild(el('span', '', many(s.nights, 'night', 'nights'))); r.appendChild(li); });
     r.hidden = !r.children.length;
-    var l = $('tp-list'); l.textContent = '';
-    t.wishes.concat(t.style ? ['Travel style: ' + t.style.toLowerCase()] : []).forEach(function (w) {
-      var li = el('li'); li.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>'; li.appendChild(el('span', '', w)); l.appendChild(li);
+    days(g);
+    var x = $('tp-extra'); x.textContent = '';
+    if (g) [['Where to stay', g.stay], ['Getting around', g.around], ['Your planner will check', fresh ? '' : g.check]].forEach(function (k) {
+      if (!k[1]) return;
+      var d = el('div'); d.appendChild(el('dt', '', k[0])); d.appendChild(el('dd', '', k[1])); x.appendChild(d);
     });
-    l.hidden = !l.children.length;
+    x.hidden = !x.children.length;
     // A place with a sample trip further down: its price, read from that card, and its page.
     var tip = $('tp-tip'), s = document.querySelector('#sample-trip [data-sample="' + p.n + '"]');
-    tip.textContent = '';
+    tip.textContent = ''; tip.hidden = !s || fresh;
     if (s) {
       tip.appendChild(document.createTextNode('To compare, our sample ' + p.n + ' trip is ' + s.querySelector('.cost-n b, .idea > div:last-child > b').textContent + ' for 2, flights extra. '));
       var a = el('a', '', 'See it day by day'); a.href = s.querySelector('a[href^="/trips/"]').getAttribute('href'); tip.appendChild(a);
-    } else tip.textContent = 'Your planner checks dates, puts the stops in the best order and sends a rough price.';
+    }
+    foot(g);
+  }
+  // Only the days that are new or changed are drawn again, so the rest stay still.
+  function days(g) {
+    var box = $('tp-days'), want = g ? g.days : [];
+    while (box.children.length > want.length) box.removeChild(box.lastChild);
+    want.forEach(function (d, i) {
+      var key = JSON.stringify(d), li = box.children[i];
+      if (li && li.getAttribute('data-is') === key) { li.querySelector('button').disabled = !!work; return; }
+      var n = el('li', work && work.kind === 'change' ? 'hit' : work ? 'new' : '');
+      n.setAttribute('data-is', key);
+      n.appendChild(el('span', 'dn', 'Day ' + d.day));
+      var body = el('div'), h = el('div', 'dh'), h4 = el('h4', '', d.title);
+      if (d.place) h4.appendChild(el('small', '', d.place));
+      var b = el('button', '', 'Change'); b.type = 'button'; b.disabled = !!work; b.setAttribute('aria-label', 'Change day ' + d.day);
+      b.onclick = function () { day = d.day; foot(plan()); $('tp-ask').focus(); };
+      h.appendChild(h4); h.appendChild(b); body.appendChild(h);
+      [['Morning', d.am], ['Afternoon', d.pm], ['Evening', d.eve]].forEach(function (k) {
+        if (!k[1]) return;
+        var q = el('p'); q.appendChild(el('b', '', k[0] + ': ')); q.appendChild(document.createTextNode(k[1])); body.appendChild(q);
+      });
+      n.appendChild(body);
+      if (li) box.replaceChild(n, li); else box.appendChild(n);
+      if (work && !work.quiet) follow(n);
+    });
+  }
+  // Keeps the day being written in view, unless the visitor has scrolled away.
+  function follow(n) {
+    var s = $('tp-scroll');
+    if (narrow()) { if (work.kind === 'change' && !work.seen) { work.seen = true; n.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); } return; }
+    if (work.kind === 'change' && work.seen) return;
+    work.seen = true;
+    s.scrollTo({ top: Math.max(0, n.offsetTop + n.offsetHeight - s.clientHeight + (work.kind === 'change' ? s.clientHeight / 3 : 60)), behavior: calm ? 'auto' : 'smooth' });
+  }
+  function foot(g) {
+    var ready = !!g && !work;
+    $('tp-change').hidden = !ready;
+    $('tp-foot').className = 'pl-f' + (ready ? '' : ' solo');
+    $('tp-send').hidden = !!work;
+    $('tp-sendt').textContent = g ? 'Get my quote, free' : 'Send it as it is';
+    $('tp-say').textContent = work ? work.say : say || (g ? '' : 'Press “Plan my days” to see it day by day.');
+    $('tp-status').className = 'pl-w' + (bad && !work ? ' bad' : '');
+    $('tp-spin').style.display = work ? '' : 'none';
+    $('tp-stop').hidden = !work;
+    $('tp-undo').hidden = !!work || !before;
+    $('tp-status').hidden = !$('tp-say').textContent;
+    $('tp-ask').placeholder = day ? 'What should be different on day ' + day + '?' : 'Change anything: a beach day, one more night';
+    $('tp-askgo').textContent = day ? 'Change day ' + day : 'Change';
   }
   function done() { save(); listeners.forEach(function (f) { f(); }); }
 
+  /* ── Asking the planner ──────────────────────────────────────────────── */
+  var FAILED = 'That didn’t work. Try again, or send it and our team will plan the days with you.';
+  /** Sends the brief and hands over each line as it is written. Rejects with {code, message}. */
+  function ask(body, online, signal) {
+    var api = window.bbApi;
+    return fetch(api.base + '/trip-planner', {
+      method: 'POST', signal: signal, body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', 'apikey': api.anon, 'Authorization': 'Bearer ' + api.anon }
+    }).then(function (res) {
+      if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (b) { throw { code: b.error || 'failed', message: b.message }; });
+      var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
+      return (function next() {
+        return reader.read().then(function (r) {
+          buf += r.done ? '\n' : dec.decode(r.value, { stream: true });
+          var lines = buf.split('\n'); buf = lines.pop();
+          lines.forEach(function (l) { if (l.trim()) online(JSON.parse(l)); });
+          return r.done ? undefined : next();
+        });
+      })();
+    });
+  }
+  function add(g, l) {
+    g = g || { title: '', stops: [], stay: '', around: '', days: [], check: '', changes: [] };
+    var n = {}, k; for (k in g) n[k] = g[k];
+    if (l.trip) {
+      n.title = l.trip.title || n.title; n.stops = l.trip.stops; n.stay = l.trip.stay || n.stay; n.around = l.trip.around || n.around;
+      n.days = n.days.filter(function (d) { return d.day <= sum(n.stops) + 1; });
+    } else if (l.day) n.days = n.days.filter(function (d) { return d.day !== l.day.day; }).concat(l.day).sort(function (a, b) { return a.day - b.day; });
+    else if (l.end) n.check = l.end.check || n.check;
+    return n;
+  }
+  function run(kind, words, on) {
+    if (work || !t.place) return;
+    var was = plan(), at = t.place, ctl = new AbortController(), no = '', whole = false, last = null, t0 = Date.now();
+    var me = work = { kind: kind, got: null, seen: false, stop: function () { me.stopped = true; ctl.abort(); }, say: kind === 'plan' ? 'Sketching the route…' : 'Making the change…' };
+    var timer = setTimeout(function () { ctl.abort(); }, 120000);
+    say = ''; bad = false; before = null;
+    var body = { brief: { place: name(), when: when() || 'Any month', nights: t.nights, adults: t.adults, children: t.children, style: t.style, wishes: t.wishes, note: t.note.trim() } };
+    if (kind === 'change') { body.plan = was; body.change = words; if (on) body.day = on; }
+    track('trip_plan_asked', { kind: kind, place: at, nights: t.nights });
+    draw();
+    if (narrow()) show($('tp-card')); else if (kind === 'plan') $('tp-scroll').scrollTop = 0;
+    function end(ok, message, code) {
+      clearTimeout(timer);
+      if (work !== me) return;
+      me.quiet = true;
+      if (ok) {
+        t.plans[at] = last; t.nights = Math.min(MAX_NIGHTS, sum(last.stops)); t.off = false; day = 0;
+        if (kind === 'change') { last.changes = (last.changes || []).concat(words).slice(-8); $('tp-ask').value = ''; before = was; }
+        else if (was) before = was;
+        say = kind === 'change' ? 'Done. Anything else?' : 'A first draft by AI. Change what you like, then get your quote.';
+        track('trip_plan_ready', { kind: kind, place: at, nights: t.nights, seconds: Math.round((Date.now() - t0) / 1000) });
+      } else {
+        if (was) t.plans[at] = was; else delete t.plans[at];
+        say = me.stopped ? 'Stopped.' : message || FAILED; bad = !me.stopped;
+        track('trip_plan_failed', { kind: kind, place: at, reason: me.stopped ? 'stopped' : code || 'failed' });
+      }
+      work = null; draw();
+    }
+    ask(body, function (l) {
+      if (work !== me) return;
+      if (l.no) { no = l.no; return; }
+      if (l.error) throw { code: l.error, message: l.message };
+      if (l.done) { whole = true; return; }
+      last = add(last || (kind === 'change' ? was : null), l);
+      if (kind === 'plan') {
+        me.got = last;
+        var n = last.days.length, all = sum(last.stops) + 1;
+        me.say = n < all ? 'Planning day ' + (n + 1) + ' of ' + all + '…' : 'Adding the last notes…';
+      } else t.plans[at] = last;
+      card(place(at));
+    }, ctl.signal).then(function () {
+      end(whole && !no && last && last.stops.length && last.days.length, no, no ? 'declined' : 'unfinished');
+    }, function (e) { end(false, e && e.message && e.code ? e.message : '', e && typeof e.code === 'string' ? e.code : ''); });
+  }
+
   /* ── Changes ─────────────────────────────────────────────────────────── */
   function begin(how) { if (started) return; started = true; track('trip_idea_started', { how: how }); }
-  function touch() { begin('board'); t.off = false; draw(); }
+  function touch() { begin('board'); t.off = false; if (!work) { say = ''; bad = false; } draw(); }
   function pick(n, by) {
     var p = place(n); if (!p) return;
     if (t.place !== n) {
-      t.place = n; t.stops = {}; t.wishes = [];
-      p.s.forEach(function (x) { t.stops[x[0]] = x[1]; });
+      t.place = n; t.wishes = []; before = null; day = 0;
+      t.nights = plan() ? sum(plan().stops) : usual(p);
     }
-    t.by = by; t.off = false;
+    t.by = by; t.off = false; say = ''; bad = false;
     track('trip_idea_place', { place: n, how: by });
   }
   function show(node) { node.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
   function narrow() { return matchMedia('(max-width:860px)').matches; }
+  function reveal() {
+    each($('tp-places'), function (b) { if (b.value === t.place) $('tp-places').scrollTo({ left: b.offsetLeft - $('tp-places').offsetLeft - ($('tp-places').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); });
+  }
 
   /* The button: the light runs over the places and stops on one that is good
      in the chosen month (or picks a good month too), with three wishes. */
   function surprise() {
-    if (spinning) return;
+    if (spinning || work) return;
     begin('button');
     var pool = PLACES.filter(function (p) { return p.m.length && p.n !== t.place && (!t.month || p.m.indexOf(t.month) !== -1); });
     if (!pool.length) pool = PLACES.filter(function (p) { return p.m.length && p.n !== t.place; });
     var p = pool[Math.floor(Math.random() * pool.length)];
     function land() {
-      spinning = false; $('tp-go').classList.remove('on');
+      spinning = false; $('tp-go').classList.remove('on'); $('tp-more').classList.remove('on');
       pick(p.n, 'button');
       if (!t.month) t.month = p.m[Math.floor(Math.random() * p.m.length)];
       t.wishes = p.w.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3).filter(function (w) { return fits(p, w); });
-      $('tp-got').textContent = 'Press for another';
-      draw();
-      if (narrow()) show($('tp-card'));
+      draw(); reveal();
+      if (narrow()) show($('build'));
     }
     if (calm) { land(); return; }
-    spinning = true; $('tp-go').classList.add('on');
+    spinning = true; $('tp-go').classList.add('on'); $('tp-more').classList.add('on');
     var tiles = $('tp-places').children, i = 0, last = null;
     (function hop() {
       if (last) last.classList.remove('spin');
@@ -1203,19 +1385,39 @@ footer p{margin:0 0 1em}
   function button(box, cls, value, html, onpress) {
     var b = el('button', cls); b.type = 'button'; b.value = value; b.innerHTML = html; b.onclick = onpress; box.appendChild(b); return b;
   }
-  MONTHS.forEach(function (m, i) { button($('tp-months'), 'chip', i + 1, m.slice(0, 3), function () { t.month = i + 1; touch(); }).setAttribute('aria-label', m); });
-  button($('tp-months'), 'chip any', 0, 'Not sure yet', function () { t.month = 0; touch(); });
+  function stepper(id, key, lo, hi) {
+    var box = $(id), less = button(box, '', '', '\u2212', function () { t[key]--; touch(); }), n = el('span'), more;
+    n.setAttribute('aria-live', 'polite'); box.appendChild(n); more = button(box, '', '', '+', function () { t[key]++; touch(); });
+    less.setAttribute('aria-label', 'Fewer ' + key); more.setAttribute('aria-label', 'More ' + key);
+    return function () { n.textContent = t[key]; less.disabled = t[key] <= lo; more.disabled = t[key] >= hi; };
+  }
+  var steppers = [stepper('tp-nights', 'nights', 2, MAX_NIGHTS), stepper('tp-adults', 'adults', 1, 12), stepper('tp-children', 'children', 0, 8)];
+  ['Not sure yet'].concat(MONTHS).forEach(function (m, i) { var o = el('option', '', m); o.value = i; $('tp-month').appendChild(o); });
+  $('tp-month').onchange = function () { t.month = int(this.value, 0, 12, 0); touch(); };
   PLACES.forEach(function (p) { button($('tp-places'), 'pt', p.n, icon(p) + '<span>' + p.n + '</span>', function () { if (spinning) return; pick(p.n, 'visitor'); touch(); if (p.n === ELSE) $('tp-else').focus(); }); });
-  STYLES.forEach(function (s) { button($('tp-style'), 'chip', s, s, function () { t.style = t.style === s ? '' : s; touch(); }).setAttribute('data-k', s); });
+  STYLES.forEach(function (s) { button($('tp-style'), 'chip', s, s, function () { t.style = t.style === s ? '' : s; touch(); }); });
+  QUICK.forEach(function (q) { button($('tp-quick'), 'chip', q, q, function () { run('change', q, q === 'One more night' ? 0 : day); }); });
   $('tp-go').onclick = $('tp-more').onclick = surprise;
-  $('tp-edit').onclick = function () { show($('tp-mine')); };
   $('tp-else').oninput = function () { t.other = this.value; t.off = false; begin('board'); card(place(t.place)); done(); };
   $('tp-note').oninput = function () { t.note = this.value; t.off = false; begin('board'); done(); };
-  $('tp-clear').onclick = function () { t = blank(); $('tp-got').textContent = 'Press for an idea'; draw(); show($('build')); };
-  $('tp-send').addEventListener('click', function () { t.off = false; track('trip_idea_to_form', { place: t.place, nights: nights(), wishes: t.wishes.length }); done(); });
+  $('tp-brief').onsubmit = function (e) {
+    e.preventDefault(); begin('board');
+    if (!t.place) { if (t.note.trim().length < 8) { surprise(); return; } pick(ELSE, 'visitor'); }
+    run('plan');
+  };
+  $('tp-change').onsubmit = function (e) {
+    e.preventDefault();
+    var words = $('tp-ask').value.trim();
+    if (words.length < 2) { $('tp-ask').focus(); return; }
+    run('change', words, day);
+  };
+  $('tp-stop').onclick = function () { if (work) work.stop(); };
+  $('tp-undo').onclick = function () { t.plans[t.place] = before; t.nights = sum(before.stops); before = null; say = 'Your earlier plan is back.'; draw(); };
+  $('tp-clear').onclick = function () { if (work) work.stop(); work = null; before = null; say = ''; bad = false; day = 0; t = blank(); draw(); show($('build')); };
+  $('tp-send').addEventListener('click', function () { t.off = false; track('trip_idea_to_form', { place: t.place, nights: nights(), wishes: t.wishes.length, plan: !!plan() }); done(); });
   // "Change it to suit you" on the sample trips opens that place here.
   Array.prototype.forEach.call(document.querySelectorAll('[data-build]'), function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); begin('sample'); pick(a.getAttribute('data-build'), 'visitor'); draw(); show(narrow() ? $('tp-mine') : $('build')); });
+    a.addEventListener('click', function (e) { e.preventDefault(); if (!work) { begin('sample'); pick(a.getAttribute('data-build'), 'visitor'); draw(); reveal(); } show($('build')); });
   });
 
   window.bbTrip = {
@@ -1223,17 +1425,18 @@ footer p{margin:0 0 1em}
     payload: function () {
       if (!t.place || t.off) return undefined;
       return {
-        place: name().slice(0, 60), when: when() || 'Any month', nights: nights(), stops: t.place === ELSE ? [] : route(), wishes: t.wishes.slice(),
-        adults: t.adults, children: t.children, style: t.style || undefined, note: t.note.trim() || undefined, picked_by: t.by
+        place: name().slice(0, 60), when: when() || 'Any month', nights: nights(), stops: route(), wishes: t.wishes.slice(),
+        adults: t.adults, children: t.children, style: t.style || undefined, note: t.note.trim() || undefined, picked_by: t.by,
+        plan: (work ? work.kind === 'plan' ? null : plan() : plan()) || undefined
       };
     },
-    line: function () { return { name: name(), meta: meta(), art: t.place ? place(t.place).d : '' }; },
+    line: function () { return { name: name(), meta: meta() + (plan() ? ' · day by day' : ''), art: t.place ? place(t.place).d : '' }; },
     remove: function () { t.off = true; done(); },
     onchange: function (f) { listeners.push(f); f(); }
   };
   load();
-  started = false;
   draw();
+  if (t.place) reveal();
 })();
 </script>
 <script>
@@ -1265,6 +1468,7 @@ footer p{margin:0 0 1em}
       anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsaGJ3cGZreWt5Y2V4eXlnd2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM5NDYzMTcsImV4cCI6MjA1OTUyMjMxN30.k1acAq6Khe47kwZThROWypCfj-S4-zTVIBFOxy86DFU'
     };
   })();
+  window.bbApi = API; // the planner above uses the same address
   var LINE = '+1 855 503 1555';
   var $ = function (id) { return document.getElementById(id); };
   // Google Analytics steps (assets/ga.js). Same names as veltmtours.com.
@@ -1575,7 +1779,7 @@ footer p{margin:0 0 1em}
       if (r && r.ok && b.ok) {
         rememberDevice(v.full, b.device_token);
         sentInfo = {
-          first: v.first, phone: v.full, trip: trip ? trip.place : '', via: b.channel === 'sms' ? 'text' : 'WhatsApp',
+          first: v.first, phone: v.full, trip: trip ? trip.place : '', plan: !!(trip && trip.plan), via: b.channel === 'sms' ? 'text' : 'WhatsApp',
           already: !!b.already, reference: typeof b.reference === 'string' ? b.reference : '',
           leadKey: typeof b.lead_key === 'string' ? b.lead_key : '',
           callAt: typeof b.call_at === 'string' ? Date.parse(b.call_at) : null,
@@ -1585,7 +1789,7 @@ footer p{margin:0 0 1em}
         track('message_us_sent', {
           surface: SURFACE, channel: b.channel === 'sms' ? 'sms' : 'whatsapp', already: !!b.already,
           preferred_contact: v.pref, call_booked: sentInfo.callAt !== null,
-          trip_idea: !!trip
+          trip_idea: !!trip, trip_plan: !!(trip && trip.plan)
         });
         if (sentInfo.callAt !== null) track('message_us_call_booked', { surface: SURFACE, channel: b.channel === 'sms' ? 'sms' : 'whatsapp' });
         render();
@@ -1663,7 +1867,7 @@ footer p{margin:0 0 1em}
       : s.callAt !== null
         ? ['We\u2019ll call ', bold(s.phone), ' on ', bold(whenText(s.callAt)), ' your time. Your confirmation is on its way by ' + s.via + '.']
         : ['Your planner is sending a ' + s.via + ' message to ', bold(s.phone), ". It usually arrives within a minute. Just reply to start. It's free."]);
-    if (s.trip && !s.already) $('ts-p').appendChild(document.createTextNode(' Your ' + (s.trip === 'Somewhere else' ? '' : s.trip + ' ') + 'trip idea went with it.'));
+    if (s.trip && !s.already) $('ts-p').appendChild(document.createTextNode(' Your ' + (s.trip === 'Somewhere else' ? '' : s.trip + ' ') + (s.plan ? 'trip plan went with it. A planner checks it and sends your quote.' : 'trip idea went with it.')));
     // The optional email, once the request is in.
     var e = s.email;
     show(el.email, !s.already && !!s.leadKey && !!s.reference);
@@ -1731,7 +1935,7 @@ footer p{margin:0 0 1em}
   }
 
   /* ── Events ──────────────────────────────────────────────────────────── */
-  // The trip made in "Build your own trip" (window.bbTrip) shows on the form it goes with.
+  // The trip made in "Plan your trip" (window.bbTrip) shows on the form it goes with.
   if (window.bbTrip) {
     window.bbTrip.onchange(function () {
       var box = $('vh-trip'), on = !!window.bbTrip.payload(), l = window.bbTrip.line();

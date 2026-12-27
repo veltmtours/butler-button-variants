@@ -1230,16 +1230,26 @@ class TripRequestPage(unittest.TestCase):
         self.assertIn("window.bbAdSource = function", ga)
         self.assertIn("'gclid', 'gbraid', 'wbraid', 'fbclid'", ga)
 
-    def test_the_trip_board_goes_with_the_form(self) -> None:
-        """Build your own trip: what the visitor makes is sent as trip_idea."""
-        board = self.html.split("/* Build your own trip (#build).", 1)[1].split("</script>", 1)[0]
+    def _planner(self) -> str:
+        return self.html.split("/* Plan your trip (#build).", 1)[1].split("</script>", 1)[0]
+
+    def test_the_planned_trip_goes_with_the_form(self) -> None:
+        """Plan your trip: what the visitor makes is sent as trip_idea, with its day-by-day plan."""
+        board = self._planner()
         self.assertLess(self.html.index("window.bbTrip = {"), self.html.index("/* Trip request form."))
-        for key in ("place", "when", "nights", "stops", "wishes", "adults", "children", "style", "note", "picked_by"):
+        for key in ("place", "when", "nights", "stops", "wishes", "adults", "children", "style", "note", "picked_by", "plan"):
             self.assertRegex(board, rf"\b{key}: ")
         self.assertIn("trip_idea: trip,", self.html)
         self.assertIn('id="vh-trip-off"', self.html)
         # No prices of its own: a sample's price is read from its card.
         self.assertNotRegex(board, r"\$\d")
+
+    def test_the_planner_uses_the_same_api_and_says_what_ai_does(self) -> None:
+        self.assertIn("api.base + '/trip-planner'", self._planner())
+        self.assertIn("window.bbApi = API;", self.html)
+        self.assertIn("AI drafts your days. A real planner checks them, prices the trip and books it.", self.html)
+        # What the AI writes only ever goes in as text; the pieces set as markup are the page's own drawings.
+        self.assertEqual(set(re.findall(r"innerHTML = ([^;]+);", self._planner())), {"scene()", "html"})
 
     def test_the_board_opens_from_the_samples_it_knows(self) -> None:
         places = set(re.findall(r"\{ n: '([^']+)', best: '", self.html))
