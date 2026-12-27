@@ -1221,7 +1221,7 @@ class TripRequestPage(unittest.TestCase):
                     if part.lstrip().startswith("phone:"))
         self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
                                                        "phone_verification", "first_name", "last_name", "device_token", "client_timezone",
-                                                       "ad_source", "preferred_contact", "call_at", "call_timezone"])
+                                                       "ad_source", "trip_idea", "preferred_contact", "call_at", "call_timezone"])
 
     def test_the_request_says_where_the_visitor_came_from(self) -> None:
         self.assertIn("ad_source: window.bbAdSource ? window.bbAdSource() : undefined", self.html)
@@ -1229,6 +1229,23 @@ class TripRequestPage(unittest.TestCase):
             ga = f.read()
         self.assertIn("window.bbAdSource = function", ga)
         self.assertIn("'gclid', 'gbraid', 'wbraid', 'fbclid'", ga)
+
+    def test_the_trip_board_goes_with_the_form(self) -> None:
+        """Build your own trip: what the visitor makes is sent as trip_idea."""
+        board = self.html.split("/* Build your own trip (#build).", 1)[1].split("</script>", 1)[0]
+        self.assertLess(self.html.index("window.bbTrip = {"), self.html.index("/* Trip request form."))
+        for key in ("place", "when", "nights", "stops", "wishes", "adults", "children", "style", "note", "picked_by"):
+            self.assertRegex(board, rf"\b{key}: ")
+        self.assertIn("trip_idea: trip,", self.html)
+        self.assertIn('id="vh-trip-off"', self.html)
+        # No prices of its own: a sample's price is read from its card.
+        self.assertNotRegex(board, r"\$\d")
+
+    def test_the_board_opens_from_the_samples_it_knows(self) -> None:
+        places = set(re.findall(r"\{ n: '([^']+)', best: '", self.html))
+        self.assertEqual(len(places), 13)
+        for name in re.findall(r'data-(?:build|sample)="(\w[^"]*)"', self.html):
+            self.assertIn(name, places)
 
     def test_call_times_and_the_email_box_use_the_same_api(self) -> None:
         self.assertIn("call('message-us', { action: 'call_slots' }", self.html)
