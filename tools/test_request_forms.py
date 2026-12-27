@@ -1037,7 +1037,7 @@ class SitePages(unittest.TestCase):
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",
                                   "joana/photos/valetta.webp", "joana/photos/venice.webp",
-                                  "my-trip.html", "plan-check.html",
+                                  "my-trip.html",
                                   "trips/hawaii/ButlerButton-Hawaii-Itinerary.pdf", "trips/hawaii/index.html",
                                   "trips/iceland/ButlerButton-Iceland-Itinerary.pdf", "trips/iceland/index.html",
                                   "trips/italy/ButlerButton-Italy-Itinerary.pdf", "trips/italy/index.html",
@@ -1231,7 +1231,7 @@ class TripRequestPage(unittest.TestCase):
                     if part.lstrip().startswith("phone:"))
         self.assertEqual(re.findall(r"(\w+):", sent), ["phone", "sms_consent", "source_url", "website",
                                                        "phone_verification", "first_name", "last_name", "device_token", "client_timezone",
-                                                       "ad_source", "trip_idea", "preferred_contact", "call_at", "call_timezone"])
+                                                       "ad_source", "trip_idea", "plan_email_ref", "preferred_contact", "call_at", "call_timezone"])
 
     def test_the_request_says_where_the_visitor_came_from(self) -> None:
         self.assertIn("ad_source: window.bbAdSource ? window.bbAdSource() : undefined", self.html)
