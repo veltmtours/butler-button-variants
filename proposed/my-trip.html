@@ -70,7 +70,7 @@ h1:focus{outline:0}
     <section class="facts"><div class="wrap"><div class="boxes n2" id="t-notes"></div></div></section>
     <section class="end"><div class="wrap">
       <h2>Want this trip <em>for real?</em></h2>
-      <p>Ask for a quote, free. Your plan comes with it, so there’s nothing to type again.</p>
+      <p>Ask for a quote, free. It opens a chat with your plan already in it, so there’s nothing to type again.</p>
       <p class="btns"><button type="button" class="btn" data-quote>Get my quote, free</button><button type="button" class="pill" data-change>Change the plan</button></p>
     </div></section>
   </div>
@@ -136,16 +136,26 @@ h1:focus{outline:0}
     location.href = to;
   }
   function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { b.onclick = function () { f(b); }; }); }
-  each('[data-quote]', function () { carry('/#plan'); });
+  /* The quote starts in the chat, with the plan's code typed in (whatsapp-bot/lib/planChats.js). Same as chatHref in index.html. */
+  function chatHref(c) {
+    var where = trip.place === 'Somewhere else' ? '' : trip.place, text = encodeURIComponent('Hi! I\'d like a quote for my ' + (where ? where + ' ' : '') + 'trip. My plan: ' + c.code), n = '18555031555', ua = navigator.userAgent;
+    if (c.via === 'whatsapp') return 'https://wa.me/' + n + '?text=' + text;
+    if (c.via === 'sms' && /iPhone|iPad|iPod|Android/.test(ua)) return 'sms:+' + n + (/Android/.test(ua) ? '?' : '&') + 'body=' + text;
+    return '/chat#' + [c.code, encodeURIComponent(where), c.via || ''].join('/');
+  }
+  each('[data-quote]', function () {
+    if (!trip.chat) { carry('/#plan'); return; }
+    location.href = chatHref(trip.chat);
+  });
   each('[data-change]', function () { carry('/#build'); });
   each('[data-pdf]', function (b) {
     var was = b.textContent; b.disabled = true; b.textContent = 'Getting it…'; $('t-say').textContent = '';
     call('pdf').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
       var a = el('a'); a.href = URL.createObjectURL(f); a.download = 'Your-trip-plan.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-    }).catch(function () { $('t-say').textContent = 'The PDF didn’t download. It’s attached to your email too.'; }).then(function () { b.disabled = false; b.textContent = was; });
+    }).catch(function () { $('t-say').textContent = 'The PDF didn’t download. Try again in a little while.'; }).then(function () { b.disabled = false; b.textContent = was; });
   });
 
-  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) { stop('This link isn’t complete', 'Open it again from the email we sent you.'); return; }
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) { stop('This link isn’t complete', 'Open it again from the message we sent you.'); return; }
   call('open').then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); }).then(function (r) {
     if (r.ok) show(r.body); else stop('We can’t open this plan', r.body.message || 'Try again in a little while.');
   }).catch(function () { stop('We can’t open this plan right now', 'Check your connection and open the link again.'); });
