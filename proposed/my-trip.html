@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your trip plan | ButlerButton</title>
+<meta name="description" content="Your own trip plan from ButlerButton.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/trips/trips.css">
+<style>
+/* The page behind the link in a "plan by email" message (/my-trip#<token>).
+   Looks like the sample trips (trips.css). No analytics here: the address holds
+   the visitor's private link. */
+.art{fill:none;stroke:#0a0908;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art .f{fill:#f0501e;stroke:none}.art .v{fill:#6b46c1;stroke:none}.art .w{fill:#fff}.art .g{fill:#7cc79a}.art .y{fill:#ffd27a}.art .k{fill:#0a0908}
+.art [fill]:not([stroke]):not(svg){stroke:none}
+.msg{min-height:58vh;display:grid;align-content:center;justify-items:start;gap:22px}
+.msg h1{margin:0}
+[hidden]{display:none!important}
+.day>svg.art{object-fit:cover}
+.boxes.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box h3{font-size:1.5rem;margin-bottom:8px}
+.end{background:#0a0908;color:#d9d1c4}
+.end h2{color:#f5f1ea}.end em{color:#c9b2f5}
+.end p{margin-top:16px;max-width:36em}
+.end .btns .btn{background:#f0501e;color:#0a0908}.end .btns .btn:hover{background:#ff6a3a}
+.end .pill{border-color:rgba(255,255,255,.4);color:#fff}.end .pill:hover{background:#fff;color:#0a0908}
+button.btn,button.pill{font:500 1rem Inter,system-ui,sans-serif;cursor:pointer}
+button.btn{border:0}button.pill{background:none}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible{outline:3px solid #b58de3;outline-offset:3px}
+.say{min-height:1.5em;margin-top:12px;font-size:.95rem;color:#a33a10}
+@media(max-width:760px){.boxes.n2{grid-template-columns:minmax(0,1fr)}.day>svg.art{min-height:0;height:260px;width:100%}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/"><img src="/assets/logo.svg" alt="">ButlerButton</a>
+  <a class="go" href="/#build">Plan another trip</a>
+</div></header>
+<main>
+  <section class="top" id="wait"><div class="wrap msg">
+    <h1 id="wait-h">Opening your plan…</h1>
+    <p class="lead" id="wait-p" role="status"></p>
+    <a class="btn" href="/#build" id="wait-a" hidden>Plan a trip</a>
+  </div></section>
+  <div id="trip" hidden>
+    <section class="top"><div class="wrap">
+      <div class="top-t">
+        <p class="eb" id="t-eb"></p>
+        <h1 id="t-name" tabindex="-1"></h1>
+        <p class="lead" id="t-why"></p>
+        <p class="btns"><button type="button" class="btn" data-quote>Get my quote, free</button><button type="button" class="pill" data-pdf>Download the PDF</button></p>
+        <p class="say" id="t-say" role="alert"></p>
+      </div>
+      <div class="top-a">
+        <svg class="art" id="t-art" viewBox="0 0 612 380" aria-hidden="true"></svg>
+        <div class="route" id="t-route"></div>
+      </div>
+    </div></section>
+    <section class="plan"><div class="wrap">
+      <div class="h"><h2>Day by day</h2><p>First draft by AI. A real planner checks every day, prices it in US dollars, and books it when you say yes.</p></div>
+      <div id="t-days"></div>
+    </div></section>
+    <section class="facts"><div class="wrap"><div class="boxes n2" id="t-notes"></div></div></section>
+    <section class="end"><div class="wrap">
+      <h2>Want this trip <em>for real?</em></h2>
+      <p>Ask for a quote, free. Your plan comes with it, so there’s nothing to type again.</p>
+      <p class="btns"><button type="button" class="btn" data-quote>Get my quote, free</button><button type="button" class="pill" data-change>Change the plan</button></p>
+    </div></section>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /\.app\.github\.dev$/.test(location.hostname);
+  var API = window.BB_TRIP_API || {
+    base: local ? location.origin + '/api' : 'https://glhbwpfkykycexyygwjj.supabase.co/functions/v1',
+    anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsaGJ3cGZreWt5Y2V4eXlnd2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM5NDYzMTcsImV4cCI6MjA1OTUyMjMxN30.k1acAq6Khe47kwZThROWypCfj-S4-zTVIBFOxy86DFU'
+  };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var $ = function (id) { return document.getElementById(id); }, token = location.hash.slice(1), trip = null;
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function call(action) {
+    return fetch(API.base + '/trip-plan-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': API.anon, 'Authorization': 'Bearer ' + API.anon }, body: JSON.stringify({ action: action, token: token }) });
+  }
+  function stop(head, text) { $('wait-h').textContent = head; $('wait-p').textContent = text; $('wait-a').hidden = false; }
+
+  function show(b) {
+    var p = b.plan;
+    trip = b;
+    document.title = b.name + ' | ButlerButton';
+    $('t-eb').textContent = ['Your trip plan'].concat(b.meta).join(' · ');
+    $('t-name').textContent = b.name;
+    $('t-why').textContent = p.why || '';
+    // The drawings are our own, sent by our server with the plan; its words go in as text only.
+    $('t-art').innerHTML = '<path fill="#e6dcf7" d="M0 0h612v420H0z"/>' + b.art.cover.back + '<g transform="translate(176 72) scale(5.4)" stroke-width=".45">' + b.art.cover.icon + '</g>';
+    p.stops.forEach(function (s) { var d = el('div'); d.appendChild(el('b', '', s.name)); d.appendChild(el('span', '', s.nights + (s.nights === 1 ? ' night' : ' nights'))); $('t-route').appendChild(d); });
+    p.days.forEach(function (d, i) {
+      var a = b.art.days[i], day = el('article', 'day'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'art'); svg.setAttribute('viewBox', '0 0 306 396'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = '<path fill="' + a.sky + '" d="M0 0h306v396H0z"/>' + a.back + '<g transform="translate(52 112) scale(4.2)" stroke-width=".48">' + a.icon + '</g>';
+      day.appendChild(svg);
+      var body = el('div', 'day-b'), n = el('p', 'day-n'), num = el('b'), ul = el('ul');
+      num.appendChild(el('i', '', 'Day ')); num.appendChild(document.createTextNode(d.day)); n.appendChild(num);
+      if (d.place) n.appendChild(el('span', '', d.place));
+      body.appendChild(n); body.appendChild(el('h3', '', d.title));
+      [['Morning', d.am], ['Afternoon', d.pm], ['Evening', d.eve]].forEach(function (k) { if (!k[1]) return; var li = el('li'); li.appendChild(el('b', '', k[0])); li.appendChild(el('p', '', k[1])); ul.appendChild(li); });
+      body.appendChild(ul); day.appendChild(body); $('t-days').appendChild(day);
+    });
+    [['Where to stay', p.stay], ['Getting around', p.around], ['What we left out', p.skip], ['Good to know', p.word], ['Your planner will check', p.check]].forEach(function (k) {
+      if (!k[1]) return;
+      var x = el('div', 'box'); x.appendChild(el('h3', '', k[0])); x.appendChild(el('p', '', k[1])); $('t-notes').appendChild(x);
+    });
+    $('wait').hidden = true; $('trip').hidden = false; $('t-name').focus({ preventScroll: true });
+  }
+
+  /* Puts the plan back on the home page, where it goes with the trip form or can
+     be changed. A newer plan for the same place in this browser stays as it is. */
+  function carry(to) {
+    var KEY = 'bb_trip_idea', s = null, else_ = trip.place === 'Somewhere else';
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* start fresh */ }
+    if (!s || !s.plans || !s.plans[trip.place] || s.place !== trip.place || s.plans[trip.place].sig !== trip.sig) {
+      var w = trip.when.split(' '), plans = {}, plan = trip.plan;
+      plan.sig = trip.sig; plans[trip.place] = plan;
+      s = { place: trip.place, other: else_ ? plan.stops[0].name : '', month: MONTHS.indexOf(w[0]) + 1, nights: plan.stops.reduce(function (n, x) { return n + x.nights; }, 0),
+        adults: trip.adults, children: trip.children, mode: 'plan', step: 'review', seen: true, by: 'visitor', plans: plans };
+    }
+    s.off = false; s.ref = trip.ref;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* the form still works without it */ }
+    location.href = to;
+  }
+  function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { b.onclick = function () { f(b); }; }); }
+  each('[data-quote]', function () { carry('/#plan'); });
+  each('[data-change]', function () { carry('/#build'); });
+  each('[data-pdf]', function (b) {
+    var was = b.textContent; b.disabled = true; b.textContent = 'Getting it…'; $('t-say').textContent = '';
+    call('pdf').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
+      var a = el('a'); a.href = URL.createObjectURL(f); a.download = 'Your-trip-plan.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    }).catch(function () { $('t-say').textContent = 'The PDF didn’t download. It’s attached to your email too.'; }).then(function () { b.disabled = false; b.textContent = was; });
+  });
+
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) { stop('This link isn’t complete', 'Open it again from the email we sent you.'); return; }
+  call('open').then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); }).then(function (r) {
+    if (r.ok) show(r.body); else stop('We can’t open this plan', r.body.message || 'Try again in a little while.');
+  }).catch(function () { stop('We can’t open this plan right now', 'Check your connection and open the link again.'); });
+})();
+</script>
+</body>
+</html>
