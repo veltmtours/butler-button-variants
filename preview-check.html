@@ -169,10 +169,10 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
    scroll inside it. On a phone it is one column that scrolls with the page. */
 .vh .play{background:var(--bg);padding:40px 0 0;scroll-margin-top:32px}
 .vh .pl-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;margin-bottom:18px}
-.vh .pl-h h2{font-size:clamp(2rem,3.5vw,2.75rem)}
-.vh .pl-h p{margin:0;font-size:1rem;color:var(--ink)}
-.vh .pl{display:grid;grid-template:auto minmax(0,1fr)/372px minmax(0,1fr);height:clamp(500px,calc(100svh - 212px),720px);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.12),0 0 0 1px rgba(80,50,140,.1)}
-.vh .pts{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);gap:2px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.vh .pl-h h2{font-size:clamp(2rem,3.4vw,2.5rem)}
+.vh .pl-h p{margin:0;font-size:.98rem;color:var(--ink)}
+.vh .pl{display:grid;grid-template:auto minmax(0,1fr)/372px minmax(0,1fr);height:clamp(490px,calc(100svh - 156px),740px);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,20,.12),0 0 0 1px rgba(80,50,140,.1)}
+.vh .pts{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:2px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .vh .pt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 2px 7px;border:0;border-radius:14px;background:none;color:var(--head);font:500 .76rem/1.15 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,opacity .2s}
 .vh .pt svg{width:36px;height:36px}
 .vh .pt:hover{background:var(--bg)}
@@ -186,7 +186,7 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .art .v,.vh .pt .v{fill:var(--accent);stroke:none}
 .vh .art .w,.vh .pt .w{fill:#fff}
 .vh .pl-b{display:flex;flex-direction:column;min-height:0;margin:0;border-right:1px solid var(--line)}
-.vh .pl-i{flex:1;min-height:0;overflow-y:auto;display:grid;gap:15px;align-content:start;padding:16px 20px 18px;scrollbar-width:thin}
+.vh .pl-i{flex:1;min-height:0;overflow-y:auto;display:grid;gap:15px;align-content:start;padding:16px 20px 18px;scrollbar-width:thin;scrollbar-color:#cfc6b8 transparent}
 .vh .pl-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
 .vh .pl .fl{display:block;margin:0;min-width:0}
 .vh .pl .fi{width:100%;height:44px;border-radius:12px;padding:0 12px}
@@ -219,11 +219,12 @@ nav a.tel-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-widt
 .vh .bbtn.sm:hover i{transform:translateY(1px);box-shadow:0 2px 0 #17092f,inset 0 0 0 2px #4b3585}
 .vh .bbtn.sm:active i,.vh .bbtn.sm.on i{transform:translateY(3px);box-shadow:0 0 0 #17092f,inset 0 0 0 2px #6b46c1}
 .vh .pl-t{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fcfaf7}
-.vh .pl-s{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.vh .pl-s{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cfc6b8 transparent}
 .vh .pl-0{display:grid;align-content:center;justify-items:center;gap:26px;min-height:100%;padding:30px 24px 34px;text-align:center}
 .vh .pl-0 p{margin:0;color:var(--mute)}
-.vh .tix-s{display:block;width:100%;height:min(24svh,190px);background:var(--lav)}
-.vh .has .tix-s{height:104px}
+.vh .tix-s{float:right;width:min(38%,270px);height:auto;aspect-ratio:42/22;margin:2px 0 14px 24px;border-radius:16px;background:var(--lav)}
+.vh .has .tix-s{width:min(30%,190px)}
+.vh .days,.vh .pl-x{clear:both}
 .vh .pl-d{padding:20px 28px 26px}
 .vh .pl-d h3{font-size:2.35rem;line-height:1.02;letter-spacing:-.01em;overflow-wrap:anywhere}
 .vh .tix-m{margin:7px 0 0;font-size:.98rem;color:var(--ink)}
@@ -290,7 +291,7 @@ html{overflow-anchor:none}
   .vh .pl-t{border-top:1px solid var(--line);border-radius:0 0 24px 24px;scroll-margin-top:100px}
   .vh .pl-s{overflow:visible}
   .vh .pl-0{padding:34px 18px 44px}
-  .vh .tix-s,.vh .has .tix-s{height:150px}
+  .vh .tix-s,.vh .has .tix-s{float:none;display:block;width:100%;margin:0 0 18px}
   .vh .pl-d{padding:20px 18px 18px}
   .vh .days li{grid-template-columns:minmax(0,1fr);scroll-margin:110px 0 100px}
   .vh .pl-f,.vh .pl-f.solo{display:contents}
@@ -714,7 +715,7 @@ footer p{margin:0 0 1em}
     <div class="wrap">
       <div class="pl-h">
         <h2>Plan the whole trip here. <span class="a">Then ask us for a quote.</span></h2>
-        <p>AI drafts your days. A real planner checks them, prices the trip and books it.</p>
+        <p>AI drafts it. A real planner checks, prices and books it.</p>
       </div>
       <div class="pl">
         <div class="pts" id="tp-places" role="group" aria-label="Where to?"></div>
@@ -743,8 +744,8 @@ footer p{margin:0 0 1em}
               <p>Or pick a place, and your trip shows up here.</p>
             </div>
             <div id="tp-trip" hidden>
-              <svg class="art tix-s" id="tp-art" viewBox="0 0 420 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
               <div class="pl-d">
+                <svg class="art tix-s" id="tp-art" viewBox="0 0 420 220" aria-hidden="true"></svg>
                 <h3 id="tp-name"></h3>
                 <p class="tix-m" id="tp-meta"></p>
                 <p class="tix-n" id="tp-season"></p>
