@@ -1,0 +1,10 @@
+{
+  "name": "itinerary-look",
+  "private": true,
+  "type": "module",
+  "description": "Builds the sample trips' pages and PDFs. Run through tools/build_trips.py.",
+  "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
+    "pdf-lib": "1.17.1"
+  }
+}
