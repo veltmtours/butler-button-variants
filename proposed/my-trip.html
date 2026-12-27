@@ -41,13 +41,13 @@ h1:focus{outline:0}
 <body>
 <header class="bar"><div class="wrap">
   <a class="brand" href="/"><img src="/assets/logo.svg" alt="">ButlerButton</a>
-  <a class="go" href="/#build">Plan another trip</a>
+  <a class="go" href="/plan">Plan another trip</a>
 </div></header>
 <main>
   <section class="top" id="wait"><div class="wrap msg">
     <h1 id="wait-h">Opening your plan…</h1>
     <p class="lead" id="wait-p" role="status"></p>
-    <a class="btn" href="/#build" id="wait-a" hidden>Plan a trip</a>
+    <a class="btn" href="/plan" id="wait-a" hidden>Plan a trip</a>
   </div></section>
   <div id="trip" hidden>
     <section class="top"><div class="wrap">
@@ -147,7 +147,7 @@ h1:focus{outline:0}
     if (!trip.chat) { carry('/#plan'); return; }
     location.href = chatHref(trip.chat);
   });
-  each('[data-change]', function () { carry('/#build'); });
+  each('[data-change]', function () { carry('/plan'); });
   each('[data-pdf]', function (b) {
     var was = b.textContent; b.disabled = true; b.textContent = 'Getting it…'; $('t-say').textContent = '';
     call('pdf').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
