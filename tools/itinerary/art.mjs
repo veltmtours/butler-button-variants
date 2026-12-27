@@ -20,22 +20,27 @@ export function shapes(svg) {
 
 /* Which drawing a day gets. A real place is used only when both the country and the sight are named. */
 const REAL = [
+  ['Vietnam', 'vietnam_1', /temple of literature/i], ['Vietnam', 'vietnam_2', /hoan kiem|old quarter/i], ['Vietnam', 'vietnam_3', /ha ?long|lan ha/i], ['Vietnam', 'vietnam_6', /ninh binh|mua cave|trang an|tam coc/i], ['Vietnam', 'vietnam_4', /cat ba|phu quoc/i], ['Vietnam', 'vietnam_5', /street food|\bpho\b|food tour/i],
+  ['Hawaii', 'hawaii_2', /diamond head/i], ['Hawaii', 'hawaii_3', /pearl harbor|uss arizona/i], ['Hawaii', 'hawaii_4', /makapuu/i], ['Hawaii', 'hawaii_5', /luau/i], ['Hawaii', 'hawaii_6', /snorkel|turtle/i], ['Hawaii', 'hawaii_1', /waikiki|sunset/i],
+  ['Iceland', 'iceland_1', /blue lagoon/i], ['Iceland', 'iceland_2', /geysir|geyser|golden circle/i], ['Iceland', 'iceland_3', /hallgrimskirkja/i], ['Iceland', 'iceland_4', /skogafoss|waterfall/i], ['Iceland', 'iceland_5', /glacier/i],
   ['Italy', 'italy_2', /colosseum/i], ['Italy', 'italy_3', /vatican|sistine|st\.? peter/i], ['Italy', 'italy_1', /pantheon/i], ['Italy', 'italy_4', /florence.*(duomo|sunset|michelangelo)|duomo.*florence/i], ['Italy', 'italy_5', /uffizi/i], ['Italy', 'italy_7', /burano/i], ['Italy', 'italy_6', /gondola|rialto/i],
   ['Japan', 'japan_7', /kyoto railway museum|umekoji/i], ['Japan', 'japan_3', /railway museum/i], ['Japan', 'japan_4', /rainbow bridge|odaiba|yurikamome/i], ['Japan', 'japan_5', /senso-?ji|asakusa/i], ['Japan', 'japan_8', /arashiyama|bamboo/i], ['Japan', 'japan_9', /\bnara\b|todai-?ji/i], ['Japan', 'japan_2', /ueno park/i], ['Japan', 'japan_6', /bullet train|shinkansen|mount fuji/i],
   ['Mexico', 'mexico_2', /chichen itza/i], ['Mexico', 'mexico_3', /tulum|akumal/i], ['Mexico', 'mexico_4', /isla mujeres|catamaran/i], ['Mexico', 'mexico_1', /cancun.*beach|beach.*cancun/i],
 ];
 const ANY = [
-  ['any_boat', /\b(boat|cruise|sail\w*|ferry|kayak\w*|catamaran|island hop\w*)\b/gi], ['any_beach', /\b(beach\w*|swim\w*|snorkel\w*|surf\w*|pool|lagoon)\b/gi], ['any_hike', /\b(hike\w*|hiking|trail\w*|mountain\w*|volcano|glacier|summit|waterfall\w*|national park|canyon|safari)\b/gi],
+  ['any_boat', /\b(boat|cruise|sail\w*|ferry|kayak\w*|catamaran|island hop\w*)\b/gi], ['any_beach', /\b(beach\w*|swim\w*|snorkel\w*|surf\w*|pool|lagoon)\b/gi], ['any_hike', /\b(hike\w*|hiking|trail\w*|gorge|footpath|mountain\w*|volcano|glacier|summit|waterfall\w*|national park|canyon|safari)\b/gi],
   ['any_park', /\b(garden\w*|park|zoo|farm|picnic|forest|vineyard\w*|winery)\b/gi], ['any_museum', /\b(museum\w*|galler\w*|cathedral\w*|church\w*|temple\w*|palace\w*|castle|mosque|ruins|monument\w*)\b/gi], ['any_market', /\b(market\w*|food tour|street food|shop\w*|souk\w*|bazaar)\b/gi],
   ['any_train', /\b(train|rail\w*|tram)\b/gi], ['any_drive', /\b(drive|driving|road trip|road|rental car)\b/gi], ['any_dinner', /\b(dinner|supper|celebrat\w*|toast|wine tasting)\b/gi], ['any_rest', /\b(rest|slow|free day|easy|spa|coffee|breakfast|quiet)\b/gi], ['any_town', /\b(old town|town|village\w*|square|quarter|streets)\b/gi], ['any_city', /\b(city|downtown|skyline|neighborhood)\b/gi],
 ];
+/** Drawings that suit a day whose words name nothing we have drawn. */
+const PLAIN = ['any_rest', 'any_town', 'any_dinner', 'any_park'];
 const count = (s, re) => (s.match(re) ?? []).length;
 /** One drawing a day, none twice while others are left. days: [{ title, place, text }] */
 export function pickArt(days, country = '') {
   const used = {}, here = REAL.filter(([c]) => new RegExp(c, 'i').test(country)), order = days.map((_, i) => i), out = [];
   for (const i of order) { const d = days[i], all = `${d.place} ${d.title} ${d.text}`, real = here.find(([, id, re]) => !used[id] && re.test(`${d.place} ${d.title}`)) ?? here.find(([, id, re]) => !used[id] && re.test(all)); if (real) { used[real[1]] = 1; out[i] = real[1]; } }
   for (const i of order) { if (out[i]) continue; const d = days[i]; let best = i === 0 ? 'any_arrive' : i === days.length - 1 && days.length > 1 ? 'any_leave' : null, top = -1e9;
-    if (!best) ANY.forEach(([id, re], k) => { const s = count(d.title, re) * 4 + count(d.text, re) - (used[id] ?? 0) * 6 - k * 0.01; if (s > top) { top = s; best = id; } });
+    if (!best) ANY.forEach(([id, re], k) => { const inland = id === 'any_beach' && /\b(lake|river)\b/i.test(`${d.place} ${d.title} ${d.text}`), n = inland ? 0 : count(d.title, re) * 4 + count(d.text, re), s = n - (used[id] ?? 0) * 6 - k * 0.01 - (n || PLAIN.includes(id) ? 0 : 20); if (s > top) { top = s; best = id; } });
     used[best] = (used[best] ?? 0) + 1; out[i] = best; }
   return out;
 }

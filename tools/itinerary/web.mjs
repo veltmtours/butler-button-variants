@@ -8,7 +8,7 @@ const TAG = { in: ['check', 'Included'], extra: ['', 'Extra'] };
 export function mapSvg(book, w, h, { small = false, on = -1, day = null, label = '' } = {}) {
   const pins = pinsOf(book); if (!pins.length || !book.geo) return '';
   const side = day?.side, here = day?.at != null ? book.stops[day.at] : null, zoom = side && here?.lat != null && showsCoast(book, here, side);
-  const outs = daysOut(book), close = zoom && !outs.length, f = frame(close ? [here, side] : [...pins, ...outs], w, h, { pad: small ? 0.24 : 0.17, min: close ? zoomMin(here, side) : 0.5 }), m = mapShapes(book.geo, f);
+  const outs = daysOut(book), close = zoom && !outs.length, f = frame(close ? [here, side] : [...pins, ...outs], w, h, { pad: small ? 0.24 : 0.17, min: close ? zoomMin(here, side) : book.geo.coast ? (pins.length > 1 ? 1.5 : 0.9) : 0.5 }), m = mapShapes(book.geo, f);
   const at = pins.map((p) => f.at(p.lon, p.lat)), r = small ? 6.5 : 13;
   const signs = [], legs = book.stops.slice(1).map((s, i) => { const a = book.stops[i]; if (a.lat == null || s.lat == null || a.name === s.name) return ''; const p = f.at(a.lon, a.lat), q = f.at(s.lon, s.lat), l = bend(p, q), g = book.legs?.[i], sign = !small && g?.time && Math.hypot(p[0] - q[0], p[1] - q[1]) > 84; if (sign) signs.push([...l.mid, 15]);
     return `<path class="leg" data-leg="${i}" d="${l.d}"/>` + (sign ? `<g class="lt" transform="translate(${l.mid[0].toFixed(1)} ${l.mid[1].toFixed(1)})"><circle r="15"/><g transform="translate(-9 -9) scale(.75)"><path d="${ICONS[g.icon] ?? ICONS.train}"/></g></g>` : ''); }).join('');
@@ -21,12 +21,12 @@ export function mapSvg(book, w, h, { small = false, on = -1, day = null, label =
   const marks = pins.map((p, i) => { const [x, y] = at[i], active = p.ns.some((n) => n - 1 === on); if (x < 0 || x > w || y < 0 || y > h) return '';
     return `<g class="stop${active ? ' on' : ''}"><circle class="pin" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>${small ? '' : `<text class="no" x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${p.ns.join('·')}</text>`}</g>`; }).join('') + names;
   const towns = small ? '' : m.towns.filter((t) => clearOf(items, spots, t.p, t.name.length * 6.5 + 10)).map((t) => `<g class="tw"><circle cx="${t.p[0].toFixed(1)}" cy="${t.p[1].toFixed(1)}" r="2"/><text x="${(t.p[0] + 6).toFixed(1)}" y="${(t.p[1] + 4).toFixed(1)}">${esc(t.name)}</text></g>`).join('');
-  return `<svg class="map${small ? ' small' : ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label || `Map: ${pins.map((p) => p.name).join(', then ')}`)}"><path class="sea" d="M0 0h${w}v${h}H0z"/><path class="land" d="${m.land}"/><path class="home" d="${m.home}"/><path class="lake" d="${m.water}"/><path class="bd" d="${m.borders}"/>${towns}${legs}${extra}${marks}</svg>`;
+  return `<svg class="map${small ? ' small' : ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label || `Map: ${pins.map((p) => p.name).join(', then ')}`)}"><path class="sea" d="M0 0h${w}v${h}H0z"/><g${m.coast == null ? '' : ' class="lined"'}><path class="land" d="${m.land}"/><path class="home" d="${m.home}"/><path class="lake" d="${m.water}"/><path class="bd" d="${m.borders}"/>${m.coast == null ? '' : `<path class="coast" d="${m.coast}"/>`}</g>${towns}${legs}${extra}${marks}</svg>`;
 }
 
 const TILES = [C.paper, C.peach, C.pale, C.sand];
 const svgArt = (draw, id, cls = 'art', label = true) => { const a = draw(id); return `<svg class="${cls}" viewBox="0 0 ${a.w} ${a.h}" preserveAspectRatio="xMidYMid slice" ${label ? `role="img" aria-label="${esc(a.alt)}"` : 'aria-hidden="true"'}>${a.svg}</svg>`; };
-const legOf = (book, d) => (d.leg != null ? { a: book.stops[d.leg], b: book.stops[d.leg + 1], ...book.legs[d.leg] } : null);
+const legOf = (book, d) => (d.leg != null && book.legs?.[d.leg]?.time ? { a: book.stops[d.leg], b: book.stops[d.leg + 1], ...book.legs[d.leg] } : null);
 
 /** One day is two tiles of the same size: the drawing, and the headline with what happens. */
 function dayHtml(book, d, i, draw) {
@@ -40,21 +40,17 @@ function dayHtml(book, d, i, draw) {
 }
 const routeList = (book) => `<ol class="stops">${pinsOf(book).map((p) => `<li><b>${p.ns.join('·')}</b><span>${esc(p.name)}</span><em>${nightsText(p.nights)}</em></li>`).join('')}${daysOut(book).map((p) => `<li class="out"><b></b><span>${esc(p.name)}</span><em>day trip</em></li>`).join('')}</ol>`;
 
-export function renderPage(book, { draw, css = CSS, fonts = true, site = {} } = {}) {
+/** The page without its frame: { css, body, script }. */
+export function renderBody(book, { draw, site = {} } = {}) {
   // site: what the place that shows the page adds. { head, brand, go: [label, url], pdf, more, foot, script }
   const pins = pinsOf(book), lost = book.stops.filter((s) => s.lat == null).map((s) => s.name), get = book.price || book.in?.length;
-  const btns = `<p class="btns"><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.label)}</a><a class="pill" href="${esc(site.pdf ?? '#')}"${site.pdf ? ' download' : ' data-slot="download"'}>Download itinerary</a></p>`;
+  const btns = `<p class="btns"><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.label)}</a><a class="pill" href="${esc(site.pdf ?? '#')}"${site.pdf ? ' download' : ' data-slot="download"'}>Download itinerary</a>${site.also ?? ''}</p>`;
   const brand = `<${site.brand ? `a href="${esc(site.brand)}"` : 'p'} class="brand">${LOGO}ButlerButton</${site.brand ? 'a' : 'p'}>`;
   const why = book.why?.length ? `<div class="why${get ? '' : ' full'}"><div class="pad"><h2>${esc(book.whyTitle)}</h2><ul>${book.why.map((w) => `<li>${ic(w.icon)}<b>${esc(w.head)}</b><span>${esc(w.text)}</span></li>`).join('')}</ul></div></div>` : '';
   const got = get ? `<div class="get${why ? '' : ' full'}"><div class="pad"><h2>What you get</h2>${book.price ? `<p class="cost"><b>${esc(book.price.big)}</b><span>${esc(book.price.small)}</span></p>` : ''}<ul class="yes">${(book.in ?? []).map((t) => `<li>${ic('check')}${esc(t)}</li>`).join('')}</ul>${book.out?.length ? `<p class="nb"><b>Not in the price:</b> ${esc(plain(book.out))}.</p>` : ''}${book.price?.note ? `<p class="nb">${esc(book.price.note)}</p>` : ''}</div></div>` : '';
-  return `<!doctype html>
-<html lang="en"><head>${site.head ?? `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(book.name)}</title><meta name="description" content="${esc(book.lead)}">`}
-${fonts ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">' : ''}
-<style>${css}</style></head><body>
-<header class="hero" style="background:${book.sky}"><div class="ht"><div class="nav">${brand}${site.go ? `<a class="go" href="${esc(site.go[1])}">${esc(site.go[0])}</a>` : ''}</div>
+  const body = `<header class="hero" style="background:${book.sky}"><div class="ht"><div class="nav">${brand}${site.go ? `<a class="go" href="${esc(site.go[1])}">${esc(site.go[0])}</a>` : ''}</div>
 <div><p class="kick">${esc(book.kicker)}</p><h1>${esc(book.title)}${book.accent ? ` <em>${esc(book.accent)}</em>` : ''}</h1><p class="lead">${esc(book.lead)}</p></div>
-<div><ul class="facts">${book.facts.map((f) => `<li><b>${esc(f[0])}</b><span>${esc(f[1])}</span></li>`).join('')}</ul>${btns}</div></div>${svgArt(draw, book.coverArt)}</header>
+<div><ul class="facts">${book.facts.map((f) => `<li><b>${esc(f[0])}</b><span>${esc(f[1])}</span></li>`).join('')}</ul>${btns}${book.flag ? `<p class="flag">${esc(book.flag)}</p>` : ''}</div></div>${svgArt(draw, book.coverArt)}</header>
 <main>
 ${book.geo && pins.length ? `<section class="route"><div class="mapbox">${mapSvg(book, 684, 442)}${mapSvg(book, 400, 400).replace('class="map"', 'class="map tall"')}</div><div class="pad"><h2>${esc(book.mapTitle)}</h2>${routeList(book)}<p class="cap">${lost.length ? `Not on the map yet: ${esc(lost.join(', '))}. ` : ''}Lines show the order of your stops, not the exact road or track.</p></div></section>` : ''}
 <section class="days" aria-label="Day by day">${book.days.map((d, i) => dayHtml(book, d, i, draw)).join('\n')}${book.days.length % 6 ? `<div class="rest a${book.days.length % 2} b${book.days.length % 3}" style="background:${C.violet}"><p>${esc(book.cta.head)}</p><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.label)}</a></div>` : ''}</section>
@@ -64,7 +60,17 @@ ${book.know?.length ? `<section class="fine"><details><summary><span class="o">G
 ${site.more ?? ''}</main>
 <footer>${brand}${site.foot ?? '<p>+1 855 503 1555 · occ@butlerbutton.co</p>'}<p class="cap">Drawings by ButlerButton. Map: Natural Earth. City positions: GeoNames, CC BY 4.0.</p></footer>
 <div class="bar"><span><b>${esc(book.price ? book.price.big : book.facts[0][0])}</b><i>${esc(book.price ? book.price.short : book.facts[0][1])}</i></span><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.short ?? book.cta.label)}</a></div>
-<script>${SCRIPT}</script>${site.script ?? ''}</body></html>`;
+`;
+  return { css: CSS, body, script: SCRIPT };
+}
+export function renderPage(book, { draw, fonts = true, site = {} } = {}) {
+  const { css, body, script } = renderBody(book, { draw, site });
+  return `<!doctype html>
+<html lang="en"><head>${site.head ?? `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(book.name)}</title><meta name="description" content="${esc(book.lead)}">`}
+${fonts ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">' : ''}
+<style>${css}</style></head><body>
+${body}<script>${script}</script>${site.script ?? ''}</body></html>`;
 }
 
 const LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2b1b52" d="M5 0h14c3 0 5 2 5 5v14c0 3-2 5-5 5H5c-3 0-5-2-5-5V5c0-3 2-5 5-5z"/><circle fill="#fff" cx="12" cy="6.400" r="1.200"/><path fill="#fff" d="M4.800 15.400c0-4.200 3.200-7.200 7.200-7.200s7.200 3 7.200 7.200zM4 16.400h16v1.800H4z"/></svg>';
@@ -84,7 +90,7 @@ p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}svg{display:block;
 .ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:16px}.go{background:${C.ink};color:#fff;padding:9px 17px;border-radius:99px;font-size:.88rem;font-weight:500;text-decoration:none;white-space:nowrap}
 .brand{text-decoration:none;display:flex;align-items:center;gap:9px;font-weight:600;font-size:1.05rem;color:${C.ink}}.brand svg{width:26px;height:26px}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
+button.pill{background:none;font:600 1rem Inter,system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.6}.btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn,.pill{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:99px;font-weight:600;text-decoration:none;white-space:nowrap}
 .btn{background:${C.orange};color:${C.ink}}.btn:hover{background:#ff6a3a}.pill{border:2px solid currentColor;color:inherit}
 a:focus-visible,summary:focus-visible{outline:3px solid ${C.sea};outline-offset:3px}
@@ -95,7 +101,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid ${C.sea};outline-offset:
 .ht{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:22px clamp(20px,2.600vw,48px) 26px}
 .hero h1{font-size:clamp(2.700rem,4.500vw,5.200rem);line-height:.96}.hero h1 em{font-style:italic;color:${C.violet}}
 .kick{font-weight:600;font-size:.92rem;margin-bottom:8px}.lead{font-size:1.080rem;max-width:32em;margin-top:12px}
-.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin-bottom:18px}.facts b{display:block;white-space:nowrap;font:400 clamp(1.350rem,2vw,1.900rem)/1.1 "Instrument Serif",serif}.facts span{display:block;font-size:.9rem;line-height:1.35}
+.flag{margin-top:14px;font-size:.9rem;font-weight:500;max-width:36em}.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin-bottom:18px}.facts b{display:block;white-space:nowrap;font:400 clamp(1.350rem,2vw,1.900rem)/1.1 "Instrument Serif",serif}.facts span{display:block;font-size:.9rem;line-height:1.35}
 
 .route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:3px solid ${C.ink};border-bottom:3px solid ${C.ink};background:${C.paper}}
 .mapbox{aspect-ratio:684/442;border-right:3px solid ${C.ink}}
@@ -103,7 +109,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid ${C.sea};outline-offset:
 .route h2,.why h2,.get h2{font-size:clamp(2.300rem,4vw,4rem);line-height:1}
 .stops{margin:22px 0 18px;display:grid;gap:12px}.stops li{display:flex;align-items:center;gap:14px}.stops b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:${C.orange};color:${C.ink};font-weight:600;font-size:.95rem;flex:none}.stops .out b{width:16px;height:16px;margin:0 9px;background:${C.ink}}
 .stops span{font:400 1.700rem/1.1 "Instrument Serif",serif;color:${C.ink}}.stops em{font-style:normal;font-weight:500;color:${C.soft}}
-.map.tall{display:none}.map{width:100%;height:100%;background:${C.sea}}.sea,.lake{fill:${C.sea}}.land{fill:${C.lilac}}.home{fill:#fff}.bd{fill:none;stroke:#fff;stroke-width:1;opacity:.7}.land,.home{stroke:${C.ink};stroke-width:1.200;stroke-linejoin:round}
+.map.tall{display:none}.map{width:100%;height:100%;background:${C.sea}}.sea,.lake{fill:${C.sea}}.land{fill:${C.lilac}}.home{fill:#fff}.bd{fill:none;stroke:#fff;stroke-width:1;opacity:.7}.coast{fill:none}.land,.home,.coast{stroke:${C.ink};stroke-width:1.200;stroke-linejoin:round}
 .leg{fill:none;stroke:${C.ink};stroke-width:2.500;stroke-dasharray:1 7;stroke-linecap:round}.leg.on{stroke:${C.orange};stroke-dasharray:none;stroke-width:3.500}
 .mapbox .pin{fill:${C.orange};stroke:${C.ink};stroke-width:2.200}.pin{fill:${C.ink};stroke:#fff;stroke-width:2.500}.on .pin,.pin.on{fill:${C.orange}}.no{fill:${C.ink};font:600 13px Inter,sans-serif;text-anchor:middle}
 .nm{font:400 25px "Instrument Serif",serif;fill:${C.ink};paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.ng{font:500 13px Inter,sans-serif;fill:${C.ink};paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
@@ -116,7 +122,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid ${C.sea};outline-offset:
 .tile{position:relative;container-type:inline-size}.cell{height:100%;padding:${u(22)} ${u(24)} ${u(12)};display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center;height:${u(76)};flex:none}
 .dn{color:${C.orange};font:400 ${u(66)}/1 "Instrument Serif",serif}.dn i{font-size:${u(42)}}
-.map.small{width:${u(76)};height:${u(76)};border-radius:50%;border:2px solid ${C.ink};flex:none}.map.small .leg{stroke-width:2.200;stroke-dasharray:none}.map.small .pin{stroke-width:2}.map.small .land,.map.small .home{stroke-width:.8}
+.map.small{width:${u(76)};height:${u(76)};border-radius:50%;border:2px solid ${C.ink};flex:none}.map.small .leg{stroke-width:2.200;stroke-dasharray:none}.map.small .pin{stroke-width:2}.map.small .land,.map.small .home,.map.small .coast{stroke-width:.8}.map .lined .land,.map .lined .home{stroke:none}.map .lined .bd{stroke:${C.violet};stroke-width:1;opacity:.55}
 .pl{display:flex;align-items:baseline;gap:0 ${u(8)};font-weight:600;font-size:${u(13)};line-height:1.4;color:${C.violet};margin-top:${u(8)}}.pl b{font-weight:600}.pl .ic{width:${u(18)};height:${u(18)};align-self:flex-start}.pl span{white-space:nowrap;color:${C.soft};font-weight:500}
 .day h3{font-size:${u(35)};line-height:1;margin-top:${u(4)}}
 .hi{margin-top:${u(14)};display:grid;gap:${u(8)}}.hi li{display:flex;align-items:center;gap:${u(11)};font-size:${u(15)};font-weight:500;line-height:1.25;color:${C.ink}}

@@ -95,6 +95,7 @@ h1:focus{outline:0}
     var p = b.plan;
     trip = b;
     document.title = b.name + ' | ButlerButton';
+    if (b.view) { drawn(b.view); return; }
     $('t-eb').textContent = ['Your trip plan'].concat(b.meta).join(' · ');
     $('t-name').textContent = b.name;
     $('t-why').textContent = p.why || '';
@@ -120,6 +121,17 @@ h1:focus{outline:0}
     $('wait').hidden = true; $('trip').hidden = false; $('t-name').focus({ preventScroll: true });
   }
 
+  /* The plan in the look every itinerary shares, made by our server with the visitor's words escaped. */
+  function drawn(v) {
+    var old = document.querySelectorAll('style,link[href="/trips/trips.css"]'), css = el('style', '', v.css), run = el('script', '', v.script), say = el('p', 'flag');
+    document.head.appendChild(css);
+    Array.prototype.forEach.call(old, function (n) { n.remove(); });
+    document.body.innerHTML = v.body; document.body.appendChild(run);
+    say.id = 't-say'; say.setAttribute('role', 'alert'); document.querySelector('.btns').insertAdjacentElement('afterend', say);
+    wire(); window.scrollTo(0, 0);
+    var h = document.querySelector('h1'); h.tabIndex = -1; h.style.outline = '0'; h.focus({ preventScroll: true });
+  }
+
   /* Puts the plan back on the home page, where it goes with the trip form or can
      be changed. A newer plan for the same place in this browser stays as it is. */
   function carry(to) {
@@ -135,7 +147,7 @@ h1:focus{outline:0}
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* the form still works without it */ }
     location.href = to;
   }
-  function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { b.onclick = function () { f(b); }; }); }
+  function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { b.onclick = function (e) { e.preventDefault(); f(b); }; }); }
   /* The quote starts in the chat, with the plan's code typed in (whatsapp-bot/lib/planChats.js). Same as chatHref in index.html. */
   function chatHref(c) {
     var where = trip.place === 'Somewhere else' ? '' : trip.place, text = encodeURIComponent('Hi! I\'d like a quote for my ' + (where ? where + ' ' : '') + 'trip. My plan: ' + c.code), n = '18555031555', ua = navigator.userAgent;
@@ -143,17 +155,21 @@ h1:focus{outline:0}
     if (c.via === 'sms' && /iPhone|iPad|iPod|Android/.test(ua)) return 'sms:+' + n + (/Android/.test(ua) ? '?' : '&') + 'body=' + text;
     return '/chat#' + [c.code, encodeURIComponent(where), c.via || ''].join('/');
   }
+  function wire() {
   each('[data-quote]', function () {
     if (!trip.chat) { carry('/#plan'); return; }
     location.href = chatHref(trip.chat);
   });
   each('[data-change]', function () { carry('/plan'); });
-  each('[data-pdf]', function (b) {
+  each('[data-pdf],[data-slot=download]', function (b) {
+    if (b.disabled) return;
     var was = b.textContent; b.disabled = true; b.textContent = 'Getting it…'; $('t-say').textContent = '';
     call('pdf').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
       var a = el('a'); a.href = URL.createObjectURL(f); a.download = 'Your-trip-plan.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
     }).catch(function () { $('t-say').textContent = 'The PDF didn’t download. Try again in a little while.'; }).then(function () { b.disabled = false; b.textContent = was; });
   });
+  }
+  wire();
 
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) { stop('This link isn’t complete', 'Open it again from the message we sent you.'); return; }
   call('open').then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); }).then(function (r) {
