@@ -32,10 +32,13 @@ const legOf = (book, d) => (d.leg != null && book.legs?.[d.leg]?.time ? { a: boo
 function dayHtml(book, d, i, draw) {
   const leg = legOf(book, d), flip = Math.floor(i / 2) % 2 === 1;
   const hi = d.hi.slice(0, 4).map((h) => `<li>${ic(h.icon ?? iconFor(h.text))}<span>${esc(h.text)}</span>${h.tag ? `<em class="${h.tag}">${TAG[h.tag][1]}</em>` : ''}</li>`).join('');
-  const more = d.more?.length || d.tip ? `<details><summary><span class="o">Times and details</span><span class="c">Close</span></summary><dl>${(d.more ?? []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}${d.tip ? `<div><dt>Tip</dt><dd>${esc(d.tip)}</dd></div>` : ''}</dl></details>` : '';
+  // A long headline over long highlights needs smaller type to stay inside its tile.
+  const need = Math.ceil(d.title.length / 21) * 35 + d.hi.slice(0, 4).reduce((n, h) => n + 8 + Math.max(32, Math.ceil((h.text.length + (h.tag ? 9 : 0)) / 30) * 19), -8), tight = need > 236 ? ' tight' : '';
+  const where = leg && ![leg.a.name, leg.b.name].includes(d.place) ? [['Where', d.place]] : [];
+  const more = d.more?.length || d.tip ? `<details><summary><span class="o">Times and details</span><span class="c">Close</span></summary><dl>${[...where, ...(d.more ?? [])].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}${d.tip ? `<div><dt>Tip</dt><dd>${esc(d.tip)}</dd></div>` : ''}</dl></details>` : '';
   const inset = d.at != null && book.geo ? mapSvg(book, 120, 120, { small: true, on: d.at, day: d, label: `Where day ${d.n} is: ${d.side?.name ?? d.place}` }) : '';
   return `<article class="day${flip ? ' flip' : ''}${i % 2 ? ' even' : ''}" id="day-${d.n}"><figure>${svgArt(draw, d.art)}</figure>
-<div class="tile" style="background:${TILES[i % 4]}"><div class="cell"><div class="top"><p class="dn"><i>Day</i> ${d.n}</p>${inset}</div>
+<div class="tile${tight}" style="background:${TILES[i % 4]}"><div class="cell"><div class="top"><p class="dn"><i>Day</i> ${d.n}</p>${inset}</div>
 <p class="pl">${leg ? `${ic(leg.icon)}<b>${esc(leg.a.name)} to ${esc(leg.b.name)}${leg.time ? `, ${esc(leg.time)}` : ''}</b>` : `<b>${esc(d.place)}</b>`}${d.date ? `<span>${esc(d.date)}</span>` : ''}</p><h3>${esc(d.title)}</h3><ul class="hi">${hi}</ul>${more}</div></div></article>`;
 }
 const routeList = (book) => `<ol class="stops">${pinsOf(book).map((p) => `<li><b>${p.ns.join('·')}</b><span>${esc(p.name)}</span><em>${nightsText(p.nights)}</em></li>`).join('')}${daysOut(book).map((p) => `<li class="out"><b></b><span>${esc(p.name)}</span><em>day trip</em></li>`).join('')}</ol>`;
@@ -43,11 +46,11 @@ const routeList = (book) => `<ol class="stops">${pinsOf(book).map((p) => `<li><b
 /** The page without its frame: { css, body, script }. */
 export function renderBody(book, { draw, site = {} } = {}) {
   // site: what the place that shows the page adds. { head, brand, go: [label, url], pdf, more, foot, script }
-  const pins = pinsOf(book), lost = book.stops.filter((s) => s.lat == null).map((s) => s.name), get = book.price || book.in?.length;
+  const pins = pinsOf(book), lost = book.stops.filter((s) => s.lat == null).map((s) => s.name), get = book.price || book.in?.length || book.out?.length;
   const btns = `<p class="btns"><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.label)}</a><a class="pill" href="${esc(site.pdf ?? '#')}"${site.pdf ? ' download' : ' data-slot="download"'}>Download itinerary</a>${site.also ?? ''}</p>`;
   const brand = `<${site.brand ? `a href="${esc(site.brand)}"` : 'p'} class="brand">${LOGO}ButlerButton</${site.brand ? 'a' : 'p'}>`;
-  const why = book.why?.length ? `<div class="why${get ? '' : ' full'}"><div class="pad"><h2>${esc(book.whyTitle)}</h2><ul>${book.why.map((w) => `<li>${ic(w.icon)}<b>${esc(w.head)}</b><span>${esc(w.text)}</span></li>`).join('')}</ul></div></div>` : '';
-  const got = get ? `<div class="get${why ? '' : ' full'}"><div class="pad"><h2>What you get</h2>${book.price ? `<p class="cost"><b>${esc(book.price.big)}</b><span>${esc(book.price.small)}</span></p>` : ''}<ul class="yes">${(book.in ?? []).map((t) => `<li>${ic('check')}${esc(t)}</li>`).join('')}</ul>${book.out?.length ? `<p class="nb"><b>Not in the price:</b> ${esc(plain(book.out))}.</p>` : ''}${book.price?.note ? `<p class="nb">${esc(book.price.note)}</p>` : ''}</div></div>` : '';
+  const why = book.why?.length ? `<div class="why${get ? '' : ' full'}${book.why.length < 3 ? ' few' : ''}"><div class="pad"><h2>${esc(book.whyTitle)}</h2><ul>${book.why.map((w) => `<li>${ic(w.icon)}<b>${esc(w.head)}</b><span>${esc(w.text)}</span></li>`).join('')}</ul></div></div>` : '';
+  const got = get ? `<div class="get${why ? '' : ' full'}"><div class="pad"><h2>What you get</h2>${book.price ? `<p class="cost"><b>${esc(book.price.big)}</b><span>${esc(book.price.small)}</span></p>` : ''}${!book.in?.length ? '' : `<ul class="yes">`}${(book.in ?? []).map((t) => `<li>${ic('check')}${esc(t)}</li>`).join('')}${!book.in?.length ? '' : '</ul>'}${book.out?.length ? `<p class="nb"><b>${esc(book.outLabel ?? 'Not in the price')}:</b> ${esc(plain(book.out))}.</p>` : ''}${book.price?.note ? `<p class="nb">${esc(book.price.note)}</p>` : ''}</div></div>` : '';
   const body = `<header class="hero" style="background:${book.sky}"><div class="ht"><div class="nav">${brand}${site.go ? `<a class="go" href="${esc(site.go[1])}">${esc(site.go[0])}</a>` : ''}</div>
 <div><p class="kick">${esc(book.kicker)}</p><h1>${esc(book.title)}${book.accent ? ` <em>${esc(book.accent)}</em>` : ''}</h1><p class="lead">${esc(book.lead)}</p></div>
 <div><ul class="facts">${book.facts.map((f) => `<li><b>${esc(f[0])}</b><span>${esc(f[1])}</span></li>`).join('')}</ul>${btns}${book.flag ? `<p class="flag">${esc(book.flag)}</p>` : ''}</div></div>${svgArt(draw, book.coverArt)}</header>
@@ -56,7 +59,7 @@ ${book.geo && pins.length ? `<section class="route"><div class="mapbox">${mapSvg
 <section class="days" aria-label="Day by day">${book.days.map((d, i) => dayHtml(book, d, i, draw)).join('\n')}${book.days.length % 6 ? `<div class="rest a${book.days.length % 2} b${book.days.length % 3}" style="background:${C.violet}"><p>${esc(book.cta.head)}</p><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.label)}</a></div>` : ''}</section>
 ${why || got ? `<section class="pair">${why}${got}</section>` : ''}
 <section class="end"><div class="pad"><h2>${esc(book.cta.head)}</h2><p>${esc(book.cta.text)}</p>${btns}<p class="tel">+1 855 503 1555</p></div>${book.endArt.map((id) => svgArt(draw, id, 'art', false)).join('')}</section>
-${book.know?.length ? `<section class="fine"><details><summary><span class="o">Good to know before you go</span><span class="c">Close</span></summary><dl>${book.know.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details></section>` : ''}
+${book.know?.length ? `<section class="fine">${book.knowOpen ? '<h2>Good to know</h2>' : '<details><summary><span class="o">Good to know before you go</span><span class="c">Close</span></summary>'}<dl>${book.know.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${book.knowOpen ? '' : '</details>'}</section>` : ''}
 ${site.more ?? ''}</main>
 <footer>${brand}${site.foot ?? '<p>+1 855 503 1555 · occ@butlerbutton.co</p>'}<p class="cap">Drawings by ButlerButton. Map: Natural Earth. City positions: GeoNames, CC BY 4.0.</p></footer>
 <div class="bar"><span><b>${esc(book.price ? book.price.big : book.facts[0][0])}</b><i>${esc(book.price ? book.price.short : book.facts[0][1])}</i></span><a class="btn" href="${esc(book.cta.url)}" data-quote>${esc(book.cta.short ?? book.cta.label)}</a></div>
@@ -124,10 +127,10 @@ a:focus-visible,summary:focus-visible{outline:3px solid ${C.sea};outline-offset:
 .dn{color:${C.orange};font:400 ${u(66)}/1 "Instrument Serif",serif}.dn i{font-size:${u(42)}}
 .map.small{width:${u(76)};height:${u(76)};border-radius:50%;border:2px solid ${C.ink};flex:none}.map.small .leg{stroke-width:2.200;stroke-dasharray:none}.map.small .pin{stroke-width:2}.map.small .land,.map.small .home,.map.small .coast{stroke-width:.8}.map .lined .land,.map .lined .home{stroke:none}.map .lined .bd{stroke:${C.violet};stroke-width:1;opacity:.55}
 .pl{display:flex;align-items:baseline;gap:0 ${u(8)};font-weight:600;font-size:${u(13)};line-height:1.4;color:${C.violet};margin-top:${u(8)}}.pl b{font-weight:600}.pl .ic{width:${u(18)};height:${u(18)};align-self:flex-start}.pl span{white-space:nowrap;color:${C.soft};font-weight:500}
-.day h3{font-size:${u(35)};line-height:1;margin-top:${u(4)}}
+.tile h3{font-size:${u(35)};line-height:1;margin-top:${u(4)}}
 .hi{margin-top:${u(14)};display:grid;gap:${u(8)}}.hi li{display:flex;align-items:center;gap:${u(11)};font-size:${u(15)};font-weight:500;line-height:1.25;color:${C.ink}}
 .hi .ic{width:${u(32)};height:${u(32)};padding:${u(6.5)};border-radius:50%;background:${C.ink};color:#fff}
-.hi em{font-style:normal;font-size:${u(11.5)};font-weight:600;margin-left:auto;white-space:nowrap}.hi em.in{color:#17643a}.hi em.extra{color:${C.soft}}
+.tight h3{font-size:${u(28)}}.tight .hi{margin-top:${u(10)};gap:${u(5)}}.tight .hi li{font-size:${u(13.5)};line-height:1.2}.tight .hi .ic{width:${u(28)};height:${u(28)};padding:${u(5.5)}}.hi em{font-style:normal;font-size:${u(11.5)};font-weight:600;margin-left:auto;white-space:nowrap}.hi em.in{color:#17643a}.hi em.extra{color:${C.soft}}
 summary{cursor:pointer;font-weight:600;list-style:none;text-decoration:underline;text-underline-offset:.25em;color:${C.ink}}summary::-webkit-details-marker{display:none}details[open] .o,details:not([open]) .c{display:none}
 .tile details{margin-top:auto}.tile summary{font-size:${u(13)};padding:${u(12)} 0}
 .tile details[open]{position:absolute;inset:0;margin:0;background:inherit;padding:${u(10)} ${u(24)} ${u(20)};overflow:auto;background:${C.ink};color:#fff}.tile details[open] summary{color:#fff}
@@ -136,11 +139,11 @@ summary{cursor:pointer;font-weight:600;list-style:none;text-decoration:underline
 
 .a0{display:none}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:3px solid ${C.ink}}.full{grid-column:1/-1}
-.why{background:${C.pale}}.why ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;margin-top:28px}.why.full ul{grid-template-columns:repeat(4,minmax(0,1fr))}.why .ic{width:38px;height:38px;color:${C.violet};stroke-width:1.400}.why b{display:block;font:400 1.600rem/1.1 "Instrument Serif",serif;margin:8px 0 4px;color:${C.ink}}
+.why{background:${C.pale}}.why ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;margin-top:28px}.why.full ul{grid-template-columns:repeat(4,minmax(0,1fr))}.why.full.few ul{grid-template-columns:repeat(2,minmax(0,1fr));max-width:70em}.why .ic{width:38px;height:38px;color:${C.violet};stroke-width:1.400}.why b{display:block;font:400 1.600rem/1.1 "Instrument Serif",serif;margin:8px 0 4px;color:${C.ink}}
 .get{background:${C.sand}}.cost b{display:block;font:400 clamp(2.800rem,5vw,4.600rem)/1 "Instrument Serif",serif;margin-top:16px;color:${C.ink}}
 .yes{display:grid;gap:11px;margin-top:22px}.get.full .yes{grid-template-columns:repeat(2,minmax(0,1fr))}.yes li{display:flex;gap:12px;font-size:1.080rem;font-weight:500;align-items:center;color:${C.ink}}.yes .ic{color:#17643a;stroke-width:2.400}.nb{margin-top:16px;font-size:.92rem;max-width:44em}
 .end{display:grid;grid-template-columns:2fr 1fr 1fr;background:${C.ink};color:#fff}.end .art{aspect-ratio:340/440;height:auto}.end .pad{align-self:center}.end h2{color:#fff;font-size:clamp(2.800rem,5vw,5rem);line-height:.96}.end p{margin:14px 0 0;max-width:32em;font-size:1.080rem}.end .btns{margin-top:24px}.end .tel{font-weight:600}
-.fine,footer{padding:22px clamp(20px,3.400vw,64px)}.fine{border-bottom:1px solid ${C.line}}.fine dl{max-width:46em;margin-top:12px}footer{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;font-size:.92rem;padding-bottom:36px}
+.fine,footer{padding:22px clamp(20px,3.400vw,64px)}.fine{border-bottom:1px solid ${C.line}}.fine dl{max-width:46em;margin-top:12px}.fine h2{font-size:clamp(2.300rem,4vw,4rem);line-height:1}footer{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;font-size:.92rem;padding-bottom:36px}
 .more{padding:clamp(26px,3vw,54px) clamp(20px,3.400vw,64px);border-bottom:1px solid ${C.line}}.more h2{font-size:clamp(2.300rem,4vw,4rem);line-height:1}.more ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}.more a{display:block;text-decoration:none;color:${C.ink}}.more .art{height:auto;aspect-ratio:540/330}.more b{display:block;font:400 1.700rem/1.1 "Instrument Serif",serif;margin-top:10px}.more span{color:${C.soft}}
 footer a{color:inherit}.links{display:flex;flex-wrap:wrap;gap:4px 20px}
 .bar{display:none}
@@ -154,8 +157,9 @@ footer a{color:inherit}.links{display:flex;flex-wrap:wrap;gap:4px 20px}
 @media(max-width:899px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}.rest{grid-column:auto}.a0{display:none}.a1{display:grid}}
 @media(max-width:699px){
 .more ul{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:minmax(0,1fr)}.rest{display:none}.map.tall{display:block}.map.tall~.x,.mapbox .map:not(.tall){display:none}
-.route,.pair{grid-template-columns:minmax(0,1fr)}.mapbox{border-right:0;border-bottom:3px solid ${C.ink};aspect-ratio:1}.why ul,.get.full .yes{grid-template-columns:minmax(0,1fr)}.why.full ul{grid-template-columns:minmax(0,1fr)}
-.btns .btn,.btns .pill{flex:1 1 100%}.ht{gap:20px}
+.route,.pair{grid-template-columns:minmax(0,1fr)}.mapbox{border-right:0;border-bottom:3px solid ${C.ink};aspect-ratio:1}.why ul,.get.full .yes{grid-template-columns:minmax(0,1fr)}.why.full ul,.why.full.few ul{grid-template-columns:minmax(0,1fr)}
+.btns .btn{flex:1 1 100%}.btns .pill{flex:1 1 auto;padding:0 16px}.ht{gap:18px;padding-top:18px}
+.hero{position:relative;padding-top:66px}.hero .nav{position:absolute;top:0;left:0;right:0;height:66px;padding:0 20px}.hero .art{order:-1;border-top:3px solid ${C.ink};border-bottom:3px solid ${C.ink}}.hero h1{font-size:clamp(2.500rem,11vw,3.600rem)}
 .bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:3px solid ${C.ink};transform:translateY(110%);transition:transform .25s;z-index:5}.bar.up{transform:none}
 .bar b{display:block;font:400 1.350rem/1.1 "Instrument Serif",serif}.bar i{font-style:normal;font-size:.8rem;color:${C.soft}}.bar .btn{min-height:46px;padding:0 20px}
 footer{padding-bottom:104px}}

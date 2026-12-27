@@ -55,13 +55,15 @@ const cutTo = (ring, x0, y0, x1, y1) => {
   }
   return ring;
 };
+/** A day's little map needs less detail than the big one. */
+const fine = (f) => (f.w > 200 ? 0.8 : 1.8);
 const path = (f, ring, close = true) => {
   let pts = ring.map(([x, y]) => f.at(x, y)); if (close) pts = cutTo(pts, -12, -12, f.w + 12, f.h + 12); let last = null, d = '';
-  for (const [i, p] of pts.entries()) { if (last && i < pts.length - 1 && Math.abs(p[0] - last[0]) < 0.8 && Math.abs(p[1] - last[1]) < 0.8) continue; d += `${last ? 'L' : 'M'}${+p[0].toFixed(1)} ${+p[1].toFixed(1)}`; last = p; }
+  for (const [i, p] of pts.entries()) { if (last && i < pts.length - 1 && Math.abs(p[0] - last[0]) < fine(f) && Math.abs(p[1] - last[1]) < fine(f)) continue; d += `${last ? 'L' : 'M'}${+p[0].toFixed(1)} ${+p[1].toFixed(1)}`; last = p; }
   return d && d + (close ? 'Z' : '');
 };
 /** Clips a ring to a little more than the box, so a PDF holds no far-away coast. */
-const near = (f, ring) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of ring) { const [a, b] = f.at(x, y); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return x1 > 0 && x0 < f.w && y1 > 0 && y0 < f.h && (x1 - x0 > 1.2 || y1 - y0 > 1.2); };
+const near = (f, ring) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of ring) { const [a, b] = f.at(x, y); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return x1 > 0 && x0 < f.w && y1 > 0 && y0 < f.h && (x1 - x0 > fine(f) * 1.5 || y1 - y0 > fine(f) * 1.5); };
 /** A gently bent line between two stops: it shows the order, not the exact road. */
 export function bend(a, b, amount = 0.14) {
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
@@ -72,7 +74,7 @@ export function bend(a, b, amount = 0.14) {
 /** An open line, only the parts of it that cross the box. */
 const thread = (f, line) => {
   let d = '', last = null, pen = false; const m = 14, off = (p, q) => Math.max(p[0], q[0]) < -m || Math.min(p[0], q[0]) > f.w + m || Math.max(p[1], q[1]) < -m || Math.min(p[1], q[1]) > f.h + m, r = (n) => +n.toFixed(1);
-  line.forEach((c, i) => { const p = f.at(c[0], c[1]); if (last && !off(last, p)) { if (pen && i < line.length - 1 && Math.abs(p[0] - last[0]) < 0.8 && Math.abs(p[1] - last[1]) < 0.8) return; d += `${pen ? '' : `M${r(last[0])} ${r(last[1])}`}L${r(p[0])} ${r(p[1])}`; pen = true; } else pen = false; last = p; });
+  line.forEach((c, i) => { const p = f.at(c[0], c[1]); if (last && !off(last, p)) { if (pen && i < line.length - 1 && Math.abs(p[0] - last[0]) < fine(f) && Math.abs(p[1] - last[1]) < fine(f)) return; d += `${pen ? '' : `M${r(last[0])} ${r(last[1])}`}L${r(p[0])} ${r(p[1])}`; pen = true; } else pen = false; last = p; });
   return d;
 };
 export function mapShapes(geo, f) {
@@ -113,7 +115,7 @@ export const daysOut = (book) => (pinsOf(book).length === 1 ? book.pins ?? [] : 
 export const zoomMin = (a, b) => (Math.hypot(a.lon - b.lon, a.lat - b.lat) < 0.13 ? 0.16 : 1.7);
 
 /** "Flights, meals, tips": a list that reads as part of a sentence. */
-export const plain = (l) => l.join(', ').replace(/, ([A-Z])(?=[a-z])/g, (_, c) => `, ${c.toLowerCase()}`);
+export const plain = (l) => l.some((t) => t.includes(',')) ? l.join('; ') : l.join(', ').replace(/, ([A-Z])(?=[a-z])/g, (_, c) => `, ${c.toLowerCase()}`);
 
 /** A close-up is worth drawing only when it shows a coast or a lake; otherwise the day keeps the wide map. */
 export function showsCoast(book, a, b) {

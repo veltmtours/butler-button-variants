@@ -13,7 +13,9 @@ export async function renderPdf(book, { lib, fontkit, fonts, draw }) {
   for (const k of ['body', 'bold', 'serif', 'italic']) { F[k] = await doc.embedFont(fonts[k], { subset: true }); has[k] = new Set(F[k].getCharacterSet()); }
   doc.setTitle(book.name, { showInWindowTitleBar: true }); doc.setAuthor('ButlerButton'); doc.setCreator('butlerbutton.co'); doc.setLanguage('en-US'); if (book.made) { doc.setCreationDate(book.made); doc.setModificationDate(book.made); }
   const cols = {}, col = (s, h = s.length === 4 ? s.replace(/[0-9a-f]/gi, '$&$&') : s) => (cols[h] ??= rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255));
-  const fit = (f, s) => [...String(s)].map((c) => { if (has[f].has(c.codePointAt(0))) return c; const p = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return [...p].every((x) => has[f].has(x.codePointAt(0))) ? p : ''; }).join('');
+  // Signs our fonts don't have, said another way: a price or a direction is never dropped.
+  const SAID = { '\u2192': '\u2013', '\u2190': '\u2013', '\u20ab': 'VND ', '\u20b9': 'INR ', '\u20a9': 'KRW ', '\u0e3f': 'THB ', '\u20ba': 'TRY ', '\u20aa': 'ILS ', '\u20b1': 'PHP ', '\u2248': '~', '\u2264': 'up to ', '\u2265': 'at least ', '\u00a0': ' ', '\u202f': ' ', '\u2011': '-', '\u2212': '-', '\u2713': 'yes', '\u2714': 'yes' };
+  const fit = (f, s) => [...String(s).replace(/./gsu, (c) => (has[f].has(c.codePointAt(0)) ? c : SAID[c] ?? c))].map((c) => { if (has[f].has(c.codePointAt(0))) return c; const p = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return [...p].every((x) => has[f].has(x.codePointAt(0))) ? p : ''; }).join('');
   // pdf-lib adds up the letters' own widths, so a line is the sum of its words. Shaping each word once saves most of the time.
   const seen = { body: {}, bold: {}, serif: {}, italic: {} }, one = (f, w) => (seen[f][w] ??= w ? F[f].widthOfTextAtSize(w, 1000) / 1000 : 0);
   const width = (f, s, z) => { const w = fit(f, s).split(' '); return z * (w.reduce((n, x) => n + one(f, x), 0) + (w.length - 1) * one(f, ' ')); };
@@ -61,7 +63,7 @@ export async function renderPdf(book, { lib, fontkit, fonts, draw }) {
       spots.forEach((l, i) => { if (!l) return; halo('serif', items[i].name, x + l.x, y + l.y, 24, l.al); if (items[i].more) halo('bold', items[i].more, x + l.x, y + l.y + 13, 10, l.al, 4); }); };
     if (small) { disc(x + w / 2, y + h / 2, w / 2 + 1.6, C.ink); inRound(x + w / 2, y + h / 2, w / 2, go); } else inside(x, y, w, h, go);
   };
-  const mapped = book.geo && pinsOf(book).length, gets = book.price || book.in?.length, more = book.days.some((d) => d.more?.length || d.tip), know = book.know ?? [];
+  const mapped = book.geo && pinsOf(book).length, gets = book.price || book.in?.length || book.out?.length, more = book.days.some((d) => d.more?.length || d.tip), know = book.know ?? [];
   // After the days come half sheets: what you get, what to know, and last the one next step, always at the foot of a sheet.
   const tallOf = (n, z) => know.slice(0, n).reduce((y, [, b]) => y + 20 + wrap('body', b, z, W - 2 * M).length * z * 1.42 + 20, 96); let kz = 13, fits = Math.min(6, know.length); while (fits && tallOf(fits, kz) > TH - 10) { if (kz > 9.5) kz -= 0.5; else { fits--; kz = 13; } }
   const halves = gets ? ['get'] : fits ? ['know'] : []; if ((book.days.length + halves.length + 1) % 2) halves.push(gets && fits ? 'know' : 'art'); halves.push('ask');
@@ -87,11 +89,11 @@ export async function renderPdf(book, { lib, fontkit, fonts, draw }) {
     if (d.more?.length || d.tip) { const s = `Times and details: page ${backPage}`; write('body', s, x + P, y + TH - 18, 10, C.text); jumps.push([page, x + P, y + TH - 30, width('body', s, 10), 16]); } };
   const jumps = [];
   book.days.forEach((d, i) => { const row = i % 2, y = row * TH, flip = row === 1; if (!row) add(C.paper); art(d.art, flip ? TW : 0, y, TW); dayTile(d, i, flip ? 0 : TW, y); });
-  const ask = (y) => { box(0, y, W, H - y, C.ink); const tw = 250, th = tw / 2; heads('serif', book.cta.head, M, y + 74, size('serif', book.cta.head, 50, tw, 2, 28), tw, C.white, 0.98); const n = even('serif', book.cta.head, size('serif', book.cta.head, 50, tw, 2, 28), tw).length; const e = para('body', book.cta.text, M, y + 74 + n * 48 - 14, 12.5, tw, '#e8e1d5', 1.42); pill(M, Math.max(e + 6, y + 262), tw, 48, C.orange, book.cta.label, C.ink, book.pdfUrl ?? book.cta.url); const py = Math.max(e + 6, y + 262) + 74; write('bold', '+1 855 503 1555', M, py, 13, C.white); link(M, py - 14, tw, 20, 'tel:+18555031555');
+  const ask = (y) => { box(0, y, W, H - y, C.ink); const tw = 250, th = tw / 2; heads('serif', book.cta.head, M, y + 74, size('serif', book.cta.head, 50, tw, 2, 28), tw, C.white, 0.98); const n = even('serif', book.cta.head, size('serif', book.cta.head, 50, tw, 2, 28), tw).length; const e = para('body', book.cta.text, M, y + 74 + n * 48 - 14, 12.5, tw, '#e8e1d5', 1.42); pill(M, Math.max(e + 6, y + 262), tw, 48, C.orange, book.pdfLabel ?? book.cta.label, C.ink, book.pdfUrl ?? book.cta.url); const py = Math.max(e + 6, y + 262) + 74; write('bold', '+1 855 503 1555', M, py, 13, C.white); link(M, py - 14, tw, 20, 'tel:+18555031555'); if (book.mail) { write('body', book.mail, M, py + 18, 12.5, '#e8e1d5'); link(M, py + 5, tw, 18, `mailto:${book.mail}`); }
     const cw = 104, ch = (cw * 440) / 340, x0 = W - M - 2 * cw - 12, y0 = y + (H - y - 2 * ch - 12) / 2; [...book.endArt, ...book.days.map((d) => d.art)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4).forEach((id, i) => art(id, x0 + (i % 2) * (cw + 12), y0 + Math.floor(i / 2) * (ch + 12), cw)); };
   const getHalf = (y0) => { box(0, y0, W, TH, C.sand); let y = y0 + 68; write('serif', 'What you get', M, y, 42, C.ink);
     if (book.price) { write('serif', book.price.big, M, y + 58, size('serif', book.price.big, 54, W - 2 * M, 1, 26), C.ink); y = para('body', book.price.small, M, y + 80, 13, W - 2 * M, C.text) - 18; }
-    let z = 9.5, low = y0 + TH - 22; const foot = [...(book.out?.length ? [[`Not in the price: ${plain(book.out)}.`, 11.5]] : []), ...(book.price?.note ? [[book.price.note, 10]] : [])].map(([t, s]) => ({ ls: wrap('body', t, s, W - 2 * M), s })), tall = foot.reduce((n, f) => n + f.ls.length * f.s * 1.36 + 5, 0); let fy = low - tall + 10;
+    let z = 9.5, low = y0 + TH - 22; const foot = [...(book.out?.length ? [[`${book.outLabel ?? 'Not in the price'}: ${plain(book.out)}.`, 11.5]] : []), ...(book.price?.note ? [[book.price.note, 10]] : [])].map(([t, s]) => ({ ls: wrap('body', t, s, W - 2 * M), s })), tall = foot.reduce((n, f) => n + f.ls.length * f.s * 1.36 + 5, 0); let fy = low - tall + 10;
     const items = book.in ?? [], top = y + 40, left = low - tall - 8 - top, lay = (z, two) => { const cw = two ? 226 : W - 2 * M - 28, ls = items.map((t) => wrap('bold', t, z, cw)), hs = ls.map((l) => l.length * z * 1.3 + 8), at = []; let a = 0, b = 0; items.forEach((_, i) => { if (two && i % 2) { at.push([264, b]); b += hs[i]; } else { at.push([0, a]); a += hs[i]; } }); return { ls, at, h: Math.max(a, b), z }; };
     let L = null; for (const [zz, two] of [[17, false], [15, false], [14.5, true], [13.5, true], [12.5, true], [11.5, true], [10.5, true], [9.5, true], [8.5, true], [7.5, true]]) { L = lay(zz, two); if (L.h <= left) break; }
     L.ls.forEach((ls, i) => { const x = M + L.at[i][0], yy = top + L.at[i][1]; icon('check', x, yy - L.z, L.z + 4, '#17643a', 2.2); ls.forEach((l, k) => write('bold', l, x + L.z + 13, yy + k * L.z * 1.3, L.z, C.ink)); });
@@ -109,7 +111,7 @@ export async function renderPdf(book, { lib, fontkit, fonts, draw }) {
   if (more || knows.length) { ensure(0, true);
     for (const d of book.days) if (d.more?.length || d.tip) { head(`Day ${d.n}, ${d.place}${d.date ? `, ${d.date}` : ''}`); (d.more ?? []).forEach(([a, b]) => row(a, b)); if (d.tip) row('Tip', d.tip); }
     if (knows.length) { head('Good to know'); knows.forEach(([a, b]) => row(a, b)); }
-    write('body', 'Drawings by ButlerButton. Map: Natural Earth. City positions: GeoNames, CC BY 4.0.', M, H - 16, 8, C.soft);
+    write('body', 'Drawings by ButlerButton. Map: Natural Earth. City positions: GeoNames, CC BY 4.0.' + (book.ref ? `  ·  ${book.ref}` : ''), M, H - 16, 8, C.soft);
     const now = page; for (const [p, x, yy, w, h] of jumps) { page = p; annot(x, yy, w, h, { Dest: [first.ref, PDFName.of('Fit')] }); } page = now;
   }
   return doc.save();
