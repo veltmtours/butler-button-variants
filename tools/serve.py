@@ -45,6 +45,7 @@ PAGE_ROUTES = {
     "/hotels": "hotel-concierge-program.html",
     "/my-trip": "my-trip.html",
     "/chat": "chat.html",
+    "/plan": "index.html",  # the trip planner on its own; the page reads its address
 }
 
 # Pages the site used to have. An old link or bookmark lands on the home page

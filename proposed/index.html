@@ -17,6 +17,10 @@
    the site root. A link to one of its sections (butlerbutton.co/#book) still
    arrives there. */
 if (/^#(book|alerts|assist|setup|earn|estimate|answers)$/.test(location.hash)) location.replace('/hotels' + location.hash);
+/* The planner has its own address, /plan, and the home page keeps to the form.
+   Both are this file. Older links (/#build) go on to the planner. */
+if (location.pathname === '/plan') { document.documentElement.setAttribute('data-view', 'plan'); document.title = 'Plan your trip, day by day | ButlerButton'; }
+else if (location.hash === '#build') location.replace('/plan' + location.search);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -381,7 +385,14 @@ html{overflow-anchor:none}
 .vh .tw p{margin:0;flex:1;min-width:0;font-size:.86rem;line-height:1.35;color:var(--ink)}
 .vh .tw b{display:block;font-size:.98rem;font-weight:600;color:var(--head)}
 .vh .tw button{flex:none;border:0;background:none;padding:12px 4px;font:500 .84rem Inter,system-ui,sans-serif;color:var(--accent);text-decoration:underline;cursor:pointer}
-.vh .toplay{display:inline-flex;margin-top:26px}
+/* home: the form. /plan: the planner, with the form below it for a plan that isn't on a phone yet */
+html:not([data-view=plan]) .play{display:none}
+[data-view=plan] .hero-copy,[data-view=plan] .how,[data-view=plan] .trip,[data-view=plan] .why,[data-view=plan] .rev,[data-view=plan] .bye,[data-view=plan] .self,[data-view=plan] nav a[href="#how"],[data-view=plan] footer a[href="#how"]{display:none}
+[data-view=plan] .vh{display:flex;flex-direction:column}
+[data-view=plan] .vh .play{order:-1;padding-top:28px}
+[data-view=plan] .vh .hero .wrap{display:block;max-width:520px}
+.vh .self{margin:14px 0 0;text-align:center;font-size:.92rem;color:var(--ink)}
+.vh .self a{display:inline-block;padding:8px 4px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1000px){.vh .pl{grid-template-columns:330px minmax(0,1fr)}.vh .pl-d{padding:18px 20px 24px}.vh .pl-f:not(.solo){grid-template-columns:minmax(0,1fr)}.vh .pl .pl-q{width:100%}}
 @media(max-width:860px){
   .vh .play{padding:52px 0 0;scroll-margin-top:62px}
@@ -689,7 +700,6 @@ footer p{margin:0 0 1em}
         </h1>
         <p class="lead">Leave your name and number. A ButlerButton planner texts you, asks what you have in mind, and sends your trip plan. Free, with no forms and no card.</p>
         <p class="notes"><span>Free planning</span><span>Replies in minutes</span><span>Just a text</span></p>
-        <a class="pill toplay" href="#build">Plan your trip here, day by day</a>
       </div>
 
       <div class="fcard" id="plan">
@@ -744,6 +754,7 @@ footer p{margin:0 0 1em}
           <p id="vh-err" role="alert" class="err" hidden><span></span> <a href="tel:+18555031555">+1 855 503 1555</a></p>
           <button type="submit" class="gs" id="vh-go"><span>Text me</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <p class="legal" id="vh-legal">The first time on this device, a text code confirms it’s yours. No card, no charge.</p>
+          <p class="self"><a href="/plan" target="_blank" rel="noopener" data-planner>Rather plan it yourself?</a></p>
         </form>
 
         <!-- 2. the code -->
@@ -950,13 +961,13 @@ footer p{margin:0 0 1em}
         <article class="hc hc3" id="step-3">
           <div class="hc-k"><span>Step 3</span><span>Within minutes</span></div>
           <h3>We text you first.</h3>
-          <p>Our assistant asks where, when and who’s coming. Then Ansh, your planner, takes it from there.</p>
-          <div class="hc-msg"><small>🤖 Ansh’s assistant</small>Hi Sofia! 👋 I’m ButlerButton. Tell me where you’d like to go, and I’ll plan and book the whole trip for you. Roughly when, and who’s coming? I’ll send you a few ideas with a rough price within a day.</div>
+          <p>Our assistant asks a few quick questions and sends a first plan. Then Ansh, your planner, takes it from there.</p>
+          <div class="hc-msg"><small>🤖 Ansh’s assistant</small>Hi Sofia! 👋 I’m ButlerButton. Tell me where you’d like to go, and I’ll plan and book the whole trip for you. Roughly when, and who’s coming? I’ll send you a first plan right here, after a few quick questions.</div>
         </article>
         <article class="hc hc4" id="step-4">
           <div class="hc-k"><span>Step 4</span><span>No card</span></div>
           <h3>Get your plan, free.</h3>
-          <p>Your plan arrives in the chat. Book it with us only if you love it.</p>
+          <p>A first plan, then your quote, both in the chat. Book it with us only if you love it.</p>
           <div class="hc-earn"><span>Kyoto &amp; Osaka, 9 days</span><b>$0</b><em>Plan → Sent</em></div>
         </article>
       </div>
@@ -1047,7 +1058,7 @@ footer p{margin:0 0 1em}
             <p class="see"><a class="pill" href="/trips/iceland/" aria-label="See the full Iceland itinerary">Full itinerary</a><a class="pill" href="/trips/iceland/ButlerButton-Iceland-Itinerary.pdf" download aria-label="Download the Iceland itinerary as a PDF"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</a></p></div>
         </li>
       </ul>
-      <p class="ideas-go"><a class="pill" href="#build" data-build="Italy">Make Italy yours</a><a class="pill" href="#build" data-build="Hawaii">Make Hawaii yours</a><a class="pill" href="#build" data-build="Iceland">Make Iceland yours</a></p>
+      <p class="ideas-go"><a class="pill" href="/plan?place=Italy" target="_blank" rel="noopener" data-planner>Make Italy yours</a><a class="pill" href="/plan?place=Hawaii" target="_blank" rel="noopener" data-planner>Make Hawaii yours</a><a class="pill" href="/plan?place=Iceland" target="_blank" rel="noopener" data-planner>Make Iceland yours</a></p>
     </div>
   </section>
 
@@ -1859,9 +1870,14 @@ footer p{margin:0 0 1em}
     // Their plan is on their phone already: the quote starts in that chat, with nothing to type again.
     if (post.chat && plan() && post.sig === plan().sig && post.by.phone) { e.preventDefault(); e.stopImmediatePropagation(); track('plan_quote_chat', { place: t.place, from: 'planner', by: post.chat.via || 'none' }); location.href = chatHref(post.chat, t.place); return; }
     t.off = false; track('trip_idea_to_form', { place: t.place, nights: nights(), who: t.who, details: details().length, plan: !!plan() }); done(); });
-  // "Change it to suit you" on the sample trips opens that place here.
-  Array.prototype.forEach.call(document.querySelectorAll('[data-build]'), function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); if (!work) { begin('sample'); pick(a.getAttribute('data-build'), 'visitor'); draw(); } show($('build')); });
+  // Links to the planner keep the ad details this page was opened with.
+  Array.prototype.forEach.call(document.querySelectorAll('[data-planner]'), function (a) {
+    a.addEventListener('click', function () {
+      track('planner_open', { place: new URL(a.href).searchParams.get('place') || '' });
+      var q = new URLSearchParams(location.search), own = new URL(a.href).searchParams;
+      own.forEach(function (v, k) { q.set(k, v); });
+      a.href = '/plan' + (String(q) ? '?' + q : '');
+    });
   });
 
   function gather() {
@@ -1882,6 +1898,11 @@ footer p{margin:0 0 1em}
     onchange: function (f) { listeners.push(f); f(); }
   };
   load();
+  // "Make Italy yours" on the sample trips opens the planner on that place.
+  var alone = document.documentElement.getAttribute('data-view') === 'plan';
+  if (alone) document.querySelector('nav .brand').href = '/';
+  var wanted = alone && new URLSearchParams(location.search).get('place');
+  if (wanted && place(wanted) && t.place !== wanted) { begin('sample'); pick(wanted, 'visitor'); }
   draw();
 })();
 </script>
@@ -2316,7 +2337,7 @@ footer p{margin:0 0 1em}
       ? ['We already messaged ', bold(s.phone), ' by ' + s.via + ' a few minutes ago. Just reply to that message to carry on.']
       : s.callAt !== null
         ? ['We\u2019ll call ', bold(s.phone), ' on ', bold(whenText(s.callAt)), ' your time. Your confirmation is on its way by ' + s.via + '.']
-        : ['Your planner is sending a ' + s.via + ' message to ', bold(s.phone), ". It usually arrives within a minute. Just reply to start. It's free."]);
+        : ['Your planner is sending a ' + s.via + ' message to ', bold(s.phone), ". It usually arrives within a minute. Reply, answer a few quick questions, and your first plan comes in the same chat. It's free."]);
     if (s.trip && !s.already) $('ts-p').appendChild(document.createTextNode(' Your ' + (s.trip === 'Somewhere else' ? '' : s.trip + ' ') + (s.plan ? 'trip plan went with it. A planner checks it and sends your quote.' : 'trip idea went with it.')));
     // The optional email, once the request is in.
     var e = s.email;
