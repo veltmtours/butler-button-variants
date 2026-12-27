@@ -8,6 +8,25 @@
    kind only, never the number), and team browsers: open any page once with
    ?team=1 and that browser is sent as traffic_type=internal, which GA's
    Internal traffic filter leaves out (?team=0 undoes it). */
+/* Daily page-view count in our own database (Supabase function page-count ->
+   table site_page_views), read by the morning report. One empty POST per page
+   view, nothing about the visitor. Skips team browsers (?team=1), automated
+   browsers and any host other than butlerbutton.co. */
+(function () {
+  try {
+    var flag = new URLSearchParams(location.search).get('team');
+    if (flag === '1') localStorage.setItem('bb_team_browser', '1');
+    if (flag === '0') localStorage.removeItem('bb_team_browser');
+    var team = localStorage.getItem('bb_team_browser') === '1';
+    var host = location.hostname.toLowerCase();
+    if (team || navigator.webdriver || (host !== 'butlerbutton.co' && host !== 'www.butlerbutton.co')) return;
+    var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsaGJ3cGZreWt5Y2V4eXlnd2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM5NDYzMTcsImV4cCI6MjA1OTUyMjMxN30.k1acAq6Khe47kwZThROWypCfj-S4-zTVIBFOxy86DFU';
+    fetch('https://glhbwpfkykycexyygwjj.supabase.co/functions/v1/page-count', {
+      method: 'POST', keepalive: true, headers: { apikey: ANON, Authorization: 'Bearer ' + ANON }
+    }).catch(function () {});
+  } catch (e) { /* never break the page for a count */ }
+})();
+
 (function () {
   var ID = 'G-F92JKG7FDC'; // Google Analytics Measurement ID (property VELTM Tours, stream VELTM Tours)
   window.bbTrack = function () {};
@@ -57,4 +76,41 @@
     var kind = a ? contactKind(a.getAttribute('href')) : null;
     if (kind) window.bbTrack('contact_click', { method: kind, page: location.pathname });
   }, true);
+})();
+
+/* Where this visitor came from, for the lead (same rules as veltmtours.com's
+   src/services/adSource.ts): the latest visit that arrived with campaign tags
+   or ad click ids, or from another site, kept 30 days in this browser. A plain
+   visit keeps the earlier one. The trip form sends window.bbAdSource() as
+   ad_source; the server checks it again and shows it in the trip file.
+   Nothing personal: tags and ids, the referring site's host, the page's path. */
+(function () {
+  var KEY = 'bb_ad_source', DAYS = 30;
+  var TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+    'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid', 'li_fat_id'];
+  var current = null;
+  try {
+    if (!/^\/(cc-auth|pay|settle|contribute|itinerary-view|offer-view|voucher|trip|demo|alerts\/help|concierge)(\/|$)/i.test(location.pathname)) {
+      var v = {}, n = 0, q = new URLSearchParams(location.search);
+      TAGS.forEach(function (k) { var val = (q.get(k) || '').trim(); if (val) { v[k] = val.slice(0, 200); n++; } });
+      var host = '';
+      try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, '') : ''; } catch (e) { host = ''; }
+      if (host && !/(^|\.)(butlerbutton\.co|veltmtours\.com|butler-button\.com)$/i.test(host)) { v.referrer = host; n++; }
+      if (n) {
+        v.landing_page = (location.pathname || '/').slice(0, 200);
+        v.seen_at = new Date().toISOString();
+        current = v;
+        try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* this page view only */ }
+      }
+    }
+  } catch (e) { /* old browser: nothing sent */ }
+  window.bbAdSource = function () {
+    if (current) return current;
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var at = saved && Date.parse(saved.seen_at);
+      if (saved && at && Date.now() - at <= DAYS * 864e5) return saved;
+    } catch (e) { /* nothing saved */ }
+    return undefined;
+  };
 })();

@@ -158,7 +158,11 @@ class Handler(SimpleHTTPRequestHandler):
             return False
         route = page.rstrip("/")
         if route in SHORT_LINKS:
-            self._redirect(SHORT_LINKS[route])
+            # Keep the query, so an ad or social link to /trips?utm_source=...
+            # still says where the visitor came from.
+            path, _, spot = SHORT_LINKS[route].partition("#")
+            query = self.path.split("#", 1)[0].partition("?")[2]
+            self._redirect(path + ("?" + query if query else "") + "#" + spot)
             return True
         target = PAGE_ROUTES.get(route)
         if target and os.path.isfile(os.path.join(self.directory, target)):
