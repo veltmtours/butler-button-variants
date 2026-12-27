@@ -7,13 +7,15 @@ Builds the sample itinerary pages and their PDFs:
 
 Run it after changing a plan below, or a price on the home page:
 
-    python3 tools/build_trips.py            # pages and PDFs
-    python3 tools/build_trips.py --pages    # pages only, no extra packages
+    (cd tools/itinerary && npm install)     # once
+    python3 tools/build_trips.py
 
 Prices are written in ONE place, the sample-trip section of
 proposed/index.html. This script reads them from there, and the tests fail if
-a page falls out of step. The PDFs need WeasyPrint (pip install weasyprint)
-and the fonts Instrument Serif, DM Mono and Inter installed.
+a page falls out of step. This file holds the words; tools/itinerary/ holds the
+look, shared by the page and the PDF. The same look is used for the planner's
+plans and the Admin Panel's trips (VELTM-Tours repo,
+supabase/functions/_shared/itinerary/), so change it in both places.
 
 Vietnam is a real past trip. Its plan comes from our own trip file and must
 carry nothing that points to the travelers: no names, dates, hotel or ship
@@ -22,10 +24,13 @@ as ideas. Opening days and travel times were checked December 26, 2026.
 """
 from __future__ import annotations
 
-import html
+import hashlib
+import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import day_scenes  # noqa: E402
@@ -33,6 +38,7 @@ import trip_scenes  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO, "proposed")
+LOOK_DIR = os.path.join(REPO, "tools", "itinerary")
 SITE = "https://www.butlerbutton.co"
 
 # Each day: title, place, then (when, what, tag). Tag "in" = in the price,
@@ -45,27 +51,32 @@ TRIPS = [
         "lead": "City days, a night on Ha Long Bay, an island stop and a day among the rivers of Ninh Binh.",
         "length": "7 days",
         "route": [("Hanoi", "3 nights"), ("Ha Long Bay", "1 night"), ("Cat Ba Island", "1 night"), ("Hanoi", "2 nights")],
+        "facts": [("7 days", "for two"), ("3 places", "a city, a bay, an island")], "sky": "#e6dcf7", "end": (3, 6),
+        "map": "One city, a bay and an island", "legs": [("car", "about 2.5 to 3 hours by car"), ("boat", "by car and ferry"), ("boat", "by car and ferry")],
+        "why_title": "How we planned it",
+        "why": [("bed", "Ready on landing", "The room is kept from the night before, so an early flight is no problem."), ("car", "A car every day", "Private cars take you between all the stops."),
+                ("boat", "A night on the water", "The ship stays on Ha Long Bay, with all meals on board."), ("sun", "Room to breathe", "Free time on Cat Ba and a free evening in Hanoi.")],
         "days": [
-            ("Land in Hanoi", "Hanoi", [
+            ("Land in Hanoi, your room is ready", "Hanoi", [
                 ("Early morning", "Private car from the airport. The room is kept from the night before, so it’s ready when you land.", "in"),
                 ("Day", "Car and driver for 8 hours. Suggested stops: Ho Chi Minh Complex, Temple of Literature, Hoa Lo Prison.", "in")]),
-            ("Old Quarter and a photo shoot", "Hanoi", [
+            ("The Old Quarter and a photo shoot", "Hanoi", [
                 ("Day", "Car and driver for 8 hours. Suggested stops: Tran Quoc Pagoda, Hoan Kiem Lake, the Old Quarter, Mega Grand World.", "in"),
                 ("4 hours", "Photo shoot. The photographer meets you at the hotel.", "in")]),
             ("Sail into Ha Long Bay", "Ha Long Bay", [
                 ("Morning", "Private car from Hanoi to the harbor.", "in"),
                 ("Midday", "Board the ship. Sightseeing, activities on board and all meals.", "in"),
                 ("Night", "Sleep on the bay.", "in")]),
-            ("Ship to island", "Cat Ba Island", [
+            ("From the ship to an island", "Cat Ba Island", [
                 ("Morning", "Off the ship, then a private car and ferry to Cat Ba.", "in"),
                 ("Afternoon", "Ocean-view room at a 5-star resort. Rest of the day free.", "in")]),
-            ("Back to the city", "Hanoi", [
+            ("Back to the city, evening free", "Hanoi", [
                 ("Late morning", "Private car and ferry back to Hanoi.", "in"),
                 ("Evening", "Free.", "")]),
-            ("Ninh Binh for the day", "Ninh Binh", [
+            ("Climb above the rivers of Ninh Binh", "Ninh Binh", [
                 ("8 AM to 7 PM", "Private car from Hanoi and back.", "in"),
                 ("Suggested stops", "Bai Dinh Pagoda, the Trang An boat trip, and Mua Caves: about 500 steps up to the view.", "")]),
-            ("Fly home", "Hanoi", [
+            ("A slow breakfast, then fly home", "Hanoi", [
                 ("Morning", "Breakfast and a slow start.", "in"),
                 ("Later", "Private car to the airport.", "in")]),
         ],
@@ -73,6 +84,7 @@ TRIPS = [
                "Hanoi sightseeing and a day in Ninh Binh", "4-hour photo shoot", "Breakfast every day"],
         "out": ["Flights", "Visas", "Lunches and dinners off the ship", "Tips and personal spending"],
         "know": [
+            ("This plan", "is the one we booked. Stops marked “suggested” were up to the travelers."),
             ("Mausoleum", "mornings only, closed Mondays and Fridays. Cover shoulders and knees."),
             ("Hanoi to Ha Long Bay", "about 2.5 to 3 hours by car."),
             ("Ninh Binh", "wear shoes you can climb in."),
@@ -86,31 +98,36 @@ TRIPS = [
         "lead": "Three cities, two fast trains, and the two big tours booked before you land.",
         "length": "8 days",
         "route": [("Rome", "3 nights"), ("Florence", "2 nights"), ("Venice", "2 nights")],
+        "facts": [("8 days", "7 hotel nights"), ("3 cities", "2 fast trains")], "sky": "#fbe3d8", "end": (7, 4),
+        "map": "Three cities, one easy line", "legs": [("train", "about 1.5 hours"), ("train", "about 2 hours")],
+        "why_title": "Why it feels easy",
+        "why": [("plane", "No doubling back", "You fly into Rome and home from Venice."), ("car", "A soft landing", "A private car takes you from the airport to your hotel."),
+                ("clock", "An easy pace", "One big thing a day, then time that’s yours."), ("ticket", "Tours booked first", "The Colosseum and the Uffizi are set before you land.")],
         "days": [
-            ("Arrive in Rome", "Rome", [
+            ("Land in Rome, your car is waiting", "Rome", [
                 ("On landing", "Private car to your hotel, about 30 to 40 minutes.", "in"),
                 ("Evening", "First walk: Piazza Navona, the Pantheon, the Trevi Fountain.", "")]),
-            ("The Colosseum", "Rome", [
+            ("Walk into the Colosseum", "Rome", [
                 ("Morning", "Guided tour of the Colosseum. The Roman Forum and Palatine Hill are on the same ticket.", "in"),
                 ("Evening", "Dinner in Trastevere, across the river.", "extra")]),
-            ("The Vatican", "Rome", [
+            ("Stand under the Sistine Chapel ceiling", "Rome", [
                 ("Morning", "Vatican Museums and the Sistine Chapel, then St. Peter’s.", "extra"),
                 ("Afternoon", "Free.", "")]),
-            ("Fast train to Florence", "Florence", [
+            ("Lunch in Rome, sunset over Florence", "Florence", [
                 ("Late morning", "Fast train from Rome, about 1.5 hours.", "in"),
                 ("Afternoon", "The Duomo and the Ponte Vecchio on foot.", ""),
                 ("Sunset", "The view from Piazzale Michelangelo.", "")]),
-            ("The Uffizi", "Florence", [
+            ("Meet Botticelli and David", "Florence", [
                 ("Morning", "Guided tour of the Uffizi: Botticelli, Leonardo, Michelangelo.", "in"),
                 ("Afternoon", "Michelangelo’s David at the Accademia.", "extra")]),
-            ("Fast train to Venice", "Venice", [
+            ("Step off the train, onto a boat", "Venice", [
                 ("Late morning", "Fast train from Florence, about 2 hours.", "in"),
                 ("Afternoon", "St. Mark’s Square, then get lost on purpose.", ""),
                 ("Evening", "Gondola ride.", "extra")]),
-            ("Palace and islands", "Venice", [
+            ("Visit the island of painted houses", "Venice", [
                 ("Morning", "The Doge’s Palace.", "extra"),
                 ("Afternoon", "Water bus to Murano for glass and Burano for color. Burano is about 45 minutes out.", "extra")]),
-            ("Fly home from Venice", "Venice", [
+            ("One last coffee by the canal", "Venice", [
                 ("Your last morning", "Coffee, then your ride to the airport.", "in")]),
         ],
         "in": ["7 hotel nights and city taxes", "Two fast trains", "Colosseum tour", "Uffizi tour", "Airport transfers"],
@@ -130,26 +147,31 @@ TRIPS = [
         "lead": "One hotel in Waikiki, a car only on the two days you need it, and a luau in a green valley.",
         "length": "7 days",
         "route": [("Waikiki, Oahu", "6 nights")],
+        "facts": [("7 days", "6 hotel nights"), ("1 hotel", "in Waikiki")], "sky": "#e6dcf7", "end": (5, 6),
+        "map": "One hotel, the whole island", "legs": [],
+        "why_title": "Why it feels easy",
+        "why": [("bed", "Unpack once", "One hotel in Waikiki, close to the beach."), ("car", "A car when you need it", "Two days of driving, not a week of parking."),
+                ("food", "The luau is set", "Dinner and the show in Waimea Valley."), ("sun", "A day with no plan", "Pool, beach, or nothing at all.")],
         "days": [
-            ("Land in Honolulu", "Waikiki", [
+            ("Land, drop your bags, find the sand", "Waikiki", [
                 ("On landing", "Transfer to your Waikiki hotel.", "in"),
                 ("Evening", "Feet in the sand for sunset.", "")]),
-            ("Diamond Head", "Waikiki", [
+            ("Climb Diamond Head before the heat", "Waikiki", [
                 ("Early morning", "Hike to the top of the crater: 1.5 to 2 hours, steep, lots of stairs. Entry is $5 each.", "extra"),
                 ("Afternoon", "Waikiki Beach, or a first surf lesson.", "extra")]),
-            ("Pearl Harbor", "Honolulu", [
+            ("Take the boat to the USS Arizona", "Honolulu", [
                 ("Morning", "USS Arizona Memorial by boat. Free, with a $1 booking fee.", "extra"),
                 ("Afternoon", "Free.", "")]),
-            ("Car day: the east side", "East Oahu", [
+            ("Drive the east side, lighthouse to lookout", "East Oahu", [
                 ("Morning", "Pick up the car. Makapuu Lighthouse Trail: paved, 2 miles there and back.", "in"),
                 ("Afternoon", "Kailua Beach, then the Pali Lookout on the way home.", "")]),
-            ("Car day: North Shore and luau", "North Shore", [
+            ("North Shore by day, luau by night", "North Shore", [
                 ("Morning", "Drive up, 1 to 1.5 hours. Stop in Haleiwa.", "in"),
                 ("Afternoon", "Waimea Valley: gardens and a waterfall.", "in"),
                 ("5 PM", "Luau in the valley, with dinner and the show.", "in")]),
-            ("Nothing planned", "Waikiki", [
+            ("A day with nothing planned", "Waikiki", [
                 ("All day", "Pool, beach, shops. Or ask us for a snorkel sail.", "")]),
-            ("Fly home", "Honolulu", [
+            ("One more look at the ocean, then home", "Honolulu", [
                 ("Before your flight", "Transfer to the airport.", "in")]),
         ],
         "in": ["6 nights in a Waikiki hotel, with taxes and resort fee", "Airport transfers", "Car for two days", "Luau, with Waimea Valley entry"],
@@ -168,24 +190,29 @@ TRIPS = [
         "lead": "Hot water on day one, waterfalls in the middle, and a walk on a glacier before you go home.",
         "length": "6 days",
         "route": [("Reykjavik", "3 nights"), ("Vik", "2 nights")],
+        "facts": [("6 days", "5 hotel nights"), ("Your own 4x4", "for the whole trip")], "sky": "#e6dcf7", "end": (4, 5),
+        "map": "The south, in one easy drive", "legs": [("car", "with waterfalls on the way")],
+        "why_title": "Why it feels easy",
+        "why": [("wave", "Hot water first", "The Blue Lagoon is about 20 minutes from the airport."), ("car", "Your own 4x4", "Pick it up when you land, drop it when you leave."),
+                ("walk", "A guide on the ice", "Crampons, ice axe and helmet are lent to you."), ("bed", "Only two hotels", "Three nights in Reykjavik, two in Vik.")],
         "days": [
-            ("Land and float", "Reykjavik", [
+            ("Land, then float in the Blue Lagoon", "Reykjavik", [
                 ("On landing", "Pick up your 4x4 at the airport.", "in"),
                 ("Morning", "The Blue Lagoon, about 20 minutes away.", "in"),
                 ("Afternoon", "On to Reykjavik and an easy evening.", "")]),
-            ("The Golden Circle", "Day trip from Reykjavik", [
+            ("See a geyser blow and a waterfall roar", "Day trip from Reykjavik", [
                 ("All day", "Thingvellir, the Geysir hot springs and Gullfoss waterfall. About 140 miles, just over 3 hours of driving.", "in")]),
-            ("A slow city day", "Reykjavik", [
+            ("A slow day in Reykjavik", "Reykjavik", [
                 ("Morning", "Hallgrimskirkja church and the shops below it.", ""),
                 ("Afternoon", "The old harbor, or a whale-watching boat.", "extra")]),
-            ("Waterfalls on the way to Vik", "South Coast", [
+            ("Chase waterfalls to the black sand", "South Coast", [
                 ("Morning", "Seljalandsfoss, about 1.5 hours from Reykjavik.", ""),
                 ("Midday", "Skogafoss.", ""),
                 ("Evening", "Sleep in Vik, by the black sand.", "in")]),
             ("Walk on a glacier", "Vik", [
                 ("Morning", "Guided hike on Solheimajokull, about 4 hours. Crampons, ice axe and helmet are lent to you.", "in"),
                 ("Afternoon", "The cliffs at Dyrholaey and the Reynisfjara viewpoint.", "")]),
-            ("Fly home", "Vik to Keflavik", [
+            ("One last drive, then fly home", "Vik to Keflavik", [
                 ("Morning", "About 3 hours to the airport. Drop the car and fly.", "in")]),
         ],
         "in": ["5 hotel nights", "A 4x4 for the whole trip", "Blue Lagoon entry", "Guided glacier hike"],
@@ -200,9 +227,47 @@ TRIPS = [
     },
 ]
 
-
-def esc(text: str) -> str:
-    return html.escape(text, quote=False)
+# What the new look adds to each day, in the same order as the days above:
+# (stop it is spent at, leg that brings you there, day-trip place, highlights).
+# A highlight is (words, tag, icon), at most three, and says nothing the plan above doesn't.
+LOOK = {
+    "vietnam": [
+        (0, None, None, [("Private car from the airport", "in", "car"), ("Room kept from the night before", "in", "bed"), ("Car and driver for the day", "in", "car")]),
+        (0, None, None, [("Car and driver for 8 hours", "in", "car"), ("Lake, pagoda and Old Quarter", "", "walk"), ("4-hour photo shoot", "in", "camera")]),
+        (1, 0, None, [("Private car to the harbor", "in", "car"), ("All meals on board", "in", "food"), ("Sleep on the bay", "in", "boat")]),
+        (2, 1, None, [("Car and ferry to Cat Ba", "in", "boat"), ("Ocean-view room, 5-star resort", "in", "bed"), ("The rest of the day is yours", "", "sun")]),
+        (3, 2, None, [("Car and ferry back to Hanoi", "in", "boat"), ("A free evening", "", "sun")]),
+        (3, None, "Ninh Binh", [("Private car, there and back", "in", "car"), ("Trang An by rowboat", "", "boat"), ("About 500 steps up Mua Caves", "", "walk")]),
+        (3, None, None, [("Breakfast at the hotel", "in", "coffee"), ("Private car to the airport", "in", "car")]),
+    ],
+    "italy": [
+        (0, None, None, [("Private car to your hotel", "in", "car"), ("Evening walk: Pantheon and Trevi", "", "walk")]),
+        (0, None, None, [("Guided Colosseum tour", "in", "museum"), ("Forum and Palatine Hill", "in", "walk"), ("Dinner in Trastevere", "extra", "food")]),
+        (0, None, None, [("Vatican Museums and St. Peter’s", "extra", "museum"), ("A free afternoon", "", "sun")]),
+        (1, 0, None, [("Fast train to Florence", "in", "train"), ("Duomo and Ponte Vecchio on foot", "", "walk"), ("Sunset view over the city", "", "sun")]),
+        (1, None, None, [("Guided Uffizi tour", "in", "museum"), ("Michelangelo’s David", "extra", "ticket")]),
+        (2, 1, None, [("Fast train to Venice", "in", "train"), ("St. Mark’s Square, then get lost", "", "walk"), ("Gondola ride", "extra", "boat")]),
+        (2, None, "Burano", [("The Doge’s Palace", "extra", "museum"), ("Water bus to Murano and Burano", "extra", "boat")]),
+        (2, None, None, [("A slow last morning", "", "coffee"), ("Your ride to the airport", "in", "car")]),
+    ],
+    "hawaii": [
+        (0, None, None, [("Transfer to your Waikiki hotel", "in", "car"), ("Sunset on the beach", "", "sun")]),
+        (0, None, "Diamond Head", [("Hike to the crater’s top, $5 each", "extra", "walk"), ("Beach, or a first surf lesson", "extra", "wave")]),
+        (0, None, "Pearl Harbor", [("Memorial by boat, $1 booking fee", "extra", "boat"), ("A free afternoon", "", "sun")]),
+        (0, None, "Makapuu", [("Your car for the day", "in", "car"), ("Makapuu Lighthouse walk", "", "walk"), ("Kailua Beach and Pali Lookout", "", "beach")]),
+        (0, None, "Waimea Valley", [("Drive up, stop in Haleiwa", "in", "car"), ("Waimea Valley waterfall", "in", "tree"), ("Luau with dinner and the show", "in", "food")]),
+        (0, None, None, [("Pool, beach, shops", "", "beach"), ("Or ask us for a snorkel sail", "", "wave")]),
+        (0, None, None, [("Transfer to the airport", "in", "car")]),
+    ],
+    "iceland": [
+        (0, None, "Blue Lagoon", [("Pick up your 4x4", "in", "car"), ("Blue Lagoon entry", "in", "wave"), ("An easy evening in Reykjavik", "", "walk")]),
+        (0, None, "Gullfoss", [("Thingvellir National Park", "in", "tree"), ("The Geysir hot springs", "in", "wave"), ("Gullfoss waterfall", "in", "camera")]),
+        (0, None, None, [("Hallgrimskirkja and the shops", "", "shop"), ("The old harbor, or whale watching", "extra", "boat")]),
+        (1, 0, None, [("Seljalandsfoss, then Skogafoss", "", "camera"), ("Sleep in Vik", "in", "bed")]),
+        (1, None, "Solheimajokull", [("Guided hike, about 4 hours", "in", "walk"), ("Crampons and ice axe lent to you", "in", "check"), ("Dyrholaey cliffs", "", "camera")]),
+        (1, None, None, [("About 3 hours to the airport", "in", "car"), ("Drop the car and fly", "", "plane")]),
+    ],
+}
 
 
 def home() -> str:
@@ -232,260 +297,84 @@ def pdf_name(trip: dict) -> str:
     return f"ButlerButton-{trip['name']}-Itinerary.pdf"
 
 
-TAGS = {"in": '<i class="t-in">In the price</i>', "extra": '<i class="t-ex">Extra</i>', "": ""}
+# Where each stop and day trip is: (latitude, longitude). Cities as GeoNames has them.
+PLACES = {
+    "Hanoi": (21.0245, 105.8412), "Ha Long Bay": (20.91, 107.18), "Cat Ba Island": (20.727, 107.048), "Ninh Binh": (20.2581, 105.9797),
+    "Rome": (41.8919, 12.5113), "Florence": (43.7792, 11.2463), "Venice": (45.4371, 12.3327), "Burano": (45.4855, 12.417),
+    "Waikiki, Oahu": (21.2793, -157.8292), "Diamond Head": (21.262, -157.805), "Pearl Harbor": (21.365, -157.95), "Makapuu": (21.3099, -157.6497), "Waimea Valley": (21.6355, -158.053),
+    "Reykjavik": (64.1355, -21.8954), "Vik": (63.4186, -19.006), "Blue Lagoon": (63.8804, -22.4495), "Gullfoss": (64.3271, -20.1199), "Solheimajokull": (63.53, -19.37),
+}
+SAYS = {"in": " In the price.", "extra": " Costs extra.", "": ""}
 
 
-def tag(trip: dict, kind: str) -> str:
+def spot(name: str) -> dict:
+    lat, lon = PLACES[name]
+    return {"name": name.split(",")[0], "lat": lat, "lon": lon}
+
+
+def book(trip: dict, page: str) -> dict:
+    """One trip in the shape tools/itinerary/ draws: the same words for the page and the PDF."""
+    slug, real = trip["slug"], trip["real"]
+    cost, who, note = price(trip, page)
     # Everything in the Vietnam plan that cost money was in the price, so its days carry no tags.
-    return "" if trip["real"] else TAGS[kind]
+    said = lambda kind: "" if real else SAYS[kind]  # noqa: E731
+    days = []
+    for n, ((title, place, items), (at, leg, side, hi)) in enumerate(zip(trip["days"], LOOK[slug]), 1):
+        days.append({"n": n, "art": f"{slug}_{n}", "at": at, "place": place, "title": title,
+                     "hi": [{"text": t, "tag": "" if real else kind, "icon": icon} for t, kind, icon in hi],
+                     "more": [[when, what + said(kind)] for when, what, kind in items],
+                     **({} if leg is None else {"leg": leg}), **({"side": spot(side)} if side else {})})
+    sides = [d["side"] for d in days if "side" in d]
+    return {
+        "id": slug, "name": f"{trip['name']} itinerary, {trip['length']}", "kicker": trip["kicker"].replace(" · Example", ""),
+        "title": trip["title"], "accent": trip["accent"], "lead": trip["lead"],
+        "facts": [*map(list, trip["facts"]), [cost, "for 2, flights extra"]],
+        "price": {"big": cost, "small": who, "short": "for 2, flights extra", "note": note},
+        "coverArt": f"cover_{slug}", "endArt": [f"{slug}_{n}" for n in trip["end"]], "sky": trip["sky"], "mapTitle": trip["map"],
+        "stops": [{**spot(name), "nights": int(nights.split()[0])} for name, nights in trip["route"]],
+        "legs": [{"icon": i, "time": t} for i, t in trip["legs"]], "pins": sides if len(trip["route"]) == 1 else [],
+        "days": days, "whyTitle": trip["why_title"], "why": [{"icon": i, "head": h, "text": t} for i, h, t in trip["why"]],
+        "in": trip["in"], "out": trip["out"], "know": [[a, b[0].upper() + b[1:]] for a, b in trip["know"]],
+        "cta": {"head": "Want one like this?", "text": "Leave your name and number. A real planner texts you and makes your plan, free.",
+                "label": trip["cta"], "short": "Plan mine, free", "url": "/#plan"},
+        "pdfUrl": f"{SITE}/?utm_source=sample-pdf&utm_medium=pdf&utm_campaign={slug}#plan",
+        "pdf": pdf_name(trip), "kind": "Real trip" if real else "Trip idea", "length": trip["length"], "short": trip["name"],
+        "desc": (f"{'A real trip we planned' if real else 'A trip idea'}, day by day: {trip['length']}, "
+                 f"{', '.join(dict.fromkeys(a for a, _ in trip['route']))}. See the full itinerary or download the PDF."),
+    }
 
 
-# Days whose drawing is a night scene get a night panel, on the page and in the PDF.
-NIGHT = {("vietnam", 3), ("hawaii", 5)}
+def drawings(page: str) -> dict:
+    """Every drawing the four trips use: days are 340 x 440, covers 540 x 330."""
+    out = {}
+    for trip in TRIPS:
+        slug = trip["slug"]
+        out[f"cover_{slug}"] = {"w": 540, "h": 330, "alt": f"Drawing of {trip['name']}", "svg": scene(trip, page)}
+        for n in range(1, len(trip["days"]) + 1):
+            out[f"{slug}_{n}"] = {"w": 340, "h": 440, "alt": day_scenes.ALT[slug][n - 1], "svg": day_scenes.scene(slug, n)}
+    return {k: {**v, "svg": re.sub(r"(\d+\.\d\d)\d+", r"\1", v["svg"])} for k, v in out.items()}
 
 
-def art(slug: str, day: int, alt: str = "") -> str:
-    label = f' role="img" aria-label="{html.escape(alt)}"' if alt else ""
-    return f'<svg viewBox="0 0 340 440" preserveAspectRatio="xMidYMid slice"{label}>{day_scenes.scene(slug, day)}</svg>'
+def plans(page: str) -> dict:
+    return {"site": SITE, "books": [book(t, page) for t in TRIPS], "art": drawings(page)}
 
 
-def days(trip: dict) -> str:
-    out = []
-    for n, (title, place, items) in enumerate(trip["days"], 1):
-        rows = "".join(f"<li><b>{esc(when)}</b><p>{esc(what)} {tag(trip, kind)}</p></li>" for when, what, kind in items)
-        night = " night" if (trip["slug"], n) in NIGHT else ""
-        out.append(f'<li class="day{night}">{art(trip["slug"], n, day_scenes.ALT[trip["slug"]][n - 1])}'
-                   f'<div class="day-b"><p class="day-n"><b><i>Day</i> {n}</b><span>{esc(place)}</span></p><h3>{esc(title)}</h3>'
-                   f'<ul>{rows}</ul></div></li>')
-    return "\n        ".join(out)
-
-
-def lists(trip: dict) -> tuple[str, str, str]:
-    inc = "".join(f"<li>{esc(x)}</li>" for x in trip["in"])
-    out = "".join(f"<li>{esc(x)}</li>" for x in trip["out"])
-    know = "".join(f"<li><b>{esc(a)}:</b> {esc(b)}</li>" for a, b in trip["know"])
-    return inc, out, know
-
-
-ARROW = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>'
-DOWN = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12"/></svg>'
-
-
-def page_html(trip: dict, source: str) -> str:
-    cost, who, note = price(trip, source)
-    inc, out, know = lists(trip)
-    url = f"{SITE}/trips/{trip['slug']}/"
-    pdf = pdf_name(trip)
-    route = "".join(f"<li><b>{esc(a)}</b><span>{b}</span></li>" for a, b in trip["route"])
-    others = "".join(
-        f'<li><a href="/trips/{t["slug"]}/"><svg viewBox="0 0 540 330" aria-hidden="true">{scene(t, source)}</svg>'
-        f'<b>{t["name"]}</b><span>{t["length"]} · {"Real trip" if t["real"] else "Trip idea"}</span></a></li>'
-        for t in TRIPS if t is not trip)
-    stops = ", ".join(dict.fromkeys(a for a, _ in trip["route"]))
-    kind = "A real trip we planned" if trip["real"] else "A trip idea"
-    desc = f"{kind}, day by day: {trip['length']}, {stops}. See the full itinerary or download the PDF."
-    plan_note = ("The plan as we booked it. Stops marked “suggested” were up to the travelers." if trip["real"]
-                 else "One way to do it. We change anything you like.")
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<script src="/assets/ga.js"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{trip['name']} itinerary, {trip['length']} | ButlerButton</title>
-<meta name="description" content="{html.escape(desc)}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="{trip['name']} itinerary, {trip['length']} | ButlerButton">
-<meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:url" content="{url}">
-<link rel="canonical" href="{url}">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/trips/trips.css">
-</head>
-<body>
-<!-- Built by tools/build_trips.py. Change the plan there, not here. -->
-<header class="bar"><div class="wrap">
-  <a class="brand" href="/"><img src="/assets/logo.svg" alt="">ButlerButton</a>
-  <a class="go" href="/#plan">Plan my trip</a>
-</div></header>
-
-<main>
-  <section class="top"><div class="wrap">
-    <div class="top-t">
-      <p class="eb">{esc(trip['kicker'])}</p>
-      <h1>{esc(trip['title'])} <em>{esc(trip['accent'])}</em></h1>
-      <p class="lead">{esc(trip['lead'])}</p>
-      <p class="cost"><b>{esc(cost)}</b><span>{esc(who)}</span></p>
-      <p class="btns"><a class="btn" href="{pdf}" download>Download the PDF{DOWN}</a><a class="pill" href="/#plan">{esc(trip['cta'])}</a></p>
-    </div>
-    <div class="top-a">
-      <svg viewBox="0 0 540 330" role="img" aria-label="Drawing of {trip['name']}">{scene(trip, source)}</svg>
-      <ul class="route">{route}</ul>
-    </div>
-  </div></section>
-
-  <section class="plan"><div class="wrap">
-    <div class="h"><h2>Day <em>by day.</em></h2><p>{plan_note}</p></div>
-    <ol class="days">
-        {days(trip)}
-    </ol>
-  </div></section>
-
-  <section class="facts"><div class="wrap">
-    <div class="boxes">
-    <div class="box"><h2>In the price</h2><ul class="yes">{inc}</ul></div>
-    <div class="box"><h2>Not in the price</h2><ul class="no">{out}</ul></div>
-    <div class="box know"><h2>Good to know</h2><ul>{know}</ul></div>
-    </div>
-    <p class="note"><b>{esc(cost)}</b> {esc(who)}. {esc(note)}</p>
-  </div></section>
-
-  <section class="ask"><div class="wrap">
-    <h2>Want one <em>like this?</em></h2>
-    <p>Leave your name and number. A real planner texts you and makes your plan, free.</p>
-    <p class="btns"><a class="btn" href="/#plan">{esc(trip['cta'])}{ARROW}</a><a class="pill" href="{pdf}" download>Download the PDF</a></p>
-  </div></section>
-
-  <section class="more"><div class="wrap">
-    <h2>More <em>sample trips.</em></h2>
-    <ul>{others}</ul>
-  </div></section>
-</main>
-
-<footer><div class="wrap">
-  <a class="brand" href="/"><img src="/assets/logo.svg" alt="">ButlerButton</a>
-  <p><a href="tel:+18555031555">+1 855 503 1555</a><a href="mailto:occ@butlerbutton.co">Contact</a><a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a><a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
-  <p class="c">© 2026 ButlerButton · VELTM Inc.</p>
-</div></footer>
-</body>
-</html>
-"""
-
-
-SKY = {"vietnam": "#e6dcf7", "italy": "#fbe3d8", "hawaii": "#e6dcf7", "iceland": "#e6dcf7"}
-
-# The PDF is a run of half-page panels, 8.5 x 5.5 inches, two to a page.
-PDF_CSS = """
-@page{size:8.5in 11in;margin:0;background:#f5f1ea}
-*{box-sizing:border-box}
-body{margin:0;font:400 11pt/1.45 Inter;color:#1a1714}
-h1,h2,h3{font-family:"Instrument Serif";font-weight:400;color:#0a0908;margin:0;letter-spacing:-.01em}
-em{font-style:italic;color:#6b46c1}
-ul,ol{list-style:none;margin:0;padding:0}p{margin:0}
-.eb{font:400 9.6pt "DM Mono";letter-spacing:.07em;text-transform:uppercase;color:#b5350c}
-.cover{height:11in;background:#0a0908;break-after:page;overflow:hidden}
-.sky{height:3.72in;padding:.55in .65in 0}
-.logo{display:flex;align-items:center;gap:7pt;font:600 13pt Inter;color:#0a0908;margin-bottom:.42in}
-.logo img{width:20pt;height:20pt}
-.cover h1{font-size:60pt;line-height:.96;margin-top:9pt;white-space:nowrap}
-.cover svg.art{display:block;width:8.5in;height:5.195in}
-.foot{color:#f5f1ea;padding:.27in .65in 0}
-.foot table{width:100%;border-collapse:collapse}
-.foot td{vertical-align:top;padding:0}
-.foot td:last-child{text-align:right}
-.foot b{display:block;font:400 27pt/1.1 "Instrument Serif"}
-.foot span{font:400 9pt "DM Mono";letter-spacing:.05em;text-transform:uppercase;color:#ffb59d}
-.foot .rt{margin-top:.17in;font:400 14pt "Instrument Serif";color:#f5f1ea}
-.foot .rt i{font:400 9pt "DM Mono";color:#ffb59d;margin:0 3pt 0 4pt}
-.foot .pn{margin-top:.09in;font-size:9.6pt;color:#cfc6b8}
-.half{display:flex;width:8.5in;height:5.5in;overflow:hidden;break-inside:avoid}
-.half svg{display:block;flex:none;width:4.25in;height:5.5in}
-.half.flip{flex-direction:row-reverse}
-.txt{flex:none;width:4.25in;height:5.5in;padding:.4in .38in 0 .42in}
-.n{display:flex;align-items:flex-end;gap:8pt;margin-bottom:9pt}
-.n b{font:400 58pt/.78 "Instrument Serif";color:#f0501e;white-space:nowrap}.n b i{font-size:38pt}
-.n span{font:400 10.5pt/1 "DM Mono";letter-spacing:.07em;text-transform:uppercase;color:#52309f}
-.txt h3{font-size:33pt;line-height:.98;margin-bottom:12pt}
-.txt li{padding:7pt 0;border-top:.8pt solid rgba(10,9,8,.18)}
-.txt li b{display:block;font-weight:600;font-size:10.8pt;color:#0a0908}
-.txt li p{font-size:12.6pt;line-height:1.36}
-i.t-in,i.t-ex{font:400 8pt "DM Mono";letter-spacing:.04em;text-transform:uppercase;border-radius:8pt;padding:1.6pt 5pt;white-space:nowrap}
-i.t-in{background:#6b46c1;color:#fff}i.t-ex{background:#0a0908;color:#ffc25c}
-.dark{color:#f5f1ea}.dark h3,.dark li b{color:#fff}.dark .n span{color:#c9b2f5}.dark li{border-color:rgba(255,255,255,.28)}.dark i.t-in{background:#c9b2f5;color:#1a1714}
-.facts{flex-direction:column;padding:.5in .65in 0}
-.cols{display:flex;gap:.34in}.cols>div{flex:1}
-.facts h2{font-size:25pt;line-height:1;margin-bottom:8pt}
-.facts li{padding:3.2pt 0 3.2pt 14pt;position:relative;font-size:10.8pt;line-height:1.36}
-.wide li{font-size:13pt;padding:4.4pt 0 4.4pt 16pt}.wide h2{font-size:31pt}.wide li::before{top:11pt}
-.facts li::before{content:"";position:absolute;left:0;top:8.2pt;width:6pt;height:6pt;border-radius:3pt;background:#f0501e}
-.facts .no li::before{background:#b8b0a4}.facts .kn li::before{background:#6b46c1}
-.note{margin-top:14pt;font-size:9.8pt;color:#5d564d}.note b{font:400 19pt "Instrument Serif";color:#0a0908}
-.know .txt li{font-size:13pt;line-height:1.36;padding:9pt 0;border-top:.8pt solid rgba(10,9,8,.18)}.know .txt li::before{content:none}.know .txt li b{font-size:11pt}.know h2{font-size:33pt;margin-bottom:12pt}
-.cta{background:#0a0908;color:#f5f1ea;position:relative}
-.cta .l{width:4.7in;padding:.72in 0 0 .65in}
-.cta h2{color:#f5f1ea;font-size:52pt;line-height:.94}.cta em{color:#c9b2f5}
-.cta p{font-size:13pt;margin-top:15pt;width:3.85in}
-.cta a{color:inherit;text-decoration:none}
-.cta .b{display:inline-block;margin-top:20pt;background:#f0501e;color:#0a0908;font:600 15pt Inter;padding:12pt 26pt;border-radius:30pt}
-.cta .tel{font:400 11pt "DM Mono";color:#ffb59d;margin-top:14pt}
-.card{position:absolute;width:1.95in;height:2.62in;background:#fff;padding:.09in;border-radius:4pt}
-.card svg{width:1.77in;height:2.44in}
-"""
-
-# The color behind each day's words, by what sits next to it. trips.css has the same four.
-PANELS = ["#f5f1ea", "#fbe3d8", "#e6dcf7", "#ffe3b3"]
-
-
-def day_panel(trip: dict, n: int) -> str:
-    title, place, items = trip["days"][n - 1]
-    rows = "".join(f"<li><b>{esc(when)}</b><p>{esc(what)} {tag(trip, kind)}</p></li>" for when, what, kind in items)
-    night = (trip["slug"], n) in NIGHT
-    color = "#2b2190" if night else PANELS[(n - 1) % len(PANELS)]
-    return (f'<div class="half{"" if n % 2 else " flip"}">{art(trip["slug"], n)}<div class="txt{" dark" if night else ""}" style="background:{color}">'
-            f'<div class="n"><b><i>Day</i> {n}</b><span>{esc(place)}</span></div><h3>{esc(title)}</h3><ul>{rows}</ul></div></div>')
-
-
-# Three of the trip's own pictures, as postcards beside the last ask.
-EXTRA = {"vietnam": 8, "hawaii": 8}  # one more picture, for the "Good to know" panel
-POSTCARDS = {"vietnam": (6, 3, 2), "italy": (7, 2, 6), "hawaii": (6, 1, 5), "iceland": (6, 1, 4)}
-
-
-def pdf_html(trip: dict, source: str) -> str:
-    cost, who, note = price(trip, source)
-    inc, out, know = lists(trip)
-    route = " &nbsp;·&nbsp; ".join(f"{esc(a)}<i>{b}</i>" for a, b in trip["route"])
-    plan_note = ("The plan as we booked it. Stops marked “suggested” were up to the travelers." if trip["real"]
-                 else "One way to do it. We change anything you like.")
-    logo = "file://" + os.path.join(WEB, "assets", "logo.svg")
-    link = f"{SITE}/?utm_source=sample-pdf&amp;utm_medium=pdf&amp;utm_campaign={trip['slug']}#plan"
-    count = len(trip["days"])
-    panels = "".join(day_panel(trip, n) for n in range(1, count + 1))
-    know_panel = "".join(f"<li><b>{esc(a)}</b><p>{esc(b[0].upper() + b[1:])}</p></li>" for a, b in trip["know"])
-    know_col = f'<div class="kn"><h2>Good to know</h2><ul>{know}</ul></div>'
-    if count % 2:  # an odd day out shares its page with "Good to know"
-        panels += (f'<div class="half flip know">{art(trip["slug"], EXTRA[trip["slug"]])}<div class="txt facts" style="background:#f5f1ea;padding:.45in .38in 0 .42in"><h2>Good to know</h2><ul>{know_panel}</ul></div></div>')
-        know_col = ""
-    cards = "".join(f'<div class="card" style="left:{x}in;top:{y}in;transform:rotate({r}deg)">{art(trip["slug"], d)}</div>'
-                    for d, (x, y, r) in zip(POSTCARDS[trip["slug"]], ((4.75, .5, -8), (6.15, 1.0, 7), (5.2, 2.55, 3))))
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{trip['name']} itinerary, {trip['length']}</title>
-<meta name="author" content="ButlerButton"><style>{PDF_CSS}</style></head><body>
-<div class="cover"><div class="sky" style="background:{SKY[trip['slug']]}"><p class="logo"><img src="{logo}" alt="">ButlerButton</p>
-<p class="eb">{esc(trip['kicker'])}</p><h1>{esc(trip['title'])}<br><em>{esc(trip['accent'])}</em></h1></div>
-<svg class="art" viewBox="0 0 540 330">{scene(trip, source)}</svg>
-<div class="foot"><table><tr><td><b>{trip['length']}</b><span>{esc(trip['name'])}</span></td>
-<td><b>{esc(cost)}</b><span>{esc(who)}</span></td></tr></table><p class="rt">{route}</p><p class="pn">{plan_note}</p></div></div>
-{panels}
-<div class="half facts{" wide" if count % 2 else ""}"><div class="cols"><div><h2>In the price</h2><ul>{inc}</ul></div><div class="no"><h2>Not in the price</h2><ul>{out}</ul></div>{know_col}</div>
-<p class="note"><b>{esc(cost)}</b> {esc(who)}. {esc(note)}</p></div>
-<div class="half cta"><div class="l"><h2>Want one<br><em>like this?</em></h2><p>Leave your name and number. A real planner texts you and makes your plan, free.</p>
-<a class="b" href="{link}">butlerbutton.co</a><p class="tel"><a href="tel:+18555031555">+1 855 503 1555</a></p></div>{cards}</div>
-</body></html>"""
+def stamp(page: str) -> str:
+    """Changes when a word, a price, a drawing or the look does. Each built page carries it."""
+    h = hashlib.sha256(json.dumps(plans(page), sort_keys=True).encode())
+    for name in sorted(os.listdir(LOOK_DIR)):
+        if name.endswith(".mjs"):
+            with open(os.path.join(LOOK_DIR, name), "rb") as f:
+                h.update(f.read())
+    return h.hexdigest()[:16]
 
 
 def main() -> None:
-    source = home()
-    for trip in TRIPS:
-        folder = os.path.join(WEB, "trips", trip["slug"])
-        os.makedirs(folder, exist_ok=True)
-        with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
-            f.write(page_html(trip, source))
-        if "--pages" not in sys.argv:
-            from weasyprint import HTML
-            HTML(string=pdf_html(trip, source)).write_pdf(os.path.join(folder, pdf_name(trip)))
-        print("built", trip["slug"], *price(trip, source)[:2])
+    page = home()
+    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as f:
+        json.dump({**plans(page), "stamp": stamp(page), "out": os.path.join(WEB, "trips")}, f)
+        f.flush()
+        subprocess.run(["node", os.path.join(LOOK_DIR, "samples.mjs"), f.name], check=True)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import email
 import email.policy
+import hashlib
+import html
 import json
 import os
 import re
@@ -1141,8 +1143,23 @@ class SampleItineraries(unittest.TestCase):
     def test_the_pages_match_the_plans_and_the_home_page_prices(self) -> None:
         """Fails when a price or a plan changed and the pages weren't rebuilt."""
         import build_trips
+        stamp = build_trips.stamp(self.home)
+        with open(os.path.join(build_trips.LOOK_DIR, "built.json"), encoding="utf-8") as f:
+            built = json.load(f)
+        self.assertEqual(built["stamp"], stamp, "run python3 tools/build_trips.py")
         for trip in build_trips.TRIPS:
-            self.assertEqual(self.pages[trip["slug"]], build_trips.page_html(trip, self.home), trip["slug"])
+            page, plan = self.pages[trip["slug"]], html.unescape(self.pages[trip["slug"]])
+            self.assertIn(f"tools/build_trips.py, {stamp}.", page, trip["slug"])
+            for said in build_trips.price(trip, self.home):
+                self.assertIn(said, plan, trip["slug"])
+            for title, _, items in trip["days"]:
+                self.assertIn(title, plan)
+                for when, what, _ in items:
+                    self.assertIn(when, plan)
+                    self.assertIn(what, plan)
+            name = build_trips.pdf_name(trip)
+            with open(os.path.join(REPO, "proposed", "trips", trip["slug"], name), "rb") as f:
+                self.assertEqual(hashlib.sha256(f.read()).hexdigest(), built["pdfs"][name], name)
 
     def test_the_home_page_links_each_page_and_pdf(self) -> None:
         for trip, name in self.TRIPS.items():
@@ -1155,9 +1172,9 @@ class SampleItineraries(unittest.TestCase):
 
     def test_every_day_has_its_own_labeled_drawing(self) -> None:
         for trip, page in self.pages.items():
-            plan = page.split('<ol class="days">', 1)[1].split("</ol>", 1)[0]
-            labels = re.findall(r'<svg [^>]*role="img" aria-label="([^"]+)"', plan)
-            self.assertEqual(len(labels), plan.count('<li class="day'), trip)
+            plan = page.split('<section class="days"', 1)[1].split("</section>", 1)[0]
+            labels = re.findall(r'<figure><svg [^>]*role="img" aria-label="([^"]+)"', plan)
+            self.assertEqual(len(labels), plan.count('<article class="day'), trip)
             self.assertEqual(len(set(labels)), len(labels), trip)
 
     def test_ideas_are_labeled_as_ideas(self) -> None:
