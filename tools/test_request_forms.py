@@ -1161,9 +1161,9 @@ class SampleItineraries(unittest.TestCase):
             self.assertIsNone(re.search(r"[₹€£₫]|\b(INR|EUR|ISK|VND)\b", page), trip)
 
     def test_trips_leads_to_the_list_on_the_home_page(self) -> None:
-        for path in ("/trips", "/trips/", "/trips?utm_source=instagram"):
+        for path, tags in (("/trips", ""), ("/trips/", ""), ("/trips?utm_source=instagram", "?utm_source=instagram")):
             with urllib.request.urlopen(f"{BASE}{path}", timeout=10) as res:
-                self.assertEqual(res.geturl().split("#")[0], f"{BASE}/", path)
+                self.assertEqual(res.geturl().split("#")[0], f"{BASE}/{tags}", path)
         self.assertIn('id="sample-trip"', self.home)
 
 
