@@ -1281,7 +1281,7 @@ footer p{margin:0 0 1em}
   function readPlan(v) {
     if (!v || !Array.isArray(v.stops) || !Array.isArray(v.days)) return null;
     var stops = v.stops.map(function (s) { return { name: str(s && s.name, 60), nights: int(s && s.nights, 1, MAX_NIGHTS, 0) }; }).filter(function (s) { return s.name && s.nights; });
-    var days = v.days.map(function (d) { d = d || {}; return { day: int(d.day, 1, MAX_NIGHTS + 1, 0), place: str(d.place, 60), title: str(d.title, 80), am: str(d.am, 400), pm: str(d.pm, 400), eve: str(d.eve, 400) }; }).filter(function (d) { return d.day && d.title; });
+    var days = v.days.map(function (d) { d = d || {}; return { day: int(d.day, 1, MAX_NIGHTS + 1, 0), place: str(d.place, 60), title: str(d.title, 80), am: str(d.am, 400), pm: str(d.pm, 400), eve: str(d.eve, 400), hi: strs(d.hi, 3) }; }).filter(function (d) { return d.day && d.title; });
     if (!stops.length || !days.length) return null;
     return { title: str(v.title, 80), stops: stops, stay: str(v.stay, 300), around: str(v.around, 300), why: str(v.why, 400), skip: str(v.skip, 400), word: str(v.word, 500), instead: strs(v.instead, 3), days: days, check: str(v.check, 400), ask: str(v.ask, 160), answers: strs(v.answers, 3), sig: str(v.sig, 60), changes: (Array.isArray(v.changes) ? v.changes : []).map(function (c) { return str(c, 200); }).filter(Boolean).slice(-8) };
   }

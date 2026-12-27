@@ -1031,12 +1031,16 @@ class SitePages(unittest.TestCase):
         )
         guest = [f"assets/guest-{pose}.webp" for pose in (
             "arriving", "celebrate", "hello", "hero", "portal", "stuck", "watch")]
+        # Every cover drawing, for the plan email. planEmailHtml in the VELTM-Tours repo names them.
+        covers = """any_city any_country any_desert any_mountain any_sea bali brazil croatia emirates france greece hawaii iceland india
+                    italy japan kenya mexico morocco new_zealand peru portugal spain thailand united_kingdom vietnam""".split()
         v5 = ["assets/v5-butler-avatar.svg", "assets/v5-card-pay.webp", "assets/v5-card-payout.webp",
               "assets/v5-card-quiet.webp", "assets/v5-guest-arriving.webp", "assets/v5-guest-hello.webp",
               "assets/v5-guest-portal.webp", "assets/v5-guest-watch.webp",
               "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
               "assets/v5-hero-guest.mp4"]
-        self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg", *v5,
+        self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg",
+                                  *(f"assets/trip-covers/{n}.png" for n in covers), *v5,
                                   "chat.html", "demo/index.html", "hotel-concierge-program.html", "index.html",
                                   "joana/index.html", "joana/photos/eiffel.webp",
                                   "joana/photos/joana-headshot.webp", "joana/photos/liberty.webp",

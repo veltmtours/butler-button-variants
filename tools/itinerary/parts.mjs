@@ -69,11 +69,17 @@ export function bend(a, b, amount = 0.14) {
   const r = (n) => n.toFixed(1);
   return { d: `M${r(a[0])} ${r(a[1])}Q${r(qx)} ${r(qy)} ${r(b[0])} ${r(b[1])}`, mid: [(a[0] + 2 * qx + b[0]) / 4, (a[1] + 2 * qy + b[1]) / 4] };
 }
+/** An open line, only the parts of it that cross the box. */
+const thread = (f, line) => {
+  let d = '', last = null, pen = false; const m = 14, off = (p, q) => Math.max(p[0], q[0]) < -m || Math.min(p[0], q[0]) > f.w + m || Math.max(p[1], q[1]) < -m || Math.min(p[1], q[1]) > f.h + m, r = (n) => +n.toFixed(1);
+  line.forEach((c, i) => { const p = f.at(c[0], c[1]); if (last && !off(last, p)) { if (pen && i < line.length - 1 && Math.abs(p[0] - last[0]) < 0.8 && Math.abs(p[1] - last[1]) < 0.8) return; d += `${pen ? '' : `M${r(last[0])} ${r(last[1])}`}L${r(p[0])} ${r(p[1])}`; pen = true; } else pen = false; last = p; });
+  return d;
+};
 export function mapShapes(geo, f) {
-  const land = geo.land.filter((l) => !l.hole && near(f, l.r)).map((l) => path(f, l.r)).join('');
-  const holes = geo.land.filter((l) => l.hole && near(f, l.r)).map((l) => path(f, l.r)).join('');
-  return { land, home: geo.country.filter((r) => near(f, r)).map((r) => path(f, r)).join(''), water: holes + geo.lakes.filter((l) => near(f, l.r)).map((l) => path(f, l.r)).join(''),
-    borders: geo.borders.map((b) => path(f, b, false)).join(''), towns: geo.towns.map((t) => ({ name: t.name, p: f.at(...t.at) })).filter((t) => t.p[0] > 8 && t.p[0] < f.w - 8 && t.p[1] > 8 && t.p[1] < f.h - 8) };
+  const ring = (r) => (near(f, r) ? path(f, r) : '');
+  return { land: geo.land.filter((l) => !l.hole).map((l) => ring(l.r)).join(''), home: geo.country.map(ring).join(''), water: [...geo.land.filter((l) => l.hole), ...geo.lakes].map((l) => ring(l.r)).join(''),
+    borders: geo.borders.map((b) => thread(f, b)).join(''), coast: geo.coast ? geo.coast.map((b) => thread(f, b)).join('') : null,
+    towns: geo.towns.map((t) => ({ name: t.name, p: f.at(...t.at) })).filter((t) => t.p[0] > 8 && t.p[0] < f.w - 8 && t.p[1] > 8 && t.p[1] < f.h - 8) };
 }
 /**
  * Where each name goes on a map: beside its pin, clear of the other names, pins and signs, and inside the box.
