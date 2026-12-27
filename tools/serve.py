@@ -56,6 +56,12 @@ RETIRED_PAGES = frozenset({
     "/supplier-code.html",
 })
 
+# The sample trips are listed on the home page; /trips is a short way there.
+# Each trip has its own page below it, like /trips/italy/.
+SHORT_LINKS = {
+    "/trips": "/#sample-trip",
+}
+
 CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -141,7 +147,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _route_page(self) -> bool:
         """Point the request at the file its address stands for: the landing
-        page for the site root, the hotel page for /hotels. True if a redirect
+        page for the site root, the hotel page for /hotels, and the sample trips
+        for /trips. True if a redirect
         was sent instead and the request is finished."""
         page = self._page()
         # Ad and social links arrive as /?utm_source=... or /?fbclid=..., so
@@ -150,6 +157,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/" + INDEX_FILE
             return False
         route = page.rstrip("/")
+        if route in SHORT_LINKS:
+            self._redirect(SHORT_LINKS[route])
+            return True
         target = PAGE_ROUTES.get(route)
         if target and os.path.isfile(os.path.join(self.directory, target)):
             if page != route:
