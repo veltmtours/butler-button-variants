@@ -1584,7 +1584,7 @@ footer p{margin:0 0 1em}
   }
   /** The lines that depend on what is typed: how it will arrive, and what they agree to. */
   function hints() {
-    var ph = typedPhone(), us = ph ? ph.us : $('tp-cc').value === '+1';
+    var ph = typedPhone(), us = ph ? ph.us : /^(\+1)?$/.test($('tp-cc').value); // the list of countries is filled a moment later
     $('tp-phoneh').textContent = us ? 'You get a text with your private link. The PDF is one tap away.' : 'You get a WhatsApp with the PDF and your private link.';
     $('tp-ideasphl').hidden = !ph;
     $('tp-ideasphl').lastChild.textContent = us ? 'Also text me trip ideas now and then' : 'Also WhatsApp me trip ideas now and then';
