@@ -1039,7 +1039,7 @@ class SitePages(unittest.TestCase):
               "assets/v5-guest-portal.webp", "assets/v5-guest-watch.webp",
               "assets/v5-hero-guest-final.jpg", "assets/v5-hero-guest-poster.jpg",
               "assets/v5-hero-guest.mp4"]
-        self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg",
+        self.assertEqual(served, ["assets/ansh-dixit.jpg", "assets/ga.js", *guest, "assets/logo.svg", "assets/new-year.js",
                                   *(f"assets/trip-covers/{n}.png" for n in covers), *v5,
                                   "chat.html", "demo/index.html", "hotel-concierge-program.html", "index.html",
                                   "joana/index.html", "joana/photos/eiffel.webp",
@@ -1060,6 +1060,20 @@ class SitePages(unittest.TestCase):
                 self.assertEqual(f.read().count(f'<script src="{src}"></script>'), 1, page)
         with urllib.request.urlopen(f"{BASE}/assets/ga.js", timeout=10) as res:
             self.assertIn(b"window.bbTrack", res.read())
+
+    def test_the_new_year_look_is_on_the_two_main_pages_and_ends_by_itself(self) -> None:
+        """Only the trip and hotel pages carry it; never a page that makes a PDF.
+        It stops on January 2, 2027 at midnight in Dubai (UTC+4)."""
+        root = os.path.join(REPO, "proposed")
+        carry = sorted(
+            os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/")
+            for folder, _, names in os.walk(root) for name in names if name.endswith(".html")
+            and "assets/new-year.js" in open(os.path.join(folder, name), encoding="utf-8").read())
+        self.assertEqual(carry, ["hotel-concierge-program.html", "index.html"])
+        with urllib.request.urlopen(f"{BASE}/assets/new-year.js", timeout=10) as res:
+            script = res.read().decode("utf-8")
+        self.assertIn("var END = Date.UTC(2027, 0, 1, 20);", script)
+        self.assertIn("if (Date.now() >= END) return;", script)
 
     def test_the_root_is_the_trip_request_page(self) -> None:
         with urllib.request.urlopen(f"{BASE}/", timeout=10) as res:
