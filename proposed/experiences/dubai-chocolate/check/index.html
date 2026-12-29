@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page check</title>
 <style>body{margin:0;padding:8px;font:13px/1.4 system-ui;background:#777;color:#fff}#r{white-space:pre-wrap}#f{display:flex;gap:12px;align-items:flex-start}iframe{border:0;background:#fff;flex:none;display:block}</style></head><body>
-<div id="f"></div><pre id="r"></pre>
+<div id="f" aria-hidden="true"></div><pre id="r"></pre>
 <script>
 // ?w=360,390  widths   &h=664  a phone's first screen, or full   &live  the live page instead of the draft   &open  open every question   &from=0&to=1500  part of a full page
 const q=new URLSearchParams(location.search),src=q.has('live')?'../':'draft.html',h=q.get('h')||'full',r=document.getElementById('r');

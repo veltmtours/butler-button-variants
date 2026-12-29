@@ -149,6 +149,8 @@ footer{padding:36px 0 110px}footer .wrap{display:block}footer nav{margin-top:12p
 @media(min-width:1001px) and (max-width:1120px){.hero h1{font-size:62px}}
 @media(min-width:1001px) and (max-height:800px){.hero{padding:28px 0 40px}.form{padding:20px 24px}.days span{height:50px;padding-top:4px}}
 @media(max-width:699px){.hero .photo{height:auto;aspect-ratio:3/2}.card picture img{height:auto;aspect-ratio:3/2}}
+.gst p{white-space:nowrap}
+@media(max-width:379px){.gst p b{font-size:28px}.gst p{font-size:14px}.step output{width:72px}.step button{width:42px}}
 </style></head><body class="land">
 <div class="top"><div class="wrap"><a class="brand" href="/"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:c2pa="http://c2pa.org/manifest">
   <!-- tile -->
@@ -290,7 +292,7 @@ ButlerButton</a><nav aria-label="Footer"><a href="tel:+18555031555">+1 855 503 1
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;let t=document.getElementById(a.getAttribute('href').slice(1)),at='start';if(!t)return;
  const f=document.getElementById('bf');if(a.closest('.bar')&&f&&!f.hidden&&Math.abs(f.getBoundingClientRect().top)<120){t=f.querySelector('.pay');at='end'} // already at the form: show the button
  e.preventDefault();t.scrollIntoView({block:at,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-{const bar=document.querySelector('.bar');if(bar&&'IntersectionObserver'in window){const seen=new Set(),w=new IntersectionObserver(es=>{for(const x of es)x.isIntersecting?seen.add(x.target):seen.delete(x.target);bar.classList.toggle('up',!seen.size)});document.querySelectorAll('.gst,.days,.pay,#done,.card .btn,.last .btn,footer').forEach(x=>w.observe(x))}}
+{const bar=document.querySelector('.bar');if(bar&&'IntersectionObserver'in window){const seen=new Set(),set=()=>{const s=[...seen];bar.classList.toggle('up',!s.length||(scrollY<40&&s.every(x=>x.matches('.gst,.days'))))},w=new IntersectionObserver(es=>{for(const x of es)x.isIntersecting?seen.add(x.target):seen.delete(x.target);set()});addEventListener('scroll',set,{passive:true});document.querySelectorAll('.gst,.days,.pay,#done,.card .btn,.last .btn,footer').forEach(x=>w.observe(x))}}
 </script>
 <script>const S={"price_usd": 50, "pickup_price_usd": 50, "charge": "now", "pickup_area": "hotels in Dubai", "times": {"Wed": ["10:00", "14:00"], "Thu": ["10:00", "16:00"], "Fri": ["10:00", "12:00"], "Sat": ["11:00"], "Sun": ["11:00"]}, "closed_dates": [], "min_guests": 2, "max_guests": 10, "min_to_run": 4, "book_ahead_hours": 48, "book_up_to_days": 60, "seat_answer_hours": 24},LIVE=true,SAMPLE=null;
 /* The booking form. S (settings), LIVE and SAMPLE come from build.py. In the preview nothing is sent anywhere: it shows one real reading of Mirzam's calendar.
