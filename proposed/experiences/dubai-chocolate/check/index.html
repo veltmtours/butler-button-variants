@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page check</title>
+<style>body{margin:0;padding:8px;font:13px/1.4 system-ui;background:#777;color:#fff}#r{white-space:pre-wrap}#f{display:flex;gap:12px;align-items:flex-start}iframe{border:0;background:#fff;flex:none;display:block}</style></head><body>
+<div id="f" aria-hidden="true"></div><pre id="r">Loading the frames.
+</pre>
+<script>
+// ?w=360,390  widths   &h=664  a phone's first screen, or full   &live  the live page instead of the draft   &open  open every question   &from=0&to=1500  part of a full page
+const q=new URLSearchParams(location.search),src=q.has('live')?'../':'draft.html',h=q.get('h')||'full',r=document.getElementById('r');
+const wait=t=>new Promise(k=>setTimeout(k,t));
+setTimeout(()=>{for(const w of (q.get('w')||'390').split(',').map(Number)){
+ const box=document.createElement('div'),i=document.createElement('iframe');i.width=w;i.height=h==='full'?844:+h;i.scrolling='no';i.src=src;const c=document.createElement('div');c.style.cssText=`width:${w}px;overflow:hidden`;c.append(i);box.append(w+' px',c);document.getElementById('f').append(box);
+ i.onload=async()=>{const d=i.contentDocument,v=i.contentWindow;d.querySelectorAll('[loading=lazy]').forEach(x=>x.loading='eager');await d.fonts.ready;await wait(3500);
+  if(q.has('open'))d.querySelectorAll('details').forEach(x=>x.open=true);if(q.has('pickup'))d.querySelector('[name=pickup]').click();if(q.has('g'))for(let n=+q.get('g');n>2;n--)d.querySelector('[data-g="1"]').click();
+  const e=d.documentElement,over=[...d.body.querySelectorAll('*')].filter(x=>{const b=x.getBoundingClientRect();return b.width&&b.right>w+1&&!x.closest('.hp')}).slice(0,5).map(x=>x.tagName+'.'+(x.className.baseVal??x.className));
+  const tap=[...d.querySelectorAll('a,button,summary,label,select')].filter(x=>{const b=x.getBoundingClientRect();return b.height&&b.height<40&&!x.closest('.hp')&&!x.closest('p,li')}).map(x=>(x.textContent.trim().slice(0,20)||x.tagName)+' '+Math.round(x.getBoundingClientRect().height));
+  const at=s=>{const x=d.querySelector(s);if(!x)return'-';const b=x.getBoundingClientRect();return Math.round(b.top)+' to '+Math.round(b.bottom)};
+  r.textContent+=`${w}: side-scroll ${e.scrollWidth>w?'YES '+e.scrollWidth:'no'}; past the edge: ${over.join(', ')||'none'}; under 40 px tall: ${tap.join(', ')||'none'}; h1 ${at('h1')}, photo ${at('.photo')}, card ${at('.form')}, Book now ${at('.pay')} ${d.querySelector('.pay').disabled?'OFF':'on'}, days ${at('.days')}, bar ${d.querySelector('.bar').classList.contains('up')?'shown':'hidden'}, total ${d.querySelector('.amt').textContent}\n`;
+  if(h==='full'){const H=e.scrollHeight,a=+(q.get('from')||0),b=Math.min(H,+(q.get('to')||H));i.height=H;i.style.marginTop=-a+'px';c.style.height=b-a+'px'}
+ }}},6000)
+</script></body></html>
