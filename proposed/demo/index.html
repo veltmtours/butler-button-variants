@@ -404,6 +404,12 @@ a{color:inherit;text-decoration:none;}
 .rq-f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .rq-f[hidden]{display:none}
 .rq-f--full{grid-column:1/-1}
+.rq-more{border-top:1px solid rgba(0,0,0,.08);padding-top:12px}
+.rq-more>summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--mute);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.rq-more>summary::-webkit-details-marker{display:none}
+.rq-more>summary::before{content:"+";display:inline-block;width:1em;text-align:center;font-weight:700}
+.rq-more[open]>summary::before{content:"\2212"}
+.rq-more>.rq-grid{margin-top:12px}
 .rq-f label,.rq-lab{font-weight:600;font-size:.85rem;color:var(--ink)}
 .rq-f .req,.rq-lab .req{color:#8257c4}
 .rq-f input,.rq-f textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:1rem;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
@@ -729,16 +735,22 @@ a{color:inherit;text-decoration:none;}
             <input type="text" id="rq-company" name="company" autocomplete="organization" placeholder="The Harbor Inn, Boston" required>
           </div>
           <div class="rq-f">
+            <label for="rq-location">City &amp; country <span class="req">*</span></label>
+            <input type="text" id="rq-location" name="location" placeholder="Boston, MA, USA" required>
+          </div>
+
+          <!-- Only the four fields we need are shown. The rest are optional
+               and wait behind "Add details", so the form looks short. -->
+          <details class="rq-more rq-f--full">
+            <summary>Add details (optional)</summary>
+            <div class="rq-grid">
+          <div class="rq-f">
             <label for="rq-role">Your role</label>
             <input type="text" id="rq-role" name="role" autocomplete="organization-title" placeholder="General Manager">
           </div>
           <div class="rq-f">
             <label for="rq-phone">Phone</label>
             <input type="tel" id="rq-phone" name="phone" autocomplete="tel" placeholder="+1 617 555 0142">
-          </div>
-          <div class="rq-f">
-            <label for="rq-location">City &amp; country <span class="req">*</span></label>
-            <input type="text" id="rq-location" name="location" placeholder="Boston, MA, USA" required>
           </div>
 
           <div class="rq-f" data-only="demo book">
@@ -762,6 +774,8 @@ a{color:inherit;text-decoration:none;}
             <label for="rq-message" id="rq-message-label">Anything you would like us to cover?</label>
             <textarea id="rq-message" name="message" rows="3" maxlength="2000" placeholder="Optional. Your nearest airports, whether you already use a car service, anything else worth knowing."></textarea>
           </div>
+            </div>
+          </details>
 
           <p class="rq-alert" id="rqAlert" role="alert" hidden></p>
         </div>
@@ -926,6 +940,9 @@ document.querySelectorAll('.reveal').forEach((el,i)=>{
     var w = wrapOf(el);
     if (!w || w.classList.contains('bad')) return;
     w.classList.add('bad');
+    // An optional field with a problem may sit in the closed "Add details" panel.
+    var more = w.closest ? w.closest('details') : null;
+    if (more) more.open = true;
     var m = document.createElement('span');
     m.className = 'msg-err';
     m.textContent = text;
