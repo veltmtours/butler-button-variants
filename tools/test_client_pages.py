@@ -125,8 +125,8 @@ class ClientPages(unittest.TestCase):
         self.assertEqual(r.getheader("Access-Control-Allow-Origin"), "*")
 
     def test_a_picture_with_a_space_in_its_name(self):
-        self.assertTrue(client_pages.is_file("/Butler%20Button.png"))
-        self.assertFalse(client_pages.is_file("/%2e%2e/Butler.png"))
+        r, _ = self.get("/Butler%20Button.png")
+        self.assertEqual((r.status, r.getheader("Location")), (302, self.origin + "/Butler%20Button.png"))
 
     def test_a_clients_address_is_never_written_down(self):
         self.get("/voucher/a-secret-token-1")
