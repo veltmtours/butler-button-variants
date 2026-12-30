@@ -333,9 +333,9 @@ const cents=()=>(each+(P.pickup?ride:0))*P.guests;
 const word=t=>go.querySelector('span').textContent=t;
 const chip=(name,value,on,...k)=>el('label',{},el('input',{type:'radio',name,value,checked:on}),el('span',{},...k));
 const more=el('select',{name:'later',ariaLabel:'Pick another day'}),moreText=el('span',{});
-// Few seats: the real number, for the picked day and time. Our server never sends more than the biggest group (10), so 10 means "10 or more" and isn't shown.
+// Few seats: the real number, for the picked day and time. Our server never sends more than 15, so 15 means "15 or more" and isn't shown.
 // Back from Stripe without paying, the guest's own seats are still held for up to 35 minutes, so they're counted back in.
-const FEW=Math.min(9,S.max_guests-1),few=one('.few');
+const FEW=14,few=one('.few');
 const left=c=>{const h=P.held;return c[2]===null||c[2]>FEW?null:c[2]+(h&&h[0]===c[0]&&h[1]===c[1]&&Date.now()-h[3]<21e5?h[2]:0)};
 const live=one('.live'),runs=one('.runs'),near=one('.near');let shownDays='';
 const listDays=()=>{days=[...new Set(all.filter(fits).map(c=>c[0]))];if(days.join()===shownDays)return;shownDays=days.join();
