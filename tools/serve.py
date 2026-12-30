@@ -24,6 +24,7 @@ import urllib.error
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import client_pages  # noqa: E402
 import request_forms  # noqa: E402
 import short_links  # noqa: E402
 
@@ -166,6 +167,35 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
         return True
 
+    def _client_page(self) -> bool:
+        """A client's own page, like /offer-view/<theirs> (tools/client_pages.py),
+        or a picture or font it asks for. True if handled."""
+        page = self._page()
+        if client_pages.is_page(page):
+            status, headers, body = client_pages.answer(page, self.path.split("#", 1)[0].partition("?")[2])
+        elif client_pages.is_file(page) and not os.path.isfile(self.translate_path(page)):
+            status, body = 302, b""
+            headers = {"Location": client_pages.APP + page, "Cache-Control": "public, max-age=86400",
+                       "Access-Control-Allow-Origin": "*"}
+        else:
+            return False
+        self.path = "/client-page"  # their address stays out of the log (log_request), as in end_headers
+        self.send_response(status)
+        for k, v in headers.items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+        return True
+
+    def log_request(self, code="-", size="-") -> None:  # noqa: ANN001
+        # A client's address opens their page, so it is never written down.
+        if self.path == "/client-page" or short_links.code_in(self.path):
+            self.log_message('"%s %s" %s', self.command, "(a client's page)", str(getattr(code, "value", code)))
+            return
+        super().log_request(code, size)
+
     def _route_page(self) -> bool:
         """Point the request at the file its address stands for: the landing
         page for the site root, the hotel page for /hotels, and the sample trips
@@ -230,13 +260,13 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.split("?")[0] == FORMS_PATH:
             self._send_form_json(405, {"success": False, "error": "method_not_allowed"})
             return
-        if self._short_link() or self._route_page():
+        if self._short_link() or self._client_page() or self._route_page():
             return
         super().do_GET()
 
     def do_HEAD(self) -> None:  # noqa: N802
         # Same routing as GET, so HEAD / describes the page GET / returns.
-        if self._short_link() or self._route_page():
+        if self._short_link() or self._client_page() or self._route_page():
             return
         super().do_HEAD()
 

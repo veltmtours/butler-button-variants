@@ -31,7 +31,7 @@ for (const b of books) {
   const html = renderPage(book, { draw, site: {
     head, brand: '/', go: ['Plan my trip', '/#plan'], pdf: b.pdf,
     more: `<section class="more"><h2>More sample trips</h2><ul>${others}</ul></section>`,
-    foot: '<p class="links"><a href="tel:+18555031555">+1 855 503 1555</a><a href="mailto:occ@butlerbutton.co">Contact</a><a href="https://www.veltmtours.com/terms" target="_blank" rel="noopener noreferrer">Terms</a><a href="https://www.veltmtours.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p><p>© 2026 ButlerButton · VELTM Inc.</p>',
+    foot: '<p class="links"><a href="tel:+18555031555">+1 855 503 1555</a><a href="mailto:occ@butlerbutton.co">Contact</a><a href="https://www.butlerbutton.co/terms" target="_blank" rel="noopener noreferrer">Terms</a><a href="https://www.butlerbutton.co/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p><p>© 2026 ButlerButton · VELTM Inc.</p>',
   } });
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html);
