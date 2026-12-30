@@ -74,10 +74,10 @@ input:checked+span,.more.on span{border-color:var(--head);background:var(--lav);
 input:focus-visible+span,select:focus-visible+span,input:focus-visible+i{outline:3px solid #b58de3;outline-offset:2px}
 .rl{position:relative;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #b9b0a2;border-radius:14px;cursor:pointer}.rl>span{font-size:14px;line-height:1.45}.rl b{display:block;font-weight:500;font-size:15px}
 .rl input{position:absolute;right:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.rl i{position:relative;flex:none;margin-left:12px;width:50px;height:30px;border-radius:15px;background:#8f8679}.rl i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff}.rl input:checked+i{background:var(--accent)}.rl input:checked+i::after{left:23px}
-.sum{margin-top:14px}.sum p:first-child{display:flex;justify-content:space-between;font-size:19px;line-height:1.35}.when{font-size:15px}
+.sum{margin:14px 0 16px}.sum p:first-child{display:flex;justify-content:space-between;font-size:19px;line-height:1.35}.when{font-size:15px}
 .rn{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}.rn[hidden]{display:none}.nb{white-space:nowrap}
 .live,.runs{font-size:14px;line-height:1.4;color:var(--mute);margin:0 0 8px}.runs+.live{margin-top:-6px}.runs{color:var(--head);font-weight:500}.runs:empty{display:none}.live:empty{display:none}.near{display:grid;gap:8px;margin-bottom:12px}.near:empty{display:none}.near button{height:48px;line-height:46px;padding:0 12px;text-align:center;border:1px solid #0a0908;border-radius:14px;background:#fff;color:var(--head);font:500 16px Inter,sans-serif;cursor:pointer}.wait .days span,.wait .times span{background:#f1ece3;border-color:#e4dccf}.wait .times span{flex:1}
-.rules{margin:10px 0 14px}.rules li{position:relative;padding-left:14px;font-size:14px;line-height:1.4}.rules li+li{margin-top:3px}.rules li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:3px;background:var(--mark)}
+.few{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0 0 6px;font-size:14px;line-height:1.4;color:var(--mute)}.few:empty{display:none}.few b{position:relative;padding-left:15px;font-size:16px;color:var(--eb)}.few b::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:4px;background:var(--mark)}.few~.live:empty+.rl{margin-top:2px}
 .err{margin-bottom:12px;padding:10px 14px;border:1px solid rgba(180,35,24,.35);border-radius:12px;background:#fdf0ee;color:#9f1c12;font-size:15px}.err:empty{display:none}
 .form .btn{width:100%}.small{margin-top:8px;font-size:14px;text-align:center;color:var(--mute)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -122,7 +122,7 @@ section{padding:64px 0}.inc{padding:0 0 64px}h2{font-size:44px}
 .sh{margin-bottom:24px}.sh p:last-child{margin-top:10px;font-size:16px}
 .steps{grid-template-columns:minmax(0,1fr);gap:20px}.steps li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center}.steps img{width:112px;height:112px;border-radius:14px;object-fit:cover}.steps h3{margin-top:0;font-size:24px}.steps p{margin-top:4px;font-size:15px;line-height:1.45}
 .card{grid-template-columns:minmax(0,1fr);border-radius:18px}.card>img{height:200px}.card>div{padding:26px 20px 24px}
-.form{margin-top:14px;padding:14px 14px 16px;border-radius:18px;scroll-margin-top:58px}.form h3{font-size:30px}.gst{margin-bottom:10px}.gst p b{font-size:32px}.days span{height:52px;padding-top:5px}.sum{margin-top:10px}.rules{margin:8px 0 12px}.rules li{font-size:13.5px;line-height:1.35}
+.form{margin-top:14px;padding:14px 14px 16px;border-radius:18px;scroll-margin-top:58px}.form h3{font-size:30px}.gst{margin-bottom:10px}.gst p b{font-size:32px}.days span{height:52px;padding-top:5px}.sum{margin:12px 0 14px}
 summary{font-size:17px}.faq details p{padding-right:0}.last h2{font-size:42px}.last p{font-size:17px}.last .btn{width:100%}
 footer{padding:36px 0 110px}footer .wrap{display:block}footer nav{margin-top:12px}footer nav a+a{margin-left:18px}.legal{margin-top:16px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);transform:translateY(110%);transition:transform .2s}.bar.up{transform:none}.bar .price b{font-size:26px}.bar .price span{font-size:14px}.bar .btn{height:50px;flex:1;width:auto}.bar .btn svg{width:36px;height:36px;padding:9px}
@@ -159,6 +159,7 @@ h2{text-wrap:balance}h2 em{white-space:nowrap}.price,.price span{white-space:now
 .last p{text-wrap:balance}
 @media(max-width:345px){footer nav a+a{margin-left:12px}footer nav{font-size:14px;letter-spacing:-.01em}.card .buy{gap:10px}.card .buy .btn{min-width:0;padding-left:18px}}
 .facts dd span{text-wrap:balance}
+@media(min-width:1001px){.hero .photo{object-position:50% 70%}}
 </style></head><body class="land">
 <div class="top"><div class="wrap"><a class="brand" href="/"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:c2pa="http://c2pa.org/manifest">
   <!-- tile -->
@@ -222,12 +223,11 @@ ButlerButton</a><a class="l" href="#how">How it works</a><a class="l" href="#faq
 <div class="gst"><p><b>$50</b> per person</p><div class="step" role="group" aria-label="Guests"><button type="button" data-g="-1" aria-label="One guest fewer"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="#0a0908" stroke-width="2" stroke-linecap="round"><path d="M4 10h12"/></svg></button><output aria-live="polite">2 guests</output><button type="button" data-g="1" aria-label="One more guest"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="#0a0908" stroke-width="2" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></button></div></div>
 <fieldset><legend>Day</legend><div class="days"></div></fieldset>
 <fieldset><legend>Tour start time, in Dubai</legend><div class="times"></div></fieldset>
-<p class="runs" aria-live="polite"></p><p class="live" aria-live="polite"></p>
+<p class="few" aria-live="polite"></p><p class="runs" aria-live="polite"></p><p class="live" aria-live="polite"></p>
 <label class="rl"><span><b>Add hotel pick-up and drop-off</b>+$50 per person, hotels in Dubai</span><input type="checkbox" name="pickup" role="switch"><i></i></label>
 <p class="rn" hidden>We’ll confirm your pick-up by message.</p>
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="sum" id="total" aria-live="polite"><p><b>You pay now</b><b class="amt"></b></p><p class="when"></p></div>
-<ul class="rules"><li><b>Your first voucher comes by email right after you pay.</b> We confirm your seats within 24 hours. No seats? All your money back.</li><li><b>The class needs 4 guests.</b> If it doesn’t fill: another day, or all your money back.</li></ul>
 <p class="err" role="alert"></p><div class="near"></div>
 <button class="btn pay"><span>Book now</span><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button><p class="small">Apple Pay, Google Pay or card, on Stripe</p>
 </form><div id="done" tabindex="-1" hidden><h3></h3><div></div><button type="button" id="again">Change my booking</button></div>
@@ -326,13 +326,17 @@ const load=j=>{seen=j&&j.live&&Array.isArray(j.classes)?j:null;all=(seen?seen.cl
 const fits=c=>c[2]===null||c[2]>=P.guests;
 const timesOn=d=>all.filter(c=>c[0]===d&&fits(c)).map(c=>c[1]);
 // what is picked now; kept for this visit, so nothing is lost if the guest comes back from Stripe
-let P={date:'',time:'',guests:S.min_guests,pickup:false,id:''};
+let P={date:'',time:'',guests:S.min_guests,pickup:false,id:'',held:null};
 try{const o=JSON.parse(sessionStorage.getItem('bbClass'));if(o){for(const k in P)if(k in o)P[k]=o[k];P.guests=Math.min(S.max_guests,Math.max(S.min_guests,P.guests|0))}}catch(e){}
 const keep=()=>{try{sessionStorage.setItem('bbClass',JSON.stringify(P))}catch(e){}};
 const cents=()=>(each+(P.pickup?ride:0))*P.guests;
 const word=t=>go.querySelector('span').textContent=t;
 const chip=(name,value,on,...k)=>el('label',{},el('input',{type:'radio',name,value,checked:on}),el('span',{},...k));
 const more=el('select',{name:'later',ariaLabel:'Pick another day'}),moreText=el('span',{});
+// Few seats: the real number, for the picked day and time. Our server never sends more than the biggest group (10), so 10 means "10 or more" and isn't shown.
+// Back from Stripe without paying, the guest's own seats are still held for up to 35 minutes, so they're counted back in.
+const FEW=Math.min(9,S.max_guests-1),few=one('.few');
+const left=c=>{const h=P.held;return c[2]===null||c[2]>FEW?null:c[2]+(h&&h[0]===c[0]&&h[1]===c[1]&&Date.now()-h[3]<21e5?h[2]:0)};
 const live=one('.live'),runs=one('.runs'),near=one('.near');let shownDays='';
 const listDays=()=>{days=[...new Set(all.filter(fits).map(c=>c[0]))];if(days.join()===shownDays)return;shownDays=days.join();
  one('.days').replaceChildren(...days.slice(0,SHOW).map(d=>{const[a,b]=day(d);return chip('date',d,false,el('small',{textContent:a}),b)}));
@@ -346,10 +350,11 @@ const draw=(pick=true)=>{let moved='';listDays();people();
   const d=P.date,t=P.time,c=pick&&nearest(start(d,t))[0],there=all.some(c=>c[0]===d&&c[1]===t);P.date=c?c[0]:'';P.time=c?c[1]:'';
   if(c)moved=at(d,t)+(there?' doesn’t have room for '+P.guests:' isn’t open any more')+', so we picked the nearest class that '+(there?'does.':'is.')}
  if(pick&&!P.date&&days.length){P.date=days[0];P.time=timesOn(P.date)[0]}
- go.disabled=!P.date;live.textContent=!days.length?'No open classes for '+P.guests+' guests right now. Try a smaller group, or call us.':moved||(seen?(LIVE?'Open places checked '+ago(seen.read_at):'Open places checked '+SAMPLE.read):'We couldn’t check open places just now. If it’s full, you get all your money back.');
+ few.replaceChildren();go.disabled=!P.date;live.textContent=!days.length?'No open classes for '+P.guests+' guests right now. Try a smaller group, or call us.':moved||(seen?(LIVE?'Open places checked '+ago(seen.read_at):'Open places checked '+SAMPLE.read):'We couldn’t check open places just now. If it’s full, you get all your money back.');
  if(!P.date){for(const i of f.querySelectorAll('[name=date]'))i.checked=false;more.value='';more.parentNode?.classList.remove('on');moreText.replaceChildren(el('small',{textContent:'More'}),'days');one('.times').replaceChildren();runs.textContent='';one('.when').textContent='Pick a class above';if(bar)bar.querySelector('span').textContent=P.guests+' guests';return}
  const ts=timesOn(P.date),[a,b]=day(P.date),c=all.find(c=>c[0]===P.date&&c[1]===P.time),short=c[3]===null?null:Math.max(0,c[3]-P.guests);
  runs.textContent=short===0||P.guests>=S.min_to_run?'With your group, this class has enough guests.':'';
+ const n=seen?left(c):null;if(n!==null&&n<=FEW){few.replaceChildren(el('b',{textContent:n+' seats available'}),el('span',{textContent:'checked '+(LIVE?ago(seen.read_at):SAMPLE.read)}));if(!moved)live.textContent=''}
  for(const i of f.querySelectorAll('[name=date]'))i.checked=i.value===P.date;
  const far=days.indexOf(P.date)>=SHOW;more.value=far?P.date:'';more.parentNode?.classList.toggle('on',far);moreText.replaceChildren(...(far?[el('small',{textContent:a}),b]:[el('small',{textContent:'More'}),'days']));
  one('.times').replaceChildren(...ts.map(t=>chip('time',t,t===P.time,'Tour starts '+nice(t))));
@@ -370,7 +375,7 @@ f.onsubmit=async e=>{e.preventDefault();if(!P.date||go.disabled)return;clear();k
  if(!LIVE){const w=day(P.date).join(', ')+', tour starts '+nice(P.time);say('This is where Stripe opens',['First, the page checks the class calendar again. If the class just filled up, the guest sees the nearest open ones and nothing is charged.','The guest sees '+usd(cents())+' for '+P.guests+' guests, '+w+(P.pickup?', with hotel pick-up':'')+'.','They pay with Apple Pay, Google Pay or a card, and Stripe asks for their name and phone. '+(NOW?'You’re paid right away.':'The money is held until you confirm the booking.')+(P.pickup?' You ask for their hotel after they pay, then confirm the pick-up by message.':''),'This is a preview, so nothing was sent and no card can be charged.']);return}
  go.disabled=true;word('Checking your seats…');track('class_checkout_started',{guests:P.guests,pickup:P.pickup});
  try{const r=await fetch('https://glhbwpfkykycexyygwjj.supabase.co/functions/v1/class-booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'checkout',date:P.date,time:P.time,guests:P.guests,pickup:P.pickup,website:$('website').value,total_cents:cents(),replaces:P.id})});
-  const j=await r.json().catch(()=>({}));if(r.ok&&/^https:\/\/checkout\.stripe\.com\//.test(j.url||'')){P.id=j.id||'';keep();location.href=j.url;return}if(j.full&&j.seats){full(j.message,j.seats);word('Book now');return}fail(j.message||'We couldn’t open the payment page. Nothing was charged. Please try again.',j.field)}
+  const j=await r.json().catch(()=>({}));if(r.ok&&/^https:\/\/checkout\.stripe\.com\//.test(j.url||'')){P.id=j.id||'';P.held=[P.date,P.time,P.guests,Date.now()];keep();location.href=j.url;return}if(j.full&&j.seats){full(j.message,j.seats);word('Book now');return}fail(j.message||'We couldn’t open the payment page. Nothing was charged. Please try again.',j.field)}
  catch(x){fail('We couldn’t reach the payment page. Nothing was charged. Check your connection and try again.')}
  ready()};
 const ready=()=>{go.disabled=!P.date;word('Book now')};
