@@ -1055,6 +1055,9 @@ class SitePages(unittest.TestCase):
     def test_the_pages_load_google_analytics_once(self) -> None:
         for page, src in (("index.html", "assets/ga.js"), ("hotel-concierge-program.html", "assets/ga.js"),
                           ("demo/index.html", "../assets/ga.js"),
+                          ("joana/index.html", "../assets/ga.js"),
+                          ("experiences/dubai-chocolate/index.html", "/assets/ga.js"),
+                          ("blog/make-chocolate-in-dubai/index.html", "/assets/ga.js"),
                           *((f"trips/{trip}/index.html", "/assets/ga.js") for trip in ("vietnam", "italy", "hawaii", "iceland"))):
             with open(os.path.join(REPO, "proposed", page), encoding="utf-8") as f:
                 self.assertEqual(f.read().count(f'<script src="{src}"></script>'), 1, page)

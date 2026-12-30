@@ -45,7 +45,17 @@
     if (flag === '0') localStorage.removeItem('bb_team_browser');
     if (localStorage.getItem('bb_team_browser') === '1') gtag('set', { traffic_type: 'internal' });
   } catch (e) { /* storage off: counted as a visitor */ }
-  gtag('config', ID, { page_location: location.origin + location.pathname + (keep.length ? '?' + keep.join('&') : '') });
+  var set = { page_location: location.origin + location.pathname + (keep.length ? '?' + keep.join('&') : '') };
+  try {
+    // The page before this one. From our own site only the path of a public page:
+    // the rest of an address can hold a booking or a session (the class page
+    // after Stripe), or a client's private link. A guest back from paying still
+    // belongs to the ad or site that first sent them.
+    var from = document.referrer ? new URL(document.referrer) : null;
+    if (from && /^(www\.)?butlerbutton\.co$/i.test(from.hostname)) set.page_referrer = from.origin + (/^\/((plan|hotels|trips|blog|experiences|demo|joana|terms|privacy)(\/[a-z-]*)*)?$/i.test(from.pathname) ? from.pathname : '/');
+    if (from && from.hostname === 'checkout.stripe.com') set.ignore_referrer = true;
+  } catch (e) { /* GA uses its own */ }
+  gtag('config', ID, set);
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID);
