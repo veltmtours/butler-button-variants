@@ -25,6 +25,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import request_forms  # noqa: E402
+import short_links  # noqa: E402
 
 SUPABASE_BASE = "https://glhbwpfkykycexyygwjj.supabase.co/functions/v1"
 API_PREFIX = "/api/"
@@ -148,6 +149,23 @@ class Handler(SimpleHTTPRequestHandler):
         self._redirect("/")
         return True
 
+    def _short_link(self) -> bool:
+        """A client's short link, like /flights-k7m4x9q2wd: on to their own page
+        (tools/short_links.py). True if handled."""
+        code = short_links.code_in(self._page())
+        if not code:
+            return False
+        self.path = self._page().rstrip("/")  # never mistaken for a page to keep (end_headers)
+        status, headers, body = short_links.answer(code, self.headers)
+        self.send_response(status)
+        for k, v in headers.items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+        return True
+
     def _route_page(self) -> bool:
         """Point the request at the file its address stands for: the landing
         page for the site root, the hotel page for /hotels, and the sample trips
@@ -212,13 +230,13 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.split("?")[0] == FORMS_PATH:
             self._send_form_json(405, {"success": False, "error": "method_not_allowed"})
             return
-        if self._route_page():
+        if self._short_link() or self._route_page():
             return
         super().do_GET()
 
     def do_HEAD(self) -> None:  # noqa: N802
         # Same routing as GET, so HEAD / describes the page GET / returns.
-        if self._route_page():
+        if self._short_link() or self._route_page():
             return
         super().do_HEAD()
 
