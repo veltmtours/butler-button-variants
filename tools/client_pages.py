@@ -32,7 +32,7 @@ PAGE = re.compile(
 PUBLIC = re.compile(r"^/(terms|privacy)/?$")
 
 # Pictures and fonts the app's pages ask for by a path on "this" site.
-FILE = re.compile(r"^/(?:(?:brand|fonts|lovable-uploads|concierge|team)/[\w./ -]+|[\w -]+)\.(?:png|jpe?g|svg|webp|gif|ico|woff2?|ttf|otf|webmanifest)$", re.I)
+FILE = re.compile(r"^/(?:(?:brand|fonts|lovable-uploads|concierge|team)/(?:[\w./ -]|%20)+|(?:[\w -]|%20)+)\.(?:png|jpe?g|svg|webp|gif|ico|woff2?|ttf|otf|webmanifest)$", re.I)
 
 
 def is_page(path: str) -> bool:
