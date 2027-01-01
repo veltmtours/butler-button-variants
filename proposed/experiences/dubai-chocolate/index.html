@@ -302,10 +302,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
  e.preventDefault();t.scrollIntoView({block:at,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 {const bar=document.querySelector('.bar');if(bar&&'IntersectionObserver'in window){const seen=new Set(),set=()=>{const s=[...seen];bar.classList.toggle('up',!s.length||(scrollY<40&&s.every(x=>x.matches('.gst,.days'))))},w=new IntersectionObserver(es=>{for(const x of es)x.isIntersecting?seen.add(x.target):seen.delete(x.target);set()});addEventListener('scroll',set,{passive:true});document.querySelectorAll('.gst,.days,.pay,#done,.card .btn,.last .btn,footer').forEach(x=>w.observe(x))}}
 </script>
-<script>const S={"price_usd": 50, "pickup_price_usd": 50, "charge": "now", "pickup_area": "hotels in Dubai", "times": {"Wed": ["10:00", "14:00"], "Thu": ["10:00", "16:00"], "Fri": ["10:00", "12:00"], "Sat": ["11:00"], "Sun": ["11:00"]}, "closed_dates": [], "min_guests": 2, "max_guests": 10, "min_to_run": 4, "book_ahead_hours": 48, "book_up_to_days": 60, "seat_answer_hours": 24},LIVE=true,SAMPLE=null;
+<script>const S={"price_usd": 50, "pickup_price_usd": 50, "charge": "now", "pickup_area": "hotels in Dubai", "times": {"Wed": ["10:00", "14:00"], "Thu": ["10:00", "16:00"], "Fri": ["10:00", "12:00"], "Sat": ["11:00"], "Sun": ["11:00"]}, "closed_dates": [], "min_guests": 2, "max_guests": 10, "min_to_run": 4, "book_ahead_hours": 12, "unchecked_ahead_hours": 48, "book_up_to_days": 60, "seat_answer_hours": 24},LIVE=true,SAMPLE=null;
 /* The booking form. S (settings), LIVE and SAMPLE come from build.py. In the preview nothing is sent anywhere: it shows one real reading of the class calendar.
    On the site, the page asks our server which classes have room, and shows only those. Book now makes the server check again.
-   If the calendar doesn't answer, the page shows the usual week and says so.
+   If the calendar doesn't answer, the page shows the usual week from 48 hours on and says so. Closer classes need the calendar's own yes.
    The soonest class is already picked, so a guest can press Book now without typing. Stripe's page asks for name, phone and card.
    The hotel is asked for after the guest pays. */
 (()=>{
@@ -313,7 +313,7 @@ const f=document.getElementById('bf'),$=n=>f.elements[n],one=q=>f.querySelector(
 const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],SHOW=5;
 const NOW=S.charge==='now';
 const nice=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
-const start=(d,t)=>Date.parse(d+'T'+t+':00+04:00'),soon=()=>Date.now()+S.book_ahead_hours*36e5+6e5,late=()=>Date.now()+S.book_up_to_days*864e5;
+const start=(d,t)=>Date.parse(d+'T'+t+':00+04:00'),soon=h=>Date.now()+h*36e5+6e5,late=()=>Date.now()+S.book_up_to_days*864e5;
 const track=(n,p)=>{try{window.bbTrack&&window.bbTrack(n,p)}catch(e){}};
 const usd=c=>'$'+(c%100?(c/100).toFixed(2):c/100),each=Math.round(S.price_usd*100),ride=Math.round(S.pickup_price_usd*100);
 const el=(t,p,...k)=>{const x=Object.assign(document.createElement(t),p);x.append(...k);return x};
@@ -322,7 +322,7 @@ const ahead=i=>new Date(Date.now()+4*36e5+i*864e5).toISOString().slice(0,10);
 // every class we know of: day, time, places left (null = not checked), guests still missing before it runs
 let all=[],seen=null,days=[];
 const usualWeek=()=>{const a=[];for(let i=0;i<=S.book_up_to_days+1;i++){const d=ahead(i);for(const t of S.times[day(d)[0]]||[])a.push([d,t,null,null])}return a};
-const load=j=>{seen=j&&j.live&&Array.isArray(j.classes)?j:null;all=(seen?seen.classes:usualWeek()).filter(([d,t])=>!S.closed_dates.includes(d)&&start(d,t)>soon()&&start(d,t)<late())};
+const load=j=>{seen=j&&j.live&&Array.isArray(j.classes)?j:null;all=(seen?seen.classes:usualWeek()).filter(([d,t])=>!S.closed_dates.includes(d)&&start(d,t)>soon(seen?S.book_ahead_hours:S.unchecked_ahead_hours)&&start(d,t)<late())};
 const fits=c=>c[2]===null||c[2]>=P.guests;
 const timesOn=d=>all.filter(c=>c[0]===d&&fits(c)).map(c=>c[1]);
 // what is picked now; kept for this visit, so nothing is lost if the guest comes back from Stripe
