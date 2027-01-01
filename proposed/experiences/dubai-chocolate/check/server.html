@@ -1,6 +1,0 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Server check</title></head><body><pre id="r" style="white-space:pre-wrap;font-size:16px"></pre><script>
-// Asks the booking server with a wrong total on purpose: it answers about the day first, then stops at the price, before any seat is held or payment page opened.
-const r=document.getElementById('r'),U='https://glhbwpfkykycexyygwjj.supabase.co/functions/v1/class-booking',ask=async b=>{const x=await fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return[x.status,await x.json()]};
-(async()=>{r.textContent=new Date().toISOString()+'\n';const s=await ask({action:'seats'});r.textContent+='seats live='+s[1].live+' read '+new Date(s[1].read_at).toISOString()+'\n'+(s[1].classes||[]).slice(0,8).map(c=>c.join('  ')).join('\n')+'\ntotal '+(s[1].classes||[]).length+', 14 or fewer: '+(s[1].classes||[]).filter(c=>c[2]<=14).map(c=>c.slice(0,3).join(' ')).join('; ')+'\n';
-for(const[d,t]of[['2027-01-02','11:00'],['2027-01-03','11:00'],['2027-01-07','10:00']]){const x=await ask({action:'checkout',date:d,time:t,guests:2,pickup:false,total_cents:1});r.textContent+=d+' '+t+' -> '+x[0]+' '+x[1].message+'\n'}r.textContent+='done'})()
-</script></body></html>
